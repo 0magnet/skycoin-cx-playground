@@ -19,11 +19,11 @@ import (
 	"github.com/0magnet/afero"
 	"github.com/0magnet/desk"
 	"github.com/0magnet/desk/panes/files"
-	"github.com/0magnet/sh/v3/interp"
 	"github.com/0magnet/websh/shell"
 	webshbrowser "github.com/0magnet/websh/shell/browser"
 	"github.com/0magnet/websh/web"
 	winbox "github.com/0magnet/winbox-go"
+	"mvdan.cc/sh/v3/interp"
 )
 
 // workstationHome is where the shell starts and the file manager opens.
