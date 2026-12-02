@@ -12,12 +12,12 @@ tool (
 require (
 	github.com/0magnet/afero v1.15.1-0.20261003211811-482680d00992
 	github.com/0magnet/bottle v0.0.1-0.20261128194400-933074d2002b
-	github.com/0magnet/desk v0.0.3-0.20261128142903-e09eb76b9708
-	github.com/0magnet/desk/panes v0.0.1-0.20261128142538-b2b6253d6505
-	github.com/0magnet/sh/v3 v3.13.2-0.20261024150911-145e01c63128
-	github.com/0magnet/websh v0.0.1-0.20261128194426-76f57dc91039
+	github.com/0magnet/desk v0.0.3-0.20261130171522-dcd47363e628
+	github.com/0magnet/desk/panes v0.0.1-0.20261202200843-f6e155edf515
+	github.com/0magnet/websh v0.0.1-0.20261202193304-984105f67b56
 	github.com/0magnet/winbox-go v0.0.1-0.20261126152900-d5f76c817f58
 	github.com/skycoin/skycoin-cx v0.9.0-alpha1.0.20261128194459-366c959606c0
+	mvdan.cc/sh/v3 v3.15.0
 )
 
 require (
