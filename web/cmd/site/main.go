@@ -81,7 +81,53 @@ func build(out string) error {
 	if err := os.WriteFile(filepath.Join(out, "examples", "index.json"), idx, 0o644); err != nil {
 		return err
 	}
+	if err := exampleFolderCopy("opengl", out); err != nil {
+		return err
+	}
 	return workstationSeedWrite(filepath.Join(out, "workstation-seed.json"))
+}
+
+// exampleFolderCopy copies the folder examples/name to the site, with an
+// index.json of its programs and an assets.json of the other files, the
+// textures and fonts the programs load, which the page copies into bottle's
+// filesystem beside the program.
+func exampleFolderCopy(name, out string) error {
+	folder := filepath.Join("examples", name)
+	target := filepath.Join(out, "examples", name)
+	if err := os.CopyFS(target, os.DirFS(folder)); err != nil {
+		return err
+	}
+	names, assets := []string{}, []string{}
+	err := filepath.WalkDir(folder, func(p string, entry os.DirEntry, err error) error {
+		if err != nil || entry.IsDir() {
+			return err
+		}
+		rel, err := filepath.Rel(folder, p)
+		if err != nil {
+			return err
+		}
+		rel = filepath.ToSlash(rel)
+		if strings.HasSuffix(rel, ".cx") && !strings.Contains(rel, "/") {
+			names = append(names, rel)
+		} else if !strings.HasSuffix(rel, ".cx") {
+			assets = append(assets, rel)
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	for file, list := range map[string][]string{"index.json": names, "assets.json": assets} {
+		sort.Strings(list)
+		b, err := json.Marshal(list)
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(target, file), b, 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // workstationSeedHome is the home folder of the workstation page.

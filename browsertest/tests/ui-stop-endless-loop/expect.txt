@@ -1,0 +1,2 @@
+contains busy.txt true false
+contains status.txt Exit status 130

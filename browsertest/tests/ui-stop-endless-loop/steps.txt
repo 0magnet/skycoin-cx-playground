@@ -1,0 +1,12 @@
+# A program that never ends, printing a line every 200 ms, runs in a
+# Worker. Its lines reach the page while it runs, the page keeps working,
+# and the stop button ends it with status 130 before the 20 second limit.
+open /
+wait-text #status Ready.
+eval document.getElementById("code").value = "package main\n\nimport \"sys/string\"\nimport \"sys/time\"\n\nfunc main() {\n\tvar i i32\n\tfor true {\n\t\tstring.PrintLine(sprintf(\"tick %d\", i))\n\t\ti = i + 1\n\t\ttime.Sleep(200)\n\t}\n}\n"
+click #run
+wait-text #output tick 3
+eval-save busy String(document.getElementById("run").disabled) + " " + String(document.getElementById("stop").disabled)
+click #stop
+wait-text #status Exit status
+eval-save status document.getElementById("status").textContent

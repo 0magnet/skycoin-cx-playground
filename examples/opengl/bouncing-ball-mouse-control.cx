@@ -1,7 +1,8 @@
 package main
 
-import "gl"
-import "glfw"
+import "sys/gl"
+import "sys/glfw"
+import "sys/string"
 
 var width i32 = 800
 var height i32 = 600
@@ -20,7 +21,7 @@ var ball Ball
 var prevTime f32
 var currTime f32
 var timeDelta f32
-func updateTiming() () {
+func updateTiming() () { global prevTime, currTime, timeDelta
 	// prevent 1st delta from being large, which would make moving objects teleport unpredictably 
 	if prevTime == 0.0 {
 		prevTime = f64.f32(glfw.GetTime())
@@ -31,7 +32,7 @@ func updateTiming() () {
 	prevTime = currTime
 }
 
-func drawBall (ball Ball) () {
+func drawBall (ballParam Ball) () {
 	var full_angle f32
 	full_angle = f32.mul(2.0, 3.141592654)
 	var x f32
@@ -42,8 +43,8 @@ func drawBall (ball Ball) () {
 
 	var i f32
 	for i = 0.0; f32.lt(i, 20.0); i = f32.add(i, 1.0) {
-		x = f32.add(ball.x, f32.mul(ball.radius, f32.cos(f32.div(f32.mul(i, full_angle), 20.0))))
-		y = f32.add(ball.y, f32.mul(ball.radius, f32.sin(f32.div(f32.mul(i, full_angle), 20.0))))
+		x = f32.add(ballParam.x, f32.mul(ballParam.radius, f32.cos(f32.div(f32.mul(i, full_angle), 20.0))))
+		y = f32.add(ballParam.y, f32.mul(ballParam.radius, f32.sin(f32.div(f32.mul(i, full_angle), 20.0))))
 
 		gl.Vertex2f(x, y)
 	}
@@ -51,7 +52,7 @@ func drawBall (ball Ball) () {
 	gl.End()
 }
 
-func ballJumpHeight (window str, key i32, action i32, mods i32) {
+func ballJumpHeight (window i32, key i32, action i32, mods i32) { global ball
 	if i32.eq(key, glfw.MouseButtonLeft) {
 		if action == glfw.Press {
 			ball.vy = f32.add(ball.vy, -0.1)
@@ -64,7 +65,7 @@ func ballJumpHeight (window str, key i32, action i32, mods i32) {
 	}
 }
 
-func ballDirection (window str, xpos f64, ypos f64) {
+func ballDirection (window i32, xpos f64, ypos f64) { global width, ball
 	var proportion f64
 	proportion = f64.sub(f64.div(xpos, i32.f64(width)), 0.5D)
 
@@ -77,20 +78,21 @@ func ballDirection (window str, xpos f64, ypos f64) {
 	}
 }
 
-func main () {
+func main () { global width, height, ball
 	glfw.Init()
 
-	glfw.CreateWindow("window", width, height, "Bouncing Ball")
-	glfw.MakeContextCurrent("window")
+	var window i32
+	window = glfw.CreateWindow(width, height, "Bouncing Ball")
+	glfw.MakeContextCurrent(window)
 	
 	gl.Init()
 	var program i32
 	program = gl.CreateProgram()
 	gl.LinkProgram(program)
 
-	// glfw.SetKeyCallback("window", "ballDirection")
-	glfw.SetMouseButtonCallback("window", "ballJumpHeight")
-	glfw.SetCursorPosCallback("window", "ballDirection")
+	// glfw.SetKeyCallback(window, ballDirection)
+	glfw.SetMouseButtonCallback(window, ballJumpHeight)
+	glfw.SetCursorPosCallback(window, ballDirection)
 
 	ball = Ball{
 		radius: 0.05,
@@ -102,14 +104,14 @@ func main () {
 
 	var ratio f32
 
-	str.print("\nMove the ball to the right or the left using the arrow keys.")
+	string.PrintLine("\nMove the ball to the right or the left using the arrow keys.")
 
-	for bool.not(glfw.ShouldClose("window")) {
+	for bool.not(glfw.ShouldClose(window)) {
 		updateTiming()
 
 		var bufferWidth i32
 		var bufferHeight i32
-		bufferWidth, bufferHeight = glfw.GetFramebufferSize("window")
+		bufferWidth, bufferHeight = glfw.GetFramebufferSize(window)
 		ratio = f32.div(i32.f32(bufferWidth), i32.f32(bufferHeight))
 
 		gl.Clear(gl.COLOR_BUFFER_BIT)
@@ -136,6 +138,6 @@ func main () {
 
 		
 		glfw.PollEvents()
-		glfw.SwapBuffers("window")
+		glfw.SwapBuffers(window)
 	}
 }

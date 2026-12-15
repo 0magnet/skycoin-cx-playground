@@ -7,9 +7,11 @@ browser. Try it at https://skycoin.github.io/skycoin-cx-playground/
 
 The page needs no server. `make site` builds it into `./_site`:
 
-- `cx.wasm` is the `cx` command of [skycoin-cx](https://github.com/skycoin/skycoin-cx)
-  built for js/wasm with the default tags (cipher, cxos and regexp in, cxfx out).
-  It is a `tool` dependency in web/go.mod, so its version is pinned there.
+- `cx.wasm` is `web/cmd/cx`, the `cx` command of [skycoin-cx](https://github.com/skycoin/skycoin-cx)
+  built for js/wasm with the `cxfx` tag, so `sys/gl` and `sys/glfw` draw with
+  WebGL2. Under js/wasm cx keeps files on a ram disk by default, so `web/cmd/cx`
+  adds `--file-system=os` to a run that names no backing, and programs read and
+  write bottle's filesystem. Its version is pinned in web/go.mod.
 - `jsfs.js`, `fsbridge.js`, `proc.js`, `vnet.js`, `coi-sw.js` and
   `coi-register.js` come from [bottle](https://github.com/0magnet/bottle), written out by `web/cmd/site`
   from the bottle version pinned in web/go.mod (currently commit 02b522e).
@@ -20,7 +22,8 @@ The page needs no server. `make site` builds it into `./_site`:
   file, so the file is its first argument. It links the core opcodes only.
 
 Each run writes the editor contents to `/home/cx/main.cx` in bottle's in-memory
-filesystem and starts `cx /home/cx/main.cx` as a new bottle process. The CX
+filesystem and starts `cx --enable=file,cipher,clock,random /home/cx/main.cx`
+as a new bottle process. cx refuses a library the run does not enable. The CX
 compiler keeps global state and exits the process on a compile error, so a
 fresh process per run keeps runs apart. The process runs in a Worker, so a
 program that never ends is stopped after 20 seconds or by the stop button.
@@ -39,6 +42,27 @@ CX programs can use the `net` library in the browser only on loopback inside
 one process: Go's js/wasm network is an in-memory one, and a browser gives a
 page no TCP or UDP socket.
 
+## OpenGL
+
+The OpenGL group of the example list is `examples/opengl`, the OpenGL examples
+of skycoin-cx. A program that imports `sys/gl`, `sys/glfw` or `sys/gltext` runs
+with `--enable=graphics` and draws on the canvas under the output. The page
+copies the textures of the folder to `/home/cx` first. Keys go to the canvas
+while it has the focus, which it takes when the window opens and when it is
+clicked. Key and mouse events reach the GLFW callbacks of the program.
+
+A GL program runs on the page thread, not in a Worker. The canvas and its DOM
+events are right there, and `glfw.SwapBuffers` waits for the next animation
+frame, so the page keeps running between frames. A Worker would need the
+canvas sent over as an OffscreenCanvas and every key and mouse event forwarded
+by postMessage, which bottle does not do. A GL program that loops without
+calling `glfw.SwapBuffers` holds the page. The stop button sends `cxfxclose`
+to the canvas, which makes `glfw.ShouldClose` true, and kills the process if
+it has not ended 2 seconds later.
+
+`text.cx` does not run, because `sys/gltext` is not in the browser build. The
+two Conway's Game of Life examples do not compile in skycoin-cx itself.
+
 `.github/workflows/pages.yml` builds the site and publishes it on every push
 to main.
 
@@ -47,7 +71,8 @@ to main.
 `make browser-test` builds the site and the cx-forth REPL page into
 `_site/forth`, then runs every folder of `browsertest/tests` in a new tab of a
 headless Brave (`BROWSERTEST_BROWSER` names another Chrome) through the
-DevTools protocol. The page is served with the cross-origin isolation
+DevTools protocol. Brave draws WebGL on the GPU through ANGLE on EGL
+(`--use-angle=gl-egl`). The page is served with the cross-origin isolation
 headers. Results go to `browsertest/results/<time>/<test>/`, with
 `summary.txt` for the run. `browsertest` is its own Go module, which pins
 skycoin-cx-forth and the `microagents` module of skycoin-cx-playground-android
@@ -73,6 +98,7 @@ folder and the microagents folder.
 | `host NAME CWD COMMAND` | runs a shell command on the host in a results folder, with `$CX` set |
 | `shell NAME CWD COMMAND` | runs a command line in a shell of the workstation page (`desk.html`), saves `NAME.stdout`, `NAME.stderr` and `NAME.exit` |
 | `eval JS`, `wait MS` | runs JavaScript in the page, or pauses |
+| `eval-save NAME JS` | saves the value of the expression as `NAME.txt` |
 
 | Check | Passes when |
 | --- | --- |
@@ -87,6 +113,10 @@ folder and the microagents folder.
 | --- | --- |
 | `cx-source-typed-run` | a program typed into the editor key by key runs, the output and editor grids and two screenshots |
 | `ui-example-select-keyboard` | TAB and ARROWDOWN pick an example from the list, and it runs |
+| `ui-examples-all` | every program of the example list prints what the native cx prints and exits 0 |
+| `ui-stop-endless-loop` | the stop button ends a program that never ends with status 130 |
+| `opengl-<example>` | each OpenGL example draws at least two colours on the canvas and exits 0 after stop, or fails with its known message |
+| `opengl-input-events` | keys and a click on the canvas reach the GLFW key and mouse button callbacks with the GLFW codes and the cursor position |
 | `cx-stdin-typed-lines` | lines typed into the input box reach CX `read()` of a running program, in order |
 | `cx-ir-build-and-run` | `cx build` in the browser and on the host, and `cxcorefile` runs both IR files in the browser |
 | `cx-net-tcp-loopback`, `cx-net-udp-loopback` | the TCP and UDP tests of skycoin-cx run live on loopback and from their replay records |
@@ -94,11 +124,14 @@ folder and the microagents folder.
 | `microagent-<agent>-replay` | two replays of the femtoclaw, mimiclaw and zclaw CX ports print their expected output |
 | `codingbench-<agent>-<task>` | the scripted-stub tape of each codingbench task replays with `++apply=1`, and the task's `check.sh` accepts the files |
 | `workstation-desk` | the workstation runs cx from websh: several files and packages, a pipe, exit codes, file IO, an image, zip and unzip, and a CX HTTP server that a CX client, the page and the netscrape window reach over vnet |
-| `workstation-native-compare` | programs of skycoin-cx tests/ give the same output, errors and exit status in the workstation shell as the native cx |
+| `workstation-native-compare` | programs of skycoin-cx tests/functional/ give the same output, errors and exit status in the workstation shell as the native cx |
 | `workstation-worker-interrupt-stdin` | cx runs in a Worker: an endless loop leaves the page working and Ctrl+C stops it with status 130, and lines typed in the terminal reach `read()` until Ctrl+D |
 
 `browsertest/microagent-tests.sh` writes the micro agent folders from the
-pinned microagents module.
+pinned microagents module, and `browsertest/opengl-tests.sh` writes the
+OpenGL folders from `examples/opengl`. The pinned micro agent ports call
+`os.Run`, which skycoin-cx moved to `sys/osproc`, so their tests fail until
+they are moved to the current skycoin-cx-playground-android.
 
 # Workstation
 

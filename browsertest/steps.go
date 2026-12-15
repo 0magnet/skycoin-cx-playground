@@ -74,6 +74,15 @@ func (r *stepRunner) stepRun(line string) error {
 		return r.waitEval(fmt.Sprintf("(document.querySelector(%s)?.textContent || '').includes(%s)", jsString(args[0]), jsString(text)))
 	case "eval":
 		return r.conn.cdpEvaluate(r.ctx, r.expand(rest), nil)
+	case "eval-save":
+		if len(args) < 2 {
+			return errors.New("want eval-save NAME JS")
+		}
+		var text string
+		if err := r.conn.cdpEvaluate(r.ctx, "String("+r.expand(strings.TrimSpace(strings.TrimPrefix(rest, args[0])))+")", &text); err != nil {
+			return err
+		}
+		return os.WriteFile(r.resultPath(args[0]+".txt"), []byte(text+"\n"), 0o644)
 	case "click":
 		return r.stepClick(rest)
 	case "key":

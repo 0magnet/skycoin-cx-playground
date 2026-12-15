@@ -1,7 +1,7 @@
 package main
 
-import "gl"
-import "glfw"
+import "sys/gl"
+import "sys/glfw"
 
 type Window struct {
 	Height i32
@@ -138,16 +138,18 @@ func drawBlocks(b1 Block) () {
 }
 
 
-func settingsWindow (mw Window) () {
+var gameWindow i32
+
+func settingsWindow (mw Window) () { global gameWindow
 	glfw.Init()
 
 	glfw.WindowHint(glfw.Resizable, glfw.False)
 
-	glfw.CreateWindow("window", mw.Width, mw.Height, "My Game")
-	glfw.MakeContextCurrent("window")
+	gameWindow = glfw.CreateWindow(mw.Width, mw.Height, "My Game")
+	glfw.MakeContextCurrent(gameWindow)
 }
 
-func startGame (mw Window) () {
+func startGame (mw Window) () { global gameWindow
 
 	settingsWindow(mw)
 
@@ -208,7 +210,7 @@ func startGame (mw Window) () {
 		y: p.y,
 		z: 0.1}
 	
-	for bool.not(glfw.ShouldClose("window")) {
+	for bool.not(glfw.ShouldClose(gameWindow)) {
 		gl.Clear(gl.COLOR_BUFFER_BIT)
 		gl.UseProgram(program)
 
@@ -238,7 +240,7 @@ func startGame (mw Window) () {
 		drawPlayer(p)
 
 		glfw.PollEvents()
-		glfw.SwapBuffers("window")
+		glfw.SwapBuffers(gameWindow)
 	}
 }
 

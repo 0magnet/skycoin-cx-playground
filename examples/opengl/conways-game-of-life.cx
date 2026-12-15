@@ -4,8 +4,8 @@
 
 package main
 
-import "gl"
-import "glfw"
+import "sys/gl"
+import "sys/glfw"
 
 var width i32 = 600
 var height i32 = 600
@@ -46,7 +46,7 @@ func map1Dto2D (i i32, w i32) (c i32, r i32) {
 	c = i32.mod(i, w)
 }
 
-func wrapX (x i32) (newX i32) {
+func wrapX (x i32) (newX i32) { global columns
 	newX = x
 	if i32.gteq(x, columns) {
 		newX = 0
@@ -58,7 +58,7 @@ func wrapX (x i32) (newX i32) {
 	}
 }
 
-func wrapY (y i32) (newY i32) {
+func wrapY (y i32) (newY i32) { global rows
 	newY = y
 	if i32.gteq(y, rows) {
 		newY = 0
@@ -70,7 +70,7 @@ func wrapY (y i32) (newY i32) {
 	}
 }
 
-func aliveNeighbours (cell Cell, cells [225]Cell) (aliveCount i32) {
+func aliveNeighbours (cell Cell, cells [225]Cell) (aliveCount i32) { global columns
 	aliveCount = 0
 	
 	var upCellX i32
@@ -127,7 +127,7 @@ func aliveNeighbours (cell Cell, cells [225]Cell) (aliveCount i32) {
 	// i32.print(map2Dto1D(downCellX, downCellY, columns))
 	// i32.print(map2Dto1D(upLeftCellX, upLeftCellY, columns))
 
-	// str.print("exit")
+	// string.PrintLine("exit")
 
 
 	
@@ -141,7 +141,7 @@ func aliveNeighbours (cell Cell, cells [225]Cell) (aliveCount i32) {
 	leftCell = cells[map2Dto1D(leftCellX, leftCellY, columns)]
 	upLeftCell = cells[map2Dto1D(upLeftCellX, upLeftCellY, columns)]
 
-	// str.print("entering")
+	// string.PrintLine("entering")
 
 	if upCell.alive {
 		aliveCount = i32.add(aliveCount, 1)
@@ -171,7 +171,7 @@ func aliveNeighbours (cell Cell, cells [225]Cell) (aliveCount i32) {
 	// i32.print(aliveCount)
 }
 
-func changeState (cell Cell, cells [225]Cell) (newCell Cell) {
+func changeState (cell Cell, cells [225]Cell) (newCellResult Cell) {
 	cell.alive = cell.aliveNext
 	cell.aliveNext = cell.alive
 
@@ -201,7 +201,7 @@ func changeState (cell Cell, cells [225]Cell) (newCell Cell) {
 		}
 	}
 
-	newCell = cell
+	newCellResult = cell
 
 	// var counter i32
 	// for counter = 0; counter < 225; counter++ {
@@ -212,9 +212,7 @@ func changeState (cell Cell, cells [225]Cell) (newCell Cell) {
 func compileShader(source str, shaderType i32) (shader i32) {
 	shader = gl.CreateShader(shaderType)
 	
-	gl.Strs(source, "csources")
-	gl.ShaderSource(shader, 1, "csources")
-	gl.Free("csources")
+	gl.ShaderSource(shader, 1, source)
 	gl.CompileShader(shader)
 }
 
@@ -233,7 +231,7 @@ func makeVao (points [18]f32) (vao i32) {
 	gl.VertexAttribPointer(0, 3, gl.FLOAT, false, 0)
 }
 
-func newCell (x i32, y i32) (cell Cell) {
+func newCell (x i32, y i32) (cell Cell) { global square, columns, rows
 	// points = []f32.make([]f32.len(square))
 	// []f32.copy(points, square)
 	var points [18]f32
@@ -271,7 +269,7 @@ func newCell (x i32, y i32) (cell Cell) {
 		y: y}
 }
 
-func makeCells () (cells [225]Cell) {
+func makeCells () (cells [225]Cell) { global rows, columns
 	// var cells [225]Cell
 	var x i32
 	var y i32
@@ -288,14 +286,16 @@ func makeCells () (cells [225]Cell) {
 	}
 }
 
-func initGlfw (window str) () {
+var gameWindow i32
+
+func initGlfw () () { global gameWindow, width, height
 	glfw.Init()
 	glfw.WindowHint(glfw.Resizable, glfw.False)
 	glfw.WindowHint(glfw.ContextVersionMajor, 2)
 	glfw.WindowHint(glfw.ContextVersionMinor, 1)
 
-	glfw.CreateWindow("window", width, height, "Conway's Game of Life")
-	glfw.MakeContextCurrent("window")
+	gameWindow = glfw.CreateWindow(width, height, "Conway's Game of Life")
+	glfw.MakeContextCurrent(gameWindow)
 }
 
 func initOpenGL () (program i32) {
@@ -309,26 +309,22 @@ func initOpenGL () (program i32) {
 	
 	vertexShader = gl.CreateShader(gl.VERTEX_SHADER)
 	
-	gl.Strs(`
+	gl.ShaderSource(vertexShader, 1, `
           #version 120
           void main() {
             gl_Position = gl_ProjectionMatrix * gl_ModelViewMatrix * gl_Vertex;
           }
-`, "csources")
-	gl.ShaderSource(vertexShader, 1, "csources")
-	gl.Free("csources")
+`)
 	gl.CompileShader(vertexShader)
 
 	fragmentShader = gl.CreateShader(gl.FRAGMENT_SHADER)
 
-	gl.Strs(`
+	gl.ShaderSource(fragmentShader, 1, `
           #version 120
           void main() {
             gl_FragColor = vec4(1.0, 1.0, 1.0, 1.0);
           }
-`, "csources")
-	gl.ShaderSource(fragmentShader, 1, "csources")
-	gl.Free("csources")
+`)
 	gl.CompileShader(fragmentShader)
 
 	
@@ -356,7 +352,7 @@ func drawCell (cell Cell) {
 	}
 }
 
-func draw (cells [225]Cell, window str, program i32) () {
+func draw (cells [225]Cell, window i32, program i32) () {
 	gl.Clear(i32.bitor(gl.COLOR_BUFFER_BIT, gl.DEPTH_BUFFER_BIT))
 	gl.UseProgram(program)
 
@@ -366,10 +362,10 @@ func draw (cells [225]Cell, window str, program i32) () {
 	}
 
 	glfw.PollEvents()
-	glfw.SwapBuffers("window")
+	glfw.SwapBuffers(window)
 }
 
-func main () {
+func main () { global gameWindow, square
 	square = [18]f32{
 		-0.5, 0.5, 0.0,
 		-0.5, -0.5, 0.0,
@@ -380,7 +376,7 @@ func main () {
 		0.5, -0.5, 0.0}
 
 
-	initGlfw("window")
+	initGlfw()
 	
 	var program i32
 	program = initOpenGL()
@@ -397,7 +393,7 @@ func main () {
 	nbFrames = 0
 	// End FPS
 
-	for bool.not(glfw.ShouldClose("window")) {
+	for bool.not(glfw.ShouldClose(gameWindow)) {
 		// Start FPS
 		currentTime = glfw.GetTime()
 		nbFrames = i32.add(nbFrames, 1)
@@ -420,6 +416,6 @@ func main () {
 			// changeState(cells[d], cells)
 		}
 		
-		draw(cells, "window", program)
+		draw(cells, gameWindow, program)
 	}
 }

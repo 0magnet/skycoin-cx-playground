@@ -1,0 +1,17 @@
+# A program that prints its key and mouse button callbacks runs on the
+# canvas. Keys sent to the canvas and a click at its centre reach the
+# callbacks as GLFW key codes, modifier bits and button 0, and the stop
+# button makes glfw.ShouldClose true, so the program ends its loop.
+open /
+wait-text #status Ready.
+eval document.getElementById("code").value = "package main\n\nimport \"sys/gl\"\nimport \"sys/glfw\"\nimport \"sys/string\"\n\nvar window i32\n\nfunc onKey(w i32, key i32, scancode i32, action i32, mods i32) {\n\tif action == glfw.Press {\n\t\tstring.PrintLine(sprintf(\"key %d mods %d\", key, mods))\n\t}\n}\n\nfunc onButton(w i32, button i32, action i32, mods i32) {\n\tif action == glfw.Press {\n\t\tvar x f64\n\t\tvar y f64\n\t\tx, y = glfw.GetCursorPos(w)\n\t\tstring.PrintLine(sprintf(\"button %d at %d %d\", button, f64.i32(x), f64.i32(y)))\n\t}\n}\n\nfunc main() { global window\n\tglfw.Init()\n\twindow = glfw.CreateWindow(200, 100, \"input\")\n\tglfw.MakeContextCurrent(window)\n\tgl.Init()\n\tglfw.SetKeyCallback(window, onKey)\n\tglfw.SetMouseButtonCallback(window, onButton)\n\tstring.PrintLine(\"ready\")\n\tfor bool.not(glfw.ShouldClose(window)) {\n\t\tgl.ClearColor(0.0, 0.5, 0.0, 1.0)\n\t\tgl.Clear(gl.COLOR_BUFFER_BIT)\n\t\tglfw.PollEvents()\n\t\tglfw.SwapBuffers(window)\n\t}\n\tstring.PrintLine(\"closed\")\n}\n"
+click #run
+wait-text #output ready
+key ArrowRight Enter Escape ctrl+z
+wait-text #output key 90 mods 2
+click #cxfx-canvas
+wait-text #output button 0
+click #stop
+wait-text #status Exit status
+eval-save output document.getElementById("output").textContent
+eval-save status document.getElementById("status").textContent

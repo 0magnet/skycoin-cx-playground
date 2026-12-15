@@ -8,6 +8,6 @@ eval jsfs.mkdirp("/home/cx/run/spiffs/sessions")
 files $microagents/codingbench/tasks/remove-debug-print/files /home/cx/run/spiffs
 files $microagents/mimiclaw/port /home/cx/agent/port
 files $microagents/codingbench/runs/scripted-stub/mimiclaw/remove-debug-print/tape.txt /home/cx/run
-spawn replay /home/cx/run cx --enable=file,net,process /home/cx/agent/port ++mode=replay ++tape=tape.txt ++apply=1
+spawn replay /home/cx/run cx --file-system=os --enable=file,net,osproc /home/cx/agent/port ++mode=replay ++tape=tape.txt ++apply=1
 pull /home/cx/run/spiffs spiffs
 host check spiffs sh $microagents/codingbench/tasks/remove-debug-print/check.sh

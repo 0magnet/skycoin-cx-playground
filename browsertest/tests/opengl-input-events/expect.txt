@@ -1,0 +1,7 @@
+contains output.txt key 262 mods 0
+contains output.txt key 257 mods 0
+contains output.txt key 256 mods 0
+contains output.txt key 90 mods 2
+contains output.txt button 0 at 100 50
+contains output.txt closed
+contains status.txt Exit status 0
