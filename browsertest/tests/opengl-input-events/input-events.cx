@@ -1,0 +1,39 @@
+package main
+
+import "sys/gl"
+import "sys/glfw"
+import "sys/string"
+
+var window i32
+
+func onKey(w i32, key i32, scancode i32, action i32, mods i32) {
+	if action == glfw.Press {
+		string.PrintLine(sprintf("key %d mods %d", key, mods))
+	}
+}
+
+func onButton(w i32, button i32, action i32, mods i32) {
+	if action == glfw.Press {
+		var x f64
+		var y f64
+		x, y = glfw.GetCursorPos(w)
+		string.PrintLine(sprintf("button %d at %d %d", button, f64.i32(x), f64.i32(y)))
+	}
+}
+
+func main() { global window
+	glfw.Init()
+	window = glfw.CreateWindow(200, 100, "input")
+	glfw.MakeContextCurrent(window)
+	gl.Init()
+	glfw.SetKeyCallback(window, onKey)
+	glfw.SetMouseButtonCallback(window, onButton)
+	string.PrintLine("ready")
+	for bool.not(glfw.ShouldClose(window)) {
+		gl.ClearColor(0.0, 0.5, 0.0, 1.0)
+		gl.Clear(gl.COLOR_BUFFER_BIT)
+		glfw.PollEvents()
+		glfw.SwapBuffers(window)
+	}
+	string.PrintLine("closed")
+}

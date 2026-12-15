@@ -1,8 +1,9 @@
 package main
 
-import "gl"
-import "glfw"
-import "os"
+import "sys/gl"
+import "sys/glfw"
+import "sys/os"
+import "sys/string"
 
 type Sprite struct {
 	x1 f32
@@ -103,17 +104,15 @@ var sp_act_water Sprite
 func compileShader(source str, shaderType i32) (shader i32) {
 	shader = gl.CreateShader(shaderType)
 
-	gl.Strs(source, "csources")
-	gl.ShaderSource(shader, 1, "csources")
-	gl.Free("csources")
+	gl.ShaderSource(shader, 1, source)
 	gl.CompileShader(shader)
 }
 
 func addNull (source str) (sourceWithNull str) {
-	sourceWithNull = str.concat(source, "\000")
+	sourceWithNull = string.Concatenation(source, "\000")
 }
 
-func initOpenGL () (program i32) {
+func initOpenGL () (program i32) { global vertexShaderSource, fragmentShaderSource
 	gl.Init()
 
 	var vertexShader i32
@@ -129,7 +128,9 @@ func initOpenGL () (program i32) {
 	gl.LinkProgram(program)
 }
 
-func initGlfw (window str) () {
+var gameWindow i32
+
+func initGlfw () () { global gameWindow, width, height
 	glfw.Init()
 	glfw.WindowHint(glfw.Resizable, glfw.False)
 	glfw.WindowHint(glfw.ContextVersionMajor, 2)
@@ -137,22 +138,22 @@ func initGlfw (window str) () {
 	// glfw.WindowHint(glfw.OpenGLProfile, glfw.OpenGLCoreProfile)
 	//glfw.WindowHint(glfw.OpenGLForwardCompatible, glfw.True)
 
-	glfw.CreateWindow("window", width, height, "Testing")
-	glfw.MakeContextCurrent("window")
+	gameWindow = glfw.CreateWindow(width, height, "Testing")
+	glfw.MakeContextCurrent(gameWindow)
 }
 
 func scale (x i32, max i32) (out f32) {
 	out = f32.div(i32.f32(x), i32.f32(max))
 }
 
-func drawChar (x i32, y i32, texture i32, sprite Sprite) () {
+func drawChar (x i32, y i32, texture i32, sprite Sprite) () { global gameWindow, size
 	gl.MatrixMode(gl.MODELVIEW)
 	gl.LoadIdentity()
 
 	var bufferWidth i32
 	var bufferHeight i32
 	
-	bufferWidth, bufferHeight = glfw.GetFramebufferSize("window")
+	bufferWidth, bufferHeight = glfw.GetFramebufferSize(gameWindow)
 	ratio := f32.div(i32.f32(bufferWidth), i32.f32(bufferHeight))
 	gl.Ortho(f32.f64(f32.mul(ratio, -1.0)), f32.f64(ratio), -1.0D, 1.0D, 1.0D, -1.0D)
 	
@@ -183,14 +184,14 @@ func drawChar (x i32, y i32, texture i32, sprite Sprite) () {
 	gl.End()
 }
 
-func drawTile (x i32, y i32, sprite Sprite) () {
+func drawTile (x i32, y i32, sprite Sprite) () { global gameWindow, size
 	gl.MatrixMode(gl.MODELVIEW)
 	gl.LoadIdentity()
 
 	var bufferWidth i32
 	var bufferHeight i32
 	
-	bufferWidth, bufferHeight = glfw.GetFramebufferSize("window")
+	bufferWidth, bufferHeight = glfw.GetFramebufferSize(gameWindow)
 	ratio := f32.div(i32.f32(bufferWidth), i32.f32(bufferHeight))
 	gl.Ortho(f32.f64(f32.mul(ratio, -1.0)), f32.f64(ratio), -1.0D, 1.0D, 1.0D, -1.0D)
 
@@ -236,7 +237,7 @@ func setSprite (s Sprite, isObstacle bool, x1 i32, x2 i32, y1 i32, y2 i32, W i32
 	res = s
 }
 
-func setupScene () () {
+func setupScene () () { global size, tex_characters, tex_city, tex_dungeon, tex_indoor, tex_pack, sp_blue_carpet, w_pack, h_pack, sp_floor_brick_xx, sp_knight1, w_characters, h_characters, sp_brown_wall_tb, sp_brown_wall_tl, sp_brown_wall_ts, sp_brown_wall_rs, sp_brown_wall_bs, sp_brown_wall_ls, sp_brown_wall_tr, sp_brown_wall_br, sp_brown_wall_bl, sp_brown_wall_lr, sp_brown_wall_to, sp_brown_wall_ro, sp_brown_wall_bo, sp_brown_wall_lo, sp_brown_wall_xx, sp_water_t, sp_water_tr, sp_water_r, sp_water_br, sp_water_b, sp_water_bl, sp_water_l, sp_water_tl, sp_water_xx, sp_grass_1, sp_grass_2, sp_rock1, sp_rock2, sp_rock3, sp_empty, sp_act_up, sp_act_down, sp_act_left, sp_act_right, sp_act_water
 	gl.Disable(gl.DITHER)
 	gl.Disable(gl.POINT_SMOOTH)
 	gl.Disable(gl.LINE_SMOOTH)
@@ -270,11 +271,11 @@ func setupScene () () {
 	var wd str
 	wd = os.GetWorkingDirectory()
 
-	tex_characters = gl.NewTexture(sprintf("%s%s", wd, "textures/roguelike_characters.png"))
-	tex_city = gl.NewTexture(sprintf("%s%s", wd, "textures/roguelike_city.png"))
-	tex_dungeon = gl.NewTexture(sprintf("%s%s", wd, "textures/roguelike_dungeon.png"))
-	tex_indoor = gl.NewTexture(sprintf("%s%s", wd, "textures/roguelike_indoor.png"))
-	tex_pack = gl.NewTexture(sprintf("%s%s", wd, "textures/roguelike_pack.png"))
+	tex_characters = gl.NewTexture("textures/roguelike_characters.png")
+	tex_city = gl.NewTexture("textures/roguelike_city.png")
+	tex_dungeon = gl.NewTexture("textures/roguelike_dungeon.png")
+	tex_indoor = gl.NewTexture("textures/roguelike_indoor.png")
+	tex_pack = gl.NewTexture("textures/roguelike_pack.png")
 	// action symbols
 	var tex_act_up i32
 	var tex_act_down i32
@@ -282,11 +283,11 @@ func setupScene () () {
 	var tex_act_left i32
 	var tex_act_water i32
 	
-	tex_act_up = gl.NewTexture(sprintf("%s%s", wd, "textures/up.png"))
-	tex_act_down = gl.NewTexture(sprintf("%s%s", wd, "textures/down.png"))
-	tex_act_right = gl.NewTexture(sprintf("%s%s", wd, "textures/right.png"))
-	tex_act_left = gl.NewTexture(sprintf("%s%s", wd, "textures/left.png"))
-	tex_act_water = gl.NewTexture(sprintf("%s%s", wd, "textures/water.png"))
+	tex_act_up = gl.NewTexture("textures/up.png")
+	tex_act_down = gl.NewTexture("textures/down.png")
+	tex_act_right = gl.NewTexture("textures/right.png")
+	tex_act_left = gl.NewTexture("textures/left.png")
+	tex_act_water = gl.NewTexture("textures/water.png")
 
 	sp_blue_carpet = setSprite(sp_blue_carpet, false, 187, 203, 136, 152, w_pack, h_pack, tex_pack)
 	sp_floor_brick_xx = setSprite(sp_floor_brick_xx, false, 102, 118, 34, 50, w_pack, h_pack, tex_pack)
@@ -351,7 +352,7 @@ func map1Dto2D (i i32, w i32) (c i32, r i32) {
 	c = i32.mod(i, w)
 }
 
-func getSprite (index i32) (sprite Sprite) {
+func getSprite (index i32) (sprite Sprite) { global sp_empty, sp_brown_wall_tb, sp_brown_wall_lr, sp_brown_wall_ts, sp_brown_wall_rs, sp_brown_wall_bs, sp_brown_wall_ls, sp_brown_wall_tr, sp_brown_wall_br, sp_brown_wall_bl, sp_brown_wall_tl, sp_brown_wall_to, sp_brown_wall_ro, sp_brown_wall_bo, sp_brown_wall_lo, sp_brown_wall_xx, sp_water_t, sp_water_tr, sp_water_r, sp_water_br, sp_water_b, sp_water_bl, sp_water_l, sp_water_tl, sp_water_xx, sp_grass_1, sp_grass_2, sp_rock1, sp_rock2, sp_rock3, sp_floor_brick_xx, sp_blue_carpet, sp_act_up, sp_act_down, sp_act_left, sp_act_right, sp_act_water
 	var s Sprite
 	// brown wall
 	if i32.eq(index, 0) {
@@ -479,7 +480,7 @@ func getSprite (index i32) (sprite Sprite) {
 var p1x i32 = 1
 var p1y i32 = 1
 
-func charActions (window str, key i32, scancode i32, action i32, mods i32) () {
+func charActions (window i32, key i32, scancode i32, action i32, mods i32) () { global p1x, p1y, size, foreground
 	var northI i32
 	var southI i32
 	var westI i32
@@ -522,16 +523,16 @@ func charActions (window str, key i32, scancode i32, action i32, mods i32) () {
 		drawTile(i32.add(p1x, 1), p1y, getSprite(1003))
 	}
 
-	if str.eq(northObj.name, "water") {
+	if string.EqualityByByteValue(northObj.name, "water") {
 		drawTile(p1x, i32.add(p1y, 1), getSprite(1004))
 	}
-	if str.eq(southObj.name, "water") {
+	if string.EqualityByByteValue(southObj.name, "water") {
 		drawTile(p1x, i32.add(p1y, -1), getSprite(1004))
 	}
-	if str.eq(westObj.name, "water") {
+	if string.EqualityByByteValue(westObj.name, "water") {
 		drawTile(i32.add(p1x, -1), p1y, getSprite(1004))
 	}
-	if str.eq(eastObj.name, "water") {
+	if string.EqualityByByteValue(eastObj.name, "water") {
 		drawTile(i32.add(p1x, 1), p1y, getSprite(1004))
 	}
 
@@ -591,7 +592,7 @@ func charActions (window str, key i32, scancode i32, action i32, mods i32) () {
 	}
 }
 
-func main () {
+func main () { global gameWindow, background, foreground, vertexShaderSource, fragmentShaderSource, size, p1x, p1y, tex_characters, sp_knight1
 	// var vertexShaderSource str
 	// var fragmentShaderSource str
 
@@ -639,21 +640,21 @@ func main () {
             gl_FragColor = vec4(1.0, 1.0, 1.0, 1.0);
           }`
 	
-	initGlfw("window")
+	initGlfw()
 	var program i32
 	program = initOpenGL()
 
-	glfw.SetKeyCallback("window", "charActions")
+	glfw.SetKeyCallback(gameWindow, charActions)
 
 	// var stop bool
-	// stop = bool.not(glfw.ShouldClose("window"))
+	// stop = bool.not(glfw.ShouldClose(gameWindow))
 
 	var lSize i32
 	lSize = i32.mul(size, size)
 
 	setupScene()
 	
-	for bool.not(glfw.ShouldClose("window")) {
+	for bool.not(glfw.ShouldClose(gameWindow)) {
 		gl.Clear(i32.bitor(gl.COLOR_BUFFER_BIT, gl.DEPTH_BUFFER_BIT))
 		// gl.Clear(i32.bitor(16384, 256))
 		// gl.Clear(3131)
@@ -680,9 +681,9 @@ func main () {
 		
 
 		glfw.PollEvents()
-		glfw.SwapBuffers("window")
+		glfw.SwapBuffers(gameWindow)
 		
 
-		// stop = bool.not(glfw.ShouldClose("window"))
+		// stop = bool.not(glfw.ShouldClose(gameWindow))
 	}
 }

@@ -159,7 +159,7 @@ func browserStart(o options) (*browserProcess, error) {
 	}
 	cmd := exec.Command(o.browser, "--headless=new", "--remote-debugging-port=0", "--user-data-dir="+profile,
 		"--no-first-run", "--no-default-browser-check", "--disable-extensions", "--window-size=1024,768",
-		"--hide-scrollbars", "about:blank")
+		"--hide-scrollbars", "--use-angle=gl-egl", "--ignore-gpu-blocklist", "about:blank")
 	cmd.Stdout = io.Discard
 	cmd.Stderr = io.Discard
 	if err := cmd.Start(); err != nil {

@@ -1,6 +1,6 @@
 module github.com/skycoin/skycoin-cx-playground/web
 
-go 1.27.4
+go 1.27.5
 
 tool (
 	github.com/0magnet/netscrape/cmd/browser
@@ -16,7 +16,7 @@ require (
 	github.com/0magnet/desk/panes v0.0.1-0.20261202211005-06b6a62c963f
 	github.com/0magnet/websh v0.0.1-0.20261202210137-407db2a23c45
 	github.com/0magnet/winbox-go v0.0.1-0.20261202205821-e268184cfc65
-	github.com/skycoin/skycoin-cx v0.9.0-alpha2.0.20261202211758-d3129e070675
+	github.com/skycoin/skycoin-cx v0.9.0-alpha2.0.20261215193445-3d38910d7c32
 	mvdan.cc/sh/v3 v3.15.0
 )
 
@@ -42,10 +42,11 @@ require (
 	github.com/mattn/go-runewidth v0.0.31 // indirect
 	github.com/skycoin/gltext v0.0.0-20200425002731-afdd8ff94e14 // indirect
 	github.com/skycoin/skycoin v0.28.9-0.20261202205804-946a7d56e0a5 // indirect
+	github.com/skycoin/skycoin-cx/t0-cx-library-driver v0.0.0-20261211143647-de46dae70142 // indirect
 	github.com/spf13/cobra v1.10.2 // indirect
 	github.com/spf13/pflag v1.1.0 // indirect
 	github.com/u-root/u-root v0.16.1-0.20261202061034-b65ce18830e6 // indirect
-	golang.org/x/crypto v0.59.0 // indirect
+	golang.org/x/crypto v0.60.0 // indirect
 	golang.org/x/image v0.48.0 // indirect
 	golang.org/x/mobile v0.0.0-20261117202452-47699113848a // indirect
 	golang.org/x/sys v0.50.0 // indirect

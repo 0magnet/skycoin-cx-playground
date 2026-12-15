@@ -6,7 +6,7 @@ build: ## Build the playground server into ./bin
 site: ## Build the in-browser playground into ./_site
 	rm -rf ./_site
 	cd web && go run ./cmd/site .. ../_site
-	cd web && GOOS=js GOARCH=wasm go build -o ../_site/cx.wasm github.com/skycoin/skycoin-cx
+	cd web && GOOS=js GOARCH=wasm go build -tags cxfx -o ../_site/cx.wasm ./cmd/cx
 	cd web && GOOS=js GOARCH=wasm go build -o ../_site/cxcorefile.wasm ./cmd/cxcorefile
 	cd web && GOOS=js GOARCH=wasm go build -o ../_site/cx-core.wasm github.com/skycoin/skycoin-cx/t6-cx-command-core
 	cd web && GOOS=js GOARCH=wasm go build -o ../_site/cx-core-image.wasm github.com/skycoin/skycoin-cx/t4-cx-command-image

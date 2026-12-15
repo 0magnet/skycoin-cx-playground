@@ -1,0 +1,102 @@
+# Every program of examples/index.json, picked from the example list and run
+# in a Worker, prints what the native cx prints for it and exits 0.
+# bubble-sort.cx sorts random numbers, so only its fixed lines are checked.
+open /
+wait-text #status Ready.
+wait-eval document.getElementById("list").options.length > 16
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "bubble-sort.cx"; l.dispatchEvent(new Event("change")); document.getElementById("status").textContent = ""; })()
+wait-eval document.getElementById("code").value.length > 0
+click #run
+wait-text #status Exit status 0
+eval-save bubble-sort document.getElementById("output").textContent.replace(/\n$/, "")
+host native-bubble-sort . cd $test/../../../examples && $CX --enable=file,cipher,clock,random bubble-sort.cx 2>&1
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "conversions.cx"; l.dispatchEvent(new Event("change")); document.getElementById("status").textContent = ""; })()
+wait-eval document.getElementById("code").value.length > 0
+click #run
+wait-text #status Exit status 0
+eval-save conversions document.getElementById("output").textContent.replace(/\n$/, "")
+host native-conversions . cd $test/../../../examples && $CX --enable=file,cipher,clock,random conversions.cx 2>&1
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "convert-time.cx"; l.dispatchEvent(new Event("change")); document.getElementById("status").textContent = ""; })()
+wait-eval document.getElementById("code").value.length > 0
+click #run
+wait-text #status Exit status 0
+eval-save convert-time document.getElementById("output").textContent.replace(/\n$/, "")
+host native-convert-time . cd $test/../../../examples && $CX --enable=file,cipher,clock,random convert-time.cx 2>&1
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "digital-root.cx"; l.dispatchEvent(new Event("change")); document.getElementById("status").textContent = ""; })()
+wait-eval document.getElementById("code").value.length > 0
+click #run
+wait-text #status Exit status 0
+eval-save digital-root document.getElementById("output").textContent.replace(/\n$/, "")
+host native-digital-root . cd $test/../../../examples && $CX --enable=file,cipher,clock,random digital-root.cx 2>&1
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "even-or-odd.cx"; l.dispatchEvent(new Event("change")); document.getElementById("status").textContent = ""; })()
+wait-eval document.getElementById("code").value.length > 0
+click #run
+wait-text #status Exit status 0
+eval-save even-or-odd document.getElementById("output").textContent.replace(/\n$/, "")
+host native-even-or-odd . cd $test/../../../examples && $CX --enable=file,cipher,clock,random even-or-odd.cx 2>&1
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "expressions.cx"; l.dispatchEvent(new Event("change")); document.getElementById("status").textContent = ""; })()
+wait-eval document.getElementById("code").value.length > 0
+click #run
+wait-text #status Exit status 0
+eval-save expressions document.getElementById("output").textContent.replace(/\n$/, "")
+host native-expressions . cd $test/../../../examples && $CX --enable=file,cipher,clock,random expressions.cx 2>&1
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "fibonacci-recursive.cx"; l.dispatchEvent(new Event("change")); document.getElementById("status").textContent = ""; })()
+wait-eval document.getElementById("code").value.length > 0
+click #run
+wait-text #status Exit status 0
+eval-save fibonacci-recursive document.getElementById("output").textContent.replace(/\n$/, "")
+host native-fibonacci-recursive . cd $test/../../../examples && $CX --enable=file,cipher,clock,random fibonacci-recursive.cx 2>&1
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "function-to-function-call.cx"; l.dispatchEvent(new Event("change")); document.getElementById("status").textContent = ""; })()
+wait-eval document.getElementById("code").value.length > 0
+click #run
+wait-text #status Exit status 0
+eval-save function-to-function-call document.getElementById("output").textContent.replace(/\n$/, "")
+host native-function-to-function-call . cd $test/../../../examples && $CX --enable=file,cipher,clock,random function-to-function-call.cx 2>&1
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "hello-world.cx"; l.dispatchEvent(new Event("change")); document.getElementById("status").textContent = ""; })()
+wait-eval document.getElementById("code").value.length > 0
+click #run
+wait-text #status Exit status 0
+eval-save hello-world document.getElementById("output").textContent.replace(/\n$/, "")
+host native-hello-world . cd $test/../../../examples && $CX --enable=file,cipher,clock,random hello-world.cx 2>&1
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "nth-pow.cx"; l.dispatchEvent(new Event("change")); document.getElementById("status").textContent = ""; })()
+wait-eval document.getElementById("code").value.length > 0
+click #run
+wait-text #status Exit status 0
+eval-save nth-pow document.getElementById("output").textContent.replace(/\n$/, "")
+host native-nth-pow . cd $test/../../../examples && $CX --enable=file,cipher,clock,random nth-pow.cx 2>&1
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "nth-recursive-pow.cx"; l.dispatchEvent(new Event("change")); document.getElementById("status").textContent = ""; })()
+wait-eval document.getElementById("code").value.length > 0
+click #run
+wait-text #status Exit status 0
+eval-save nth-recursive-pow document.getElementById("output").textContent.replace(/\n$/, "")
+host native-nth-recursive-pow . cd $test/../../../examples && $CX --enable=file,cipher,clock,random nth-recursive-pow.cx 2>&1
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "return.cx"; l.dispatchEvent(new Event("change")); document.getElementById("status").textContent = ""; })()
+wait-eval document.getElementById("code").value.length > 0
+click #run
+wait-text #status Exit status 0
+eval-save return document.getElementById("output").textContent.replace(/\n$/, "")
+host native-return . cd $test/../../../examples && $CX --enable=file,cipher,clock,random return.cx 2>&1
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "sum-digits-integer.cx"; l.dispatchEvent(new Event("change")); document.getElementById("status").textContent = ""; })()
+wait-eval document.getElementById("code").value.length > 0
+click #run
+wait-text #status Exit status 0
+eval-save sum-digits-integer document.getElementById("output").textContent.replace(/\n$/, "")
+host native-sum-digits-integer . cd $test/../../../examples && $CX --enable=file,cipher,clock,random sum-digits-integer.cx 2>&1
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "temp-converter.cx"; l.dispatchEvent(new Event("change")); document.getElementById("status").textContent = ""; })()
+wait-eval document.getElementById("code").value.length > 0
+click #run
+wait-text #status Exit status 0
+eval-save temp-converter document.getElementById("output").textContent.replace(/\n$/, "")
+host native-temp-converter . cd $test/../../../examples && $CX --enable=file,cipher,clock,random temp-converter.cx 2>&1
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "testing-global-1.cx"; l.dispatchEvent(new Event("change")); document.getElementById("status").textContent = ""; })()
+wait-eval document.getElementById("code").value.length > 0
+click #run
+wait-text #status Exit status 0
+eval-save testing-global-1 document.getElementById("output").textContent.replace(/\n$/, "")
+host native-testing-global-1 . cd $test/../../../examples && $CX --enable=file,cipher,clock,random testing-global-1.cx 2>&1
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "testing-globals.cx"; l.dispatchEvent(new Event("change")); document.getElementById("status").textContent = ""; })()
+wait-eval document.getElementById("code").value.length > 0
+click #run
+wait-text #status Exit status 0
+eval-save testing-globals document.getElementById("output").textContent.replace(/\n$/, "")
+host native-testing-globals . cd $test/../../../examples && $CX --enable=file,cipher,clock,random testing-globals.cx 2>&1

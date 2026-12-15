@@ -5,5 +5,5 @@ open /
 wait-text #status Ready.
 files $microagents/zclaw/port /home/cx/agent/port
 files $microagents/zclaw/tests/replay-determinism/tape.txt /home/cx/run
-spawn first /home/cx/run cx --enable=file,net,process /home/cx/agent/port ++mode=replay ++tape=tape.txt
-spawn second /home/cx/run cx --enable=file,net,process /home/cx/agent/port ++mode=replay ++tape=tape.txt
+spawn first /home/cx/run cx --file-system=os --enable=file,net,osproc /home/cx/agent/port ++mode=replay ++tape=tape.txt
+spawn second /home/cx/run cx --file-system=os --enable=file,net,osproc /home/cx/agent/port ++mode=replay ++tape=tape.txt

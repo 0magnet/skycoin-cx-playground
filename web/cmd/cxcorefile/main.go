@@ -29,9 +29,9 @@ func main() {
 // os.Args. It returns the exit code.
 func coreFileRun(path string, args []string) int32 {
 	core.ExecutorMemoryLimitsClamp()
-	program, fileError := core.TrailerRead(path)
+	program, fileError := core.TrailerRead(core.TrailerFilePathText(path))
 	if fileError != nil {
-		fmt.Fprintf(os.Stderr, "cxcorefile: %s: %s\n", fileError.FileErrorPath, fileError.FileErrorMessage)
+		fmt.Fprintf(os.Stderr, "cxcorefile: %s: %s\n", fileError.FileErrorPath, fileError.FileErrorTextOf([]byte(path)))
 		return valuetypes.CXCompilationError
 	}
 	if program == nil {
@@ -46,7 +46,11 @@ func coreFileRun(path string, args []string) int32 {
 		return valuetypes.CXCompilationError
 	}
 	if missing := core.OpcodesMissing(prgrm); len(missing) > 0 {
-		fmt.Fprintf(os.Stderr, "cxcorefile: the program uses opcodes this core does not include: %s\n", strings.Join(missing, ", "))
+		names := make([]string, len(missing))
+		for i, name := range missing {
+			names[i] = string(name)
+		}
+		fmt.Fprintf(os.Stderr, "cxcorefile: the program uses opcodes this core does not include: %s\n", strings.Join(names, ", "))
 		return valuetypes.CXCompilationError
 	}
 	core.LibrariesEnabledResolve(prgrm)

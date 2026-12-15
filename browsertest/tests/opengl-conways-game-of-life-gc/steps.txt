@@ -1,0 +1,10 @@
+# Written by opengl-tests.sh. Runs examples/opengl/conways-game-of-life-gc.cx from the example list.
+open /
+wait-text #status Ready.
+wait-eval document.querySelector('#list optgroup[label="OpenGL"]')?.children.length > 0
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "opengl/conways-game-of-life-gc.cx"; l.dispatchEvent(new Event("change")); })()
+wait-eval document.getElementById("code").value.includes("sys/gl")
+click #run
+wait-text #status Exit status
+eval-save status document.getElementById("status").textContent
+eval-save output document.getElementById("output").textContent

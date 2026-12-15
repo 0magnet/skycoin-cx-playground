@@ -17,8 +17,8 @@ open /
 wait-text #status Ready.
 files \$microagents/$agent/port /home/cx/agent/port
 files \$microagents/$agent/tests/replay-determinism/tape.txt /home/cx/run
-spawn first /home/cx/run cx --enable=file,net,process /home/cx/agent/port ++mode=replay ++tape=tape.txt
-spawn second /home/cx/run cx --enable=file,net,process /home/cx/agent/port ++mode=replay ++tape=tape.txt
+spawn first /home/cx/run cx --file-system=os --enable=file,net,osproc /home/cx/agent/port ++mode=replay ++tape=tape.txt
+spawn second /home/cx/run cx --file-system=os --enable=file,net,osproc /home/cx/agent/port ++mode=replay ++tape=tape.txt
 EOF
 	cat > "$dir/expect.txt" <<EOF
 exit first 0
@@ -49,7 +49,7 @@ eval jsfs.mkdirp("/home/cx/run/spiffs/sessions")
 $files
 files \$microagents/$agent/port /home/cx/agent/port
 files \$microagents/codingbench/runs/scripted-stub/$agent/$task/tape.txt /home/cx/run
-spawn replay /home/cx/run cx --enable=file,net,process /home/cx/agent/port ++mode=replay ++tape=tape.txt ++apply=1
+spawn replay /home/cx/run cx --file-system=os --enable=file,net,osproc /home/cx/agent/port ++mode=replay ++tape=tape.txt ++apply=1
 pull /home/cx/run/spiffs spiffs
 host check spiffs sh \$microagents/codingbench/tasks/$task/check.sh
 EOF

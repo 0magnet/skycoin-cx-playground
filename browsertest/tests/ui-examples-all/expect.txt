@@ -1,0 +1,17 @@
+contains bubble-sort.txt This program will first generate a random number
+exit native-bubble-sort 0
+same conversions.txt native-conversions.stdout
+same convert-time.txt native-convert-time.stdout
+same digital-root.txt native-digital-root.stdout
+same even-or-odd.txt native-even-or-odd.stdout
+same expressions.txt native-expressions.stdout
+same fibonacci-recursive.txt native-fibonacci-recursive.stdout
+same function-to-function-call.txt native-function-to-function-call.stdout
+same hello-world.txt native-hello-world.stdout
+same nth-pow.txt native-nth-pow.stdout
+same nth-recursive-pow.txt native-nth-recursive-pow.stdout
+same return.txt native-return.stdout
+same sum-digits-integer.txt native-sum-digits-integer.stdout
+same temp-converter.txt native-temp-converter.stdout
+same testing-global-1.txt native-testing-global-1.stdout
+same testing-globals.txt native-testing-globals.stdout
