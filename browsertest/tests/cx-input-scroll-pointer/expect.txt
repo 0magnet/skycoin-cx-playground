@@ -1,0 +1,6 @@
+contains status.txt Exit status 0
+contains output.txt scroll 0.0000000000000000 -1.0000000000000000
+contains output.txt scroll 1.0000000000000000 0.0000000000000000
+contains output.txt mouse button 0 touch 7 action 1
+contains output.txt mouse button 1 touch -1 action 1
+contains output.txt scrolls 2 presses 2

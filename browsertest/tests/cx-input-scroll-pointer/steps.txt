@@ -1,0 +1,14 @@
+# A wheel notch and a touch pointer reach glfw.SetScrollCallback and the
+# mouse callback of a program on the canvas.
+open /
+wait-text #status Ready.
+eval document.getElementById("code").value = "package main\n\nimport \"sys/gl\"\nimport \"sys/glfw\"\n\nvar scrolls i32\nvar presses i32\n\nfunc onScroll(window i32, xOffset f64, yOffset f64) { global scrolls\n	scrolls = scrolls + 1\n	printf(\"scroll %f %f\\n\", xOffset, yOffset)\n}\n\nfunc onMouse(window i32, button i32, touch i64, action i32, mods i32, x f64, y f64) { global presses\n	if action == 1 {\n		presses = presses + 1\n	}\n	printf(\"mouse button %d touch %d action %d\\n\", button, touch, action)\n}\n\nfunc main() { global scrolls, presses\n	glfw.Init()\n	var window i32 = glfw.CreateWindow(320, 240, \"input\")\n	glfw.MakeContextCurrent(window)\n	gl.Init()\n	glfw.SetScrollCallback(window, onScroll)\n	glfw.SetMouseCallback(window, onMouse)\n	for !glfw.ShouldClose(window) {\n		gl.ClearColor(0.2, 0.3, 0.4, 1.0)\n		gl.Clear(gl.COLOR_BUFFER_BIT)\n		glfw.PollEvents()\n		glfw.SwapBuffers(window)\n	}\n	printf(\"scrolls %d presses %d\\n\", scrolls, presses)\n}\n"
+click #run
+wait-text #status Running on the canvas
+wait 1000
+eval (() => { const c = document.getElementById("cxfx-canvas"); c.dispatchEvent(new WheelEvent("wheel", {deltaY: 100, deltaMode: 0, bubbles: true, cancelable: true})); c.dispatchEvent(new WheelEvent("wheel", {deltaX: -3, deltaMode: 1, bubbles: true, cancelable: true})); c.dispatchEvent(new PointerEvent("pointerdown", {pointerId: 7, pointerType: "touch", button: 0, clientX: 10, clientY: 10, bubbles: true})); c.dispatchEvent(new PointerEvent("pointerup", {pointerId: 7, pointerType: "touch", button: 0, clientX: 10, clientY: 10, bubbles: true})); c.dispatchEvent(new PointerEvent("pointerdown", {pointerId: 1, pointerType: "mouse", button: 2, clientX: 20, clientY: 20, bubbles: true})); })()
+wait 1000
+click #stop
+wait-text #status Exit status
+eval-save status document.getElementById("status").textContent
+eval-save output document.getElementById("output").textContent

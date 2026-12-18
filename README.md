@@ -60,8 +60,7 @@ calling `glfw.SwapBuffers` holds the page. The stop button sends `cxfxclose`
 to the canvas, which makes `glfw.ShouldClose` true, and kills the process if
 it has not ended 2 seconds later.
 
-`text.cx` does not run, because `sys/gltext` is not in the browser build. The
-two Conway's Game of Life examples do not compile in skycoin-cx itself.
+Every example of the OpenGL group runs, `text.cx` included.
 
 The Games group of the list holds the folders of `examples/games`, one folder
 per game, ported from [skycoin/cx-games](https://github.com/skycoin/cx-games)
@@ -72,6 +71,14 @@ copies to `/home/cx` under the same relative paths. The site writes
 `examples/games/index.json` and a `files.json` for each game. While a graphical
 game has no focus the page shows a hint to click it, since keys reach the
 canvas only then.
+
+`chaosrack`, `mic-scope` and `camera-view` read the microphone or the camera
+of the page through `sys/js`, which the page enables with `--enable=js` and
+runs on the page thread. `chaosrack` is the Lorenz model of
+[chaosrack](https://github.com/0magnet/chaosrack), kept in
+[chaosrack-cx](https://github.com/0magnet/chaosrack-cx): drag to turn it,
+drag a knob up or down to change sigma, rho, beta or the Takens delay, M for
+the Takens embedding of the microphone and R to clear the trail.
 
 `.github/workflows/pages.yml` builds the site and publishes it on every push
 to main.

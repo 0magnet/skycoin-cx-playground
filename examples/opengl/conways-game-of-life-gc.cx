@@ -228,10 +228,12 @@ func makeVao (points [18]f32) (vao i32) {
 	var vbo i32
 	vbo = gl.GenBuffers(1, vbo) // should be &vbo. to be fixed, but should work as it is
 	gl.BindBuffer(gl.ARRAY_BUFFER, vbo)
-	gl.BufferData(gl.ARRAY_BUFFER, i32.mul(4, 18), points, gl.STATIC_DRAW)
+	var vertices []f32
+	for i := 0; i < 18; i++ {
+		vertices = append(vertices, points[i])
+	}
+	gl.BufferData(gl.ARRAY_BUFFER, i32.mul(4, 18), vertices, gl.STATIC_DRAW)
 
-	var vao i32
-	
 	vao = gl.GenVertexArrays(1, vao)
 	gl.BindVertexArray(vao)
 	gl.EnableVertexAttribArray(0)

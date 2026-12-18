@@ -262,6 +262,7 @@ var keyDefinitions = map[string]keyDefinition{
 	"ArrowUp":    {"ArrowUp", "ArrowUp", "", 38},
 	"ArrowRight": {"ArrowRight", "ArrowRight", "", 39},
 	"ArrowDown":  {"ArrowDown", "ArrowDown", "", 40},
+	"KeyM":       {"m", "KeyM", "m", 77},
 }
 
 // keyPress sends one key down and up. NAME is a key of keyDefinitions, or

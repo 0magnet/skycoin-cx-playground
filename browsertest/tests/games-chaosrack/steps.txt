@@ -1,0 +1,32 @@
+# Runs examples/games/chaosrack: the Lorenz trail draws, a drag on the rho
+# knob and on the view change the picture, and M switches to the Takens
+# embedding of the microphone, here a 220 Hz oscillator in place of getUserMedia.
+open /
+wait-text #status Ready.
+wait-eval document.querySelector('#list optgroup[label="Games"]')?.children.length > 0
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "games/chaosrack"; l.dispatchEvent(new Event("change")); })()
+wait-eval document.getElementById("code").value.includes("package main")
+eval navigator.mediaDevices.getUserMedia = async () => { const c = new AudioContext(); const o = c.createOscillator(); o.frequency.value = 220; const d = c.createMediaStreamDestination(); o.connect(d); o.start(); return d.stream; }
+click #run
+wait-text #status Running on the canvas
+wait 3000
+eval document.getElementById("cxfx-canvas").scrollIntoView()
+screenshot lorenz
+eval-save colors (() => { const c = document.getElementById("cxfx-canvas"); const t = document.createElement("canvas"); t.width = c.width; t.height = c.height; const x = t.getContext("2d"); x.drawImage(c, 0, 0); const d = x.getImageData(0, 0, t.width, t.height).data; const colors = new Set(); for (let i = 0; i < d.length; i += 4 * 61) colors.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); return (colors.size >= 2 ? "drawn, " : "blank, ") + colors.size + " colors"; })()
+drag #cxfx-canvas 342 630 342 560
+drag #cxfx-canvas 450 300 560 340
+wait 1500
+eval document.getElementById("cxfx-canvas").scrollIntoView()
+screenshot turned
+click #cxfx-canvas
+key KeyM
+wait-text #output microphone
+wait 2500
+eval document.getElementById("cxfx-canvas").scrollIntoView()
+screenshot takens
+eval-save takenspane (() => { const c = document.getElementById("cxfx-canvas"); const t = document.createElement("canvas"); t.width = c.width; t.height = c.height; const x = t.getContext("2d"); x.drawImage(c, 0, 0); const h = Math.floor(c.height * 0.78); const d = x.getImageData(0, 0, c.width, h).data; let lit = 0; for (let i = 0; i < d.length; i += 4) if (d[i] + d[i + 1] + d[i + 2] > 60) lit++; return (lit > 300 ? "trace, " : "empty, ") + lit + " lit pixels above the knobs"; })()
+eval-save takenscolors (() => { const c = document.getElementById("cxfx-canvas"); const t = document.createElement("canvas"); t.width = c.width; t.height = c.height; const x = t.getContext("2d"); x.drawImage(c, 0, 0); const d = x.getImageData(0, 0, t.width, t.height).data; const colors = new Set(); for (let i = 0; i < d.length; i += 4 * 61) colors.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); return (colors.size >= 2 ? "drawn, " : "blank, ") + colors.size + " colors"; })()
+click #stop
+wait-text #status Exit status
+eval-save status document.getElementById("status").textContent
+eval-save output document.getElementById("output").textContent

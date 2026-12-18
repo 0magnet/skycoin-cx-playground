@@ -1,0 +1,42 @@
+// mic-scope draws the microphone of the page as a waveform, each frame's
+// samples from the microphone package, an AnalyserNode read through sys/js.
+package main
+
+import "sys/gl"
+import "sys/glfw"
+import "microphone"
+
+func main() {
+	glfw.Init()
+	var window i32 = glfw.CreateWindow(640, 360, "mic-scope")
+	glfw.MakeContextCurrent(window)
+	gl.Init()
+	var ok bool
+	var reason str
+	ok, reason = microphone.Start(1024)
+	if !ok {
+		printf("microphone: %s\n", reason)
+		return
+	}
+	var shown bool
+	gl.ClearColor(0.02, 0.03, 0.05, 1.0)
+	for !glfw.ShouldClose(window) {
+		gl.Clear(gl.COLOR_BUFFER_BIT)
+		var samples []f32 = microphone.Samples()
+		if !shown && len(samples) > 0 {
+			printf("microphone on, %d Hz, %d stereo values a frame\n", f64.i32(microphone.SampleRate()), len(microphone.Frames()))
+			shown = true
+		}
+		var count i32 = len(samples)
+		if count > 1 {
+			gl.Color3f(0.3, 1.0, 0.6)
+			gl.Begin(gl.LINE_STRIP)
+			for i := 0; i < count; i++ {
+				gl.Vertex2f(i32.f32(i)/i32.f32(count-1)*1.9-0.95, samples[i]*0.9)
+			}
+			gl.End()
+		}
+		glfw.SwapBuffers(window)
+		glfw.PollEvents()
+	}
+}

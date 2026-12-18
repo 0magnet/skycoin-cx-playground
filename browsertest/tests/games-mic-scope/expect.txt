@@ -1,0 +1,5 @@
+contains output.txt microphone on
+contains colors.txt drawn
+contains status.txt Exit status 0
+png drawn
+contains wave.txt wave
