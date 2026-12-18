@@ -1,0 +1,7 @@
+contains colors.txt drawn
+contains takenscolors.txt drawn
+contains output.txt microphone on
+contains status.txt Exit status 0
+png lorenz
+png takens
+contains takenspane.txt trace

@@ -12,8 +12,9 @@ const timeoutMs = 20000;
 
 // The system libraries every run may call. The browser is the sandbox: file
 // is bottle's in-memory filesystem, which --file-system=os opens instead of
-// an empty ram disk. graphics is added for an OpenGL program.
-const libraries = "file,cipher,clock,random";
+// an empty ram disk. graphics is added for an OpenGL program, and js, the
+// JavaScript of the page, is on since the page is the host.
+const libraries = "file,cipher,clock,random,js";
 
 const $ = (id) => document.getElementById(id);
 const code = $("code");
@@ -104,6 +105,10 @@ status.textContent = offThread ? "Ready." :
 // usesGraphics reports whether the program imports sys/gl or sys/glfw.
 const usesGraphics = (source) => /import\s+"sys\/(gl|glfw|gltext)"/.test(source);
 
+// usesPage reports whether the program imports sys/js, which runs on the page
+// thread where the DOM and getUserMedia are.
+const usesPage = (source) => /import\s+"sys\/js"/.test(source);
+
 // The textures and fonts of the OpenGL examples, copied once into
 // /home/cx, the working directory the examples load them from.
 let assetsCopied = null;
@@ -187,7 +192,7 @@ async function run(args, withInput) {
         const dec = new TextDecoder();
         return (b) => { output.textContent += dec.decode(b, {stream: true}); };
     };
-    const spawn = offThread && !withInput && !graphics ? proc.spawnWorker : proc.spawn;
+    const spawn = offThread && !withInput && !graphics && !usesPage(code.value) ? proc.spawnWorker : proc.spawn;
     const enable = "--enable=" + libraries + (graphics ? ",graphics" : "");
     const start = performance.now();
     const h = spawn({argv: ["cx", "--file-system=os", enable, ...args, ...sources], env, cwd: "/home/cx", stdout: sink(), stderr: sink(),

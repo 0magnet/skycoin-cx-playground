@@ -1,0 +1,106 @@
+// Package camera shows the camera of the page in a texture of sys/gl
+// through sys/js: getUserMedia, a video element, and texImage2D of each
+// video frame into the texture. It needs cx for js/wasm and --enable=js.
+package camera
+
+import "sys/js"
+
+var video i32
+var started bool
+
+// Start asks the page for the camera and starts playing it into a video
+// element. It waits for the answer and returns false with the reason when
+// there is none.
+func Start() (ok bool, reason str) { global video, started
+	if started {
+		ok = true
+		return
+	}
+	var page i32 = js.Global()
+	var mediaDevices i32 = js.PropertyGet(js.PropertyGet(page, "navigator"), "mediaDevices")
+	if js.ValueTypeCode(mediaDevices) != 6 {
+		reason = "the page has no navigator.mediaDevices, it needs a secure context"
+		return
+	}
+	var noArguments []i32
+	var threw bool
+	var constraints i32
+	constraints, threw = js.ConstructorNew(js.PropertyGet(page, "Object"), noArguments)
+	js.PropertySet(constraints, "video", js.ValueOfBool(true))
+	var arguments []i32
+	arguments = append(arguments, constraints)
+	var promise i32
+	promise, threw = js.MethodCall(mediaDevices, "getUserMedia", arguments)
+	if threw {
+		reason = js.ValueStr(promise)
+		return
+	}
+	var stream i32
+	var fulfilled bool
+	stream, fulfilled = js.PromiseAwait(promise)
+	if !fulfilled {
+		reason = js.ValueStr(stream)
+		return
+	}
+	var tagArguments []i32
+	tagArguments = append(tagArguments, js.ValueOfStr("video"))
+	video, threw = js.MethodCall(js.PropertyGet(page, "document"), "createElement", tagArguments)
+	js.PropertySet(video, "muted", js.ValueOfBool(true))
+	js.PropertySet(video, "playsInline", js.ValueOfBool(true))
+	js.PropertySet(video, "srcObject", stream)
+	var playing i32
+	playing, threw = js.MethodCall(video, "play", noArguments)
+	playing, fulfilled = js.PromiseAwait(playing)
+	if !fulfilled {
+		reason = js.ValueStr(playing)
+		return
+	}
+	started = true
+	ok = true
+}
+
+// Size is the width and height of the video, 0 before the first frame.
+func Size() (width i32, height i32) { global video, started
+	if !started {
+		return
+	}
+	width = js.ValueI32(js.PropertyGet(video, "videoWidth"))
+	height = js.ValueI32(js.PropertyGet(video, "videoHeight"))
+}
+
+// TextureUpdate copies the current video frame into texture, a name of
+// gl.GenTextures, and returns false when there is no frame yet.
+func TextureUpdate(texture i32) (updated bool) { global video, started
+	if !started {
+		return
+	}
+	var readyState i32 = js.PropertyGet(video, "readyState")
+	var ready bool = js.ValueI32(readyState) >= 2
+	js.ValueRelease(readyState)
+	if !ready {
+		return
+	}
+	var context i32 = js.WebglContext()
+	var bindArguments []i32
+	bindArguments = append(bindArguments, js.ValueOfI32(3553))
+	bindArguments = append(bindArguments, js.WebglTexture(texture))
+	var result i32
+	var threw bool
+	result, threw = js.MethodCall(context, "bindTexture", bindArguments)
+	var arguments []i32
+	arguments = append(arguments, js.ValueOfI32(3553))
+	arguments = append(arguments, js.ValueOfI32(0))
+	arguments = append(arguments, js.ValueOfI32(6408))
+	arguments = append(arguments, js.ValueOfI32(6408))
+	arguments = append(arguments, js.ValueOfI32(5121))
+	arguments = append(arguments, video)
+	result, threw = js.MethodCall(context, "texImage2D", arguments)
+	updated = !threw
+	for i := 0; i < 5; i++ {
+		js.ValueRelease(arguments[i])
+	}
+	js.ValueRelease(bindArguments[0])
+	js.ValueRelease(bindArguments[1])
+	js.ValueRelease(context)
+	js.ValueRelease(result)
+}

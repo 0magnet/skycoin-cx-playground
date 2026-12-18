@@ -7,9 +7,6 @@
 set -e
 cd "$(dirname "$0")"
 fails="
-text.cx sys/gltext is not in the browser build
-conways-game-of-life.cx expected input argument of type '[]ui8'
-conways-game-of-life-gc.cx expected input argument of type '[]ui8'
 "
 probe='(() => { const c = document.getElementById("cxfx-canvas"); const t = document.createElement("canvas"); t.width = c.width; t.height = c.height; const x = t.getContext("2d"); x.drawImage(c, 0, 0); const d = x.getImageData(0, 0, t.width, t.height).data; const colors = new Set(); for (let i = 0; i < d.length; i += 4 * 61) colors.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); return (colors.size >= 2 ? "drawn, " : "blank, ") + colors.size + " colors"; })()'
 for path in ../examples/opengl/*.cx; do

@@ -1,0 +1,11 @@
+contains status.txt Exit status 0
+contains output.txt pow 1024.0000000000000000 false
+contains output.txt name cx type 6
+contains output.txt length 2 ctor Float32Array
+contains output.txt back 1.5000000 -2.2500000
+contains output.txt called true arg 7
+contains output.txt again false
+contains output.txt threw true TypeError
+contains output.txt promise done true
+contains output.txt frame true
+contains output.txt released 0

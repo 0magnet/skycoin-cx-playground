@@ -1,0 +1,54 @@
+// camera-view shows the camera of the page on the canvas, each video frame
+// copied into a texture by the camera package and drawn as a quad.
+package main
+
+import "sys/gl"
+import "sys/glfw"
+import "camera"
+
+func main() {
+	glfw.Init()
+	var window i32 = glfw.CreateWindow(640, 480, "camera")
+	glfw.MakeContextCurrent(window)
+	gl.Init()
+	var ok bool
+	var reason str
+	ok, reason = camera.Start()
+	if !ok {
+		printf("camera: %s\n", reason)
+		return
+	}
+	var texture i32
+	texture = gl.GenTextures(1, texture)
+	gl.BindTexture(gl.TEXTURE_2D, texture)
+	gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+	gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+	gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+	gl.TexParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+	var width i32
+	var height i32
+	width, height = camera.Size()
+	printf("camera on %dx%d\n", width, height)
+	gl.ClearColor(0.0, 0.0, 0.0, 1.0)
+	for !glfw.ShouldClose(window) {
+		gl.Clear(gl.COLOR_BUFFER_BIT)
+		if camera.TextureUpdate(texture) {
+			gl.Enable(gl.TEXTURE_2D)
+			gl.BindTexture(gl.TEXTURE_2D, texture)
+			gl.Color4f(1.0, 1.0, 1.0, 1.0)
+			gl.Begin(gl.QUADS)
+			gl.TexCoord2f(0.0, 1.0)
+			gl.Vertex2f(-0.9, -0.9)
+			gl.TexCoord2f(1.0, 1.0)
+			gl.Vertex2f(0.9, -0.9)
+			gl.TexCoord2f(1.0, 0.0)
+			gl.Vertex2f(0.9, 0.9)
+			gl.TexCoord2f(0.0, 0.0)
+			gl.Vertex2f(-0.9, 0.9)
+			gl.End()
+			gl.Disable(gl.TEXTURE_2D)
+		}
+		glfw.SwapBuffers(window)
+		glfw.PollEvents()
+	}
+}
