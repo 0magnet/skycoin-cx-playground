@@ -3,15 +3,16 @@ package main
 import "bitmapfont"
 import "sys/gl"
 
-// The colors of the seven pieces, as red, green and blue.
+// The colors of the seven pieces, as red, green and blue. They are shades
+// of one blue family to fit the dark theme, not a color for each shape.
 var pieceColors []f32 = []f32{
-  0.2, 0.85, 0.9,
-  0.95, 0.85, 0.2,
-  0.7, 0.35, 0.9,
-  0.35, 0.85, 0.35,
-  0.9, 0.3, 0.3,
-  0.3, 0.45, 0.95,
-  0.95, 0.6, 0.2}
+  0.55, 0.82, 1.0,
+  0.38, 0.62, 0.95,
+  0.28, 0.48, 0.82,
+  0.5, 0.5, 0.98,
+  0.25, 0.75, 0.82,
+  0.68, 0.66, 1.0,
+  0.2, 0.38, 0.68}
 
 // The board is drawn with its top left corner at BOARD_LEFT, BOARD_TOP, in
 // the units of the field from -1 to 1.
@@ -33,17 +34,18 @@ func rectangleDraw (left f32, top f32, right f32, bottom f32, red f32, green f32
   gl.Color3f(1.0, 1.0, 1.0)
 }
 
-// blockDraw draws one cell of a piece with a light and a dark edge, at a
-// place in the field units.
+// blockDraw draws one cell of a piece as a flat tile with a dark frame and
+// a small dark square in the middle, at a place in the field units.
 func blockDraw (left f32, top f32, piece i32) {
   global CELL_SIZE, pieceColors
   var red f32 = pieceColors[piece * 3]
   var green f32 = pieceColors[piece * 3 + 1]
   var blue f32 = pieceColors[piece * 3 + 2]
-  var edge f32 = CELL_SIZE * 0.12
-  rectangleDraw(left, top, left + CELL_SIZE, top - CELL_SIZE, red * 0.5, green * 0.5, blue * 0.5)
+  var edge f32 = CELL_SIZE * 0.08
+  var inset f32 = CELL_SIZE * 0.34
+  rectangleDraw(left, top, left + CELL_SIZE, top - CELL_SIZE, 0.02, 0.03, 0.08)
   rectangleDraw(left + edge, top - edge, left + CELL_SIZE - edge, top - CELL_SIZE + edge, red, green, blue)
-  rectangleDraw(left + edge, top - edge, left + CELL_SIZE - edge, top - edge * 2.5, red * 0.5 + 0.5, green * 0.5 + 0.5, blue * 0.5 + 0.5)
+  rectangleDraw(left + inset, top - inset, left + CELL_SIZE - inset, top - CELL_SIZE + inset, red * 0.6, green * 0.6, blue * 0.6)
 }
 
 // cellDraw draws a board cell, counted from the top left.
