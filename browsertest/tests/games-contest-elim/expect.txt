@@ -1,0 +1,3 @@
+contains output.txt WINNER chose #
+contains status.txt Exit status 0
+png after

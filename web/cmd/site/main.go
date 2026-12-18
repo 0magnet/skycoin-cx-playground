@@ -1,6 +1,6 @@
 // Command site writes the static playground of the repository into a
 // directory: the pages from dist, bottle's scripts, the top level examples
-// with an index, the opengl and cxos example folders, and the files the
+// with an index, the opengl, games and cxos example folders, and the files the
 // workstation page seeds. The Makefile adds the wasm programs and
 // wasm_exec.js.
 package main
@@ -11,6 +11,8 @@ import (
 	"os"
 	"path"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -86,6 +88,9 @@ func build(out string) error {
 		if err := exampleFolderCopy(folder, out); err != nil {
 			return err
 		}
+	}
+	if err := gamesCopy(out); err != nil {
+		return err
 	}
 	return workstationSeedWrite(filepath.Join(out, "workstation-seed.json"))
 }
@@ -181,4 +186,92 @@ func workstationSeedWrite(out string) error {
 		return err
 	}
 	return os.WriteFile(out, b, 0o644)
+}
+
+// gamesCopy copies the examples/games folder, one folder per game. The site
+// copies it and writes examples/games/index.json, the names of the games,
+// and a files.json in each game: the source files, main.cx first, the
+// other files, and whether a source imports sys/gl or sys/glfw. The page
+// loads main.cx into the editor and writes the other sources and files
+// beside it before a run.
+func gamesCopy(out string) error {
+	folder := filepath.Join("examples", "games")
+	if _, err := os.Stat(folder); err != nil {
+		return nil
+	}
+	target := filepath.Join(out, "examples", "games")
+	if err := os.CopyFS(target, os.DirFS(folder)); err != nil {
+		return err
+	}
+	entries, err := os.ReadDir(folder)
+	if err != nil {
+		return err
+	}
+	games := []string{}
+	for _, entry := range entries {
+		if !entry.IsDir() {
+			continue
+		}
+		games = append(games, entry.Name())
+		if err := gameFilesWrite(filepath.Join(folder, entry.Name()), filepath.Join(target, entry.Name())); err != nil {
+			return err
+		}
+	}
+	sort.Strings(games)
+	b, err := json.Marshal(games)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(target, "index.json"), b, 0o644)
+}
+
+var gameGraphicsImport = regexp.MustCompile(`import\s+"sys/(gl|glfw|gltext)"`)
+
+func gameFilesWrite(folder, target string) error {
+	type gameFiles struct {
+		Sources  []string `json:"sources"`
+		Assets   []string `json:"assets"`
+		Graphics bool     `json:"graphics"`
+	}
+	files := gameFiles{Sources: []string{}, Assets: []string{}}
+	err := filepath.WalkDir(folder, func(p string, entry os.DirEntry, err error) error {
+		if err != nil || entry.IsDir() {
+			return err
+		}
+		rel, err := filepath.Rel(folder, p)
+		if err != nil {
+			return err
+		}
+		rel = filepath.ToSlash(rel)
+		switch {
+		case strings.HasSuffix(rel, ".cx"):
+			b, err := os.ReadFile(p)
+			if err != nil {
+				return err
+			}
+			files.Graphics = files.Graphics || gameGraphicsImport.Match(b)
+			files.Sources = append(files.Sources, rel)
+		case rel != "README.md":
+			files.Assets = append(files.Assets, rel)
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	if !slices.Contains(files.Sources, "main.cx") {
+		return fmt.Errorf("%s has no main.cx", folder)
+	}
+	sort.Slice(files.Sources, func(i, j int) bool {
+		if (files.Sources[i] == "main.cx") != (files.Sources[j] == "main.cx") {
+			return files.Sources[i] == "main.cx"
+		}
+		return files.Sources[i] < files.Sources[j]
+	})
+	sort.Strings(files.Assets)
+	b, err := json.Marshal(files)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(target, "files.json"), b, 0o644)
 }

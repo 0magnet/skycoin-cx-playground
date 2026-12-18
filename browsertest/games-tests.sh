@@ -1,0 +1,63 @@
+#!/bin/sh
+# Writes tests/games-<game>, one test per game of examples/games: the page
+# picks it from the Games group of the example list and runs it. A graphical
+# game must draw more than one color, change its picture when keys are sent
+# to the canvas and exit 0 when the stop button closes its window. A
+# terminal game is run with input and must print its winning line.
+set -e
+cd "$(dirname "$0")"
+probe='(() => { const c = document.getElementById("cxfx-canvas"); const t = document.createElement("canvas"); t.width = c.width; t.height = c.height; const x = t.getContext("2d"); x.drawImage(c, 0, 0); const d = x.getImageData(0, 0, t.width, t.height).data; const colors = new Set(); for (let i = 0; i < d.length; i += 4 * 61) colors.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); return (colors.size >= 2 ? "drawn, " : "blank, ") + colors.size + " colors"; })()'
+hash='(() => { const c = document.getElementById("cxfx-canvas"); const t = document.createElement("canvas"); t.width = c.width; t.height = c.height; const x = t.getContext("2d"); x.drawImage(c, 0, 0); const d = x.getImageData(0, 0, t.width, t.height).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 7) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) | 0; return "picture " + h; })()'
+# game kind keys, the keys are sent to the canvas after a click on it
+games="
+contest-elim terminal
+"
+printf '%s\n' "$games" | while read -r game kind keys; do
+	[ -n "$game" ] || continue
+	d=tests/games-$game
+	mkdir -p "$d"
+	{
+		echo "# Written by games-tests.sh. Runs examples/games/$game from the example list."
+		echo "open /"
+		echo "wait-text #status Ready."
+		echo "wait-eval document.querySelector('#list optgroup[label=\"Games\"]')?.children.length > 0"
+		echo "eval (() => { const l = document.getElementById(\"list\"); document.getElementById(\"code\").value = \"\"; l.value = \"games/$game\"; l.dispatchEvent(new Event(\"change\")); })()"
+		echo "wait-eval document.getElementById(\"code\").value.includes(\"package main\")"
+		if [ "$kind" = terminal ]; then
+			echo "click #runinput"
+			echo "wait-eval document.getElementById(\"input\").disabled === false"
+			echo "click #input"
+			echo "type 1"
+			echo "key Enter"
+			echo "type 2"
+			echo "key Enter"
+			echo "type done"
+			echo "key Enter"
+			echo "key Enter Enter Enter Enter Enter Enter Enter Enter Enter Enter"
+			echo "wait-text #status Exit status"
+			echo "wait 500"
+			echo "screenshot after"
+		else
+			echo "click #run"
+			echo "wait-text #status Running on the canvas"
+			echo "wait 2500"
+			echo "screenshot drawn"
+			echo "eval-save colors $probe"
+			echo "eval-save before $hash"
+			echo "click #cxfx-canvas"
+			echo "key $keys"
+			echo "wait 1500"
+			echo "screenshot after"
+			echo "eval-save after $hash"
+			echo "click #stop"
+			echo "wait-text #status Exit status"
+		fi
+		echo "eval-save status document.getElementById(\"status\").textContent"
+		echo "eval-save output document.getElementById(\"output\").textContent"
+	} >"$d/steps.txt"
+	if [ "$kind" = terminal ]; then
+		printf 'contains output.txt WINNER chose #\ncontains status.txt Exit status 0\npng after\n' >"$d/expect.txt"
+	else
+		printf 'contains colors.txt drawn\ncontains status.txt Exit status 0\ndiffers before.txt after.txt\npng drawn\npng after\n' >"$d/expect.txt"
+	fi
+done

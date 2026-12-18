@@ -31,10 +31,12 @@ code.addEventListener("keydown", (e) => {
 });
 
 // The example groups: the top level of examples, then examples/opengl,
-// whose programs draw on the canvas with WebGL2.
+// whose programs draw on the canvas with WebGL2, then examples/games, a
+// folder for each game that may have several source files and assets.
 const groups = [
     {label: "Examples", folder: ""},
     {label: "OpenGL", folder: "opengl/"},
+    {label: "Games", folder: "games/", games: true},
 ];
 Promise.all(groups.map((g) => fetch("examples/" + g.folder + "index.json").then((r) => r.json()).catch(() => [])))
     .then((lists) => {
@@ -44,14 +46,45 @@ Promise.all(groups.map((g) => fetch("examples/" + g.folder + "index.json").then(
             for (const n of names) {
                 group.appendChild(new Option(n, groups[i].folder + n));
             }
-            $("list").appendChild(group);
+            if (names.length > 0) {
+                $("list").appendChild(group);
+            }
         });
     });
 
+// The game picked in the Games group, or null. The editor holds its
+// main.cx, extra holds the text of its other sources by path, and files is
+// its files.json.
+let game = null;
+
+async function gameLoad(name) {
+    const base = "examples/games/" + encodeURIComponent(name) + "/";
+    const path = (f) => base + f.split("/").map(encodeURIComponent).join("/");
+    const files = await fetch(base + "files.json").then((r) => r.json());
+    const texts = await Promise.all(files.sources.map((f) => fetch(path(f)).then((r) => r.text())));
+    const extra = {};
+    files.sources.forEach((f, i) => { if (f !== "main.cx") { extra[f] = texts[i]; } });
+    game = {name, base, path, files, extra};
+    code.value = texts[files.sources.indexOf("main.cx")];
+}
+
+// gameAssetsCopy writes the files of the picked game next to the program.
+async function gameAssetsCopy() {
+    await Promise.all(game.files.assets.map((f) => fetch(game.path(f)).then((r) => r.arrayBuffer()).then((b) => {
+        jsfs.mkdirp("/home/cx/" + f.split("/").slice(0, -1).join("/"));
+        jsfs.writeFile("/home/cx/" + f, new Uint8Array(b));
+    })));
+}
+
 $("list").addEventListener("change", (e) => {
     const name = e.target.value;
+    game = null;
     if (name === "Hello, World") {
         code.value = helloWorld;
+        return;
+    }
+    if (name.startsWith("games/")) {
+        gameLoad(name.slice("games/".length));
         return;
     }
     fetch("examples/" + name.split("/").map(encodeURIComponent).join("/")).then((r) => r.text()).then((t) => { code.value = t; });
@@ -98,6 +131,21 @@ function canvasFresh() {
 
 let current = null;
 
+// hintWatch shows "Click the game to play" under the canvas while it has no
+// focus, since keys reach a program only once the canvas has focus. Called
+// with null it hides the hint.
+function hintWatch(canvas) {
+    const hint = $("hint");
+    hint.hidden = true;
+    if (!canvas) {
+        return;
+    }
+    const sync = () => { hint.hidden = document.activeElement === canvas; };
+    canvas.addEventListener("focus", sync);
+    canvas.addEventListener("blur", sync);
+    sync();
+}
+
 function setBusy(busy) {
     $("run").disabled = busy;
     $("runinput").disabled = busy;
@@ -116,15 +164,24 @@ async function run(args, withInput) {
     if (current) {
         return current;
     }
-    const graphics = usesGraphics(code.value) && !args.includes("-ast");
+    const graphics = (usesGraphics(code.value) || (game && game.files.graphics)) && !args.includes("-ast");
     let canvas = null;
     if (graphics) {
         await assetsCopy();
+        if (game) {
+            await gameAssetsCopy();
+        }
         canvas = canvasFresh();
     } else {
         $("cxfx-canvas").hidden = true;
     }
     jsfs.writeFile("/home/cx/main.cx", code.value + "\n");
+    const sources = ["/home/cx/main.cx"];
+    for (const [f, text] of Object.entries(game ? game.extra : {})) {
+        jsfs.mkdirp("/home/cx/" + f.split("/").slice(0, -1).join("/"));
+        jsfs.writeFile("/home/cx/" + f, text);
+        sources.push("/home/cx/" + f);
+    }
     output.textContent = "";
     const sink = () => {
         const dec = new TextDecoder();
@@ -133,7 +190,7 @@ async function run(args, withInput) {
     const spawn = offThread && !withInput && !graphics ? proc.spawnWorker : proc.spawn;
     const enable = "--enable=" + libraries + (graphics ? ",graphics" : "");
     const start = performance.now();
-    const h = spawn({argv: ["cx", "--file-system=os", enable, ...args, "/home/cx/main.cx"], env, cwd: "/home/cx", stdout: sink(), stderr: sink(),
+    const h = spawn({argv: ["cx", "--file-system=os", enable, ...args, ...sources], env, cwd: "/home/cx", stdout: sink(), stderr: sink(),
         stdin: withInput ? "pipe" : undefined});
     let timedOut = false;
     const timer = graphics ? 0 : setTimeout(() => { timedOut = true; h.kill(true); }, timeoutMs);
@@ -161,12 +218,14 @@ async function run(args, withInput) {
     }
     setBusy(true);
     status.textContent = graphics ? "Running on the canvas below. Click it for keys and the mouse." : "Running...";
+    hintWatch(canvas);
     current = h.exited.then((c) => new Promise((res) => setTimeout(() => res(c), 0))).then((c) => {
         clearTimeout(timer);
         const ms = Math.round(performance.now() - start);
         status.textContent = timedOut ? "Stopped after " + timeoutMs / 1000 + " s." :
             "Exit status " + c + ", " + ms + " ms.";
         setBusy(false);
+        hintWatch(null);
         input.disabled = true;
         input.onkeydown = null;
         current = null;

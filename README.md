@@ -63,6 +63,16 @@ it has not ended 2 seconds later.
 `text.cx` does not run, because `sys/gltext` is not in the browser build. The
 two Conway's Game of Life examples do not compile in skycoin-cx itself.
 
+The Games group of the list holds the folders of `examples/games`, one folder
+per game, ported from [skycoin/cx-games](https://github.com/skycoin/cx-games)
+and kept in [skycoin-cx-games](https://github.com/skycoin/skycoin-cx-games).
+A game has a `main.cx`, which the page loads into the editor, any number of
+other `.cx` files, which cx compiles with it, and its assets, which the page
+copies to `/home/cx` under the same relative paths. The site writes
+`examples/games/index.json` and a `files.json` for each game. While a graphical
+game has no focus the page shows a hint to click it, since keys reach the
+canvas only then.
+
 `.github/workflows/pages.yml` builds the site and publishes it on every push
 to main.
 
@@ -150,6 +160,7 @@ folder and the skycoin-cx-playground-android files.
 | `ui-examples-all` | every program of the example list prints what the native cx prints and exits 0 |
 | `ui-stop-endless-loop` | the stop button ends a program that never ends with status 130 |
 | `opengl-<example>` | each OpenGL example draws at least two colours on the canvas and exits 0 after stop, or fails with its known message |
+| `games-<game>` | each game of the Games group loads, draws at least two colours and changes its picture when keys reach the canvas, or for a terminal game prints its result from typed input, and exits 0 |
 | `opengl-input-events` | keys and a click on the canvas reach the GLFW key and mouse button callbacks with the GLFW codes and the cursor position |
 | `cxos-boot` | DEEPLINE compiles in the page, shows its boot screen and reaches the desktop |
 | `cxos-window` | a click on an icon opens a window, a drag of its title bar moves it, its close box closes it, and the deck and escape open and close another from the keyboard |
@@ -167,7 +178,7 @@ folder and the skycoin-cx-playground-android files.
 
 `browsertest/microagent-tests.sh` writes the micro agent folders from the
 pinned skycoin-cx-playground-android commit, and `browsertest/opengl-tests.sh`
-writes the OpenGL folders from `examples/opengl`.
+writes the OpenGL folders from `examples/opengl`, and `browsertest/games-tests.sh` writes the game folders from its list of games and their keys.
 
 # Workstation
 
