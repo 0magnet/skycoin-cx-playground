@@ -1,0 +1,95 @@
+package main
+
+import "bitmapfont"
+import "sys/gl"
+
+var catTexture i32
+
+func catTextureLoad () {
+  global catTexture
+  catTexture = gl.NewTexture("assets/textures/cat.png")
+}
+
+// rectangleDraw draws a plain rectangle in the units of the field.
+func rectangleDraw (left f32, top f32, right f32, bottom f32, red f32, green f32, blue f32) {
+  gl.LoadIdentity()
+  gl.BindTexture(gl.TEXTURE_2D, 0)
+  gl.Begin(gl.QUADS)
+  gl.Color3f(red, green, blue)
+  gl.Vertex2f(left, top)
+  gl.Vertex2f(right, top)
+  gl.Vertex2f(right, bottom)
+  gl.Vertex2f(left, bottom)
+  gl.End()
+  gl.Color3f(1.0, 1.0, 1.0)
+}
+
+// pipeDraw draws a pipe with a darker edge and a wider cap at the gap.
+func pipeDraw (centerX f32, top f32, bottom f32, capEdge f32) {
+  global PIPE_HALF
+  rectangleDraw(centerX - PIPE_HALF, top, centerX + PIPE_HALF, bottom, 0.1, 0.35, 0.1)
+  rectangleDraw(centerX - PIPE_HALF + 0.02, top, centerX + PIPE_HALF - 0.02, bottom, 0.3, 0.75, 0.25)
+  var capTop f32 = capEdge
+  var capBottom f32 = capEdge - 0.07
+  if top < bottom {
+    capBottom = capEdge + 0.07
+  }
+  if capTop < capBottom {
+    capTop = capEdge
+  }
+  rectangleDraw(centerX - PIPE_HALF - 0.025, capTop, centerX + PIPE_HALF + 0.025, capBottom, 0.1, 0.35, 0.1)
+  rectangleDraw(centerX - PIPE_HALF - 0.005, capTop - 0.0, centerX + PIPE_HALF + 0.005, capBottom, 0.35, 0.8, 0.3)
+}
+
+func catDraw () {
+  global CAT_HALF, CAT_X, catTexture, catY, flapFrames
+  var left f32 = 0.0
+  if flapFrames > 0 {
+    left = 0.5
+  }
+  gl.LoadIdentity()
+  gl.BindTexture(gl.TEXTURE_2D, catTexture)
+  gl.Translatef(CAT_X, catY, 0.0)
+  gl.Begin(gl.QUADS)
+  gl.TexCoord2d(f32.f64(left), 0.0D)
+  gl.Vertex2f(-CAT_HALF, CAT_HALF)
+  gl.TexCoord2d(f32.f64(left + 0.5), 0.0D)
+  gl.Vertex2f(CAT_HALF, CAT_HALF)
+  gl.TexCoord2d(f32.f64(left + 0.5), 1.0D)
+  gl.Vertex2f(CAT_HALF, -CAT_HALF)
+  gl.TexCoord2d(f32.f64(left), 1.0D)
+  gl.Vertex2f(-CAT_HALF, -CAT_HALF)
+  gl.End()
+}
+
+// textCenteredDraw draws a text across the middle of the window at y.
+func textCenteredDraw (text str, y f32, pixel f32, red f32, green f32, blue f32) {
+  gl.LoadIdentity()
+  var width f32 = bitmapfont.TextWidth(text, pixel)
+  bitmapfont.TextDraw(text, -width / 2.0, y, pixel, -pixel * 1.6, red, green, blue)
+}
+
+func sceneDraw () {
+  global GROUND_TOP, PIPE_COUNT, PIPE_GAP, alive, pipeGapY, pipeX, score, started
+  gl.Color3f(1.0, 1.0, 1.0)
+  for i := 0; i < PIPE_COUNT; i++ {
+    var gapTop f32 = pipeGapY[i] + PIPE_GAP / 2.0
+    var gapBottom f32 = pipeGapY[i] - PIPE_GAP / 2.0
+    pipeDraw(pipeX[i], 1.0, gapTop, gapTop)
+    pipeDraw(pipeX[i], gapBottom, GROUND_TOP, gapBottom)
+  }
+  rectangleDraw(-1.0, GROUND_TOP, 1.0, -1.0, 0.45, 0.3, 0.15)
+  rectangleDraw(-1.0, GROUND_TOP, 1.0, GROUND_TOP - 0.04, 0.5, 0.8, 0.3)
+  catDraw()
+
+  textCenteredDraw(sprintf("%d", score), 0.9, 0.02, 1.0, 1.0, 1.0)
+  if bool.not(started) {
+    textCenteredDraw("PRESS SPACE TO FLAP", -0.55, 0.012, 1.0, 1.0, 1.0)
+  }
+  if bool.not(alive) {
+    rectangleDraw(-0.7, 0.4, 0.7, -0.5, 0.0, 0.0, 0.0)
+    textCenteredDraw("GAME OVER", 0.3, 0.024, 1.0, 0.6, 0.2)
+    textCenteredDraw(sprintf("SCORE %d", score), -0.1, 0.016, 1.0, 1.0, 1.0)
+    textCenteredDraw("PRESS SPACE TO RETRY", -0.3, 0.0105, 1.0, 1.0, 1.0)
+  }
+}

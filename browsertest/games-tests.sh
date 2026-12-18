@@ -15,6 +15,7 @@ games="
 contest-elim terminal
 font-demo graphics BITMAP FONT: click|ArrowRight Enter ArrowUp
 snake graphics SNAKE: click|ArrowRight
+flappy-cat graphics FLAPPY CAT: click|ArrowUp
 gem-vault graphics GEM VAULT: click|ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft
 "
 printf '%s\n' "$games" | while read -r game kind rest; do
