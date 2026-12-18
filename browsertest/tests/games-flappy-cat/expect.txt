@@ -1,0 +1,5 @@
+contains colors.txt drawn
+contains status.txt Exit status 0
+differs before.txt after.txt
+png drawn
+png after

@@ -1,0 +1,34 @@
+// Flappy Cat, after the Flappy Cat of atang152 in github.com/skycoin/cx-games
+// (2021), ported to current CX. Press SPACE or the up arrow to flap.
+package main
+
+import "sys/gl"
+import "sys/glfw"
+import "sys/string"
+
+var flappyWindow i32
+
+func main () {
+  global WINDOW_HEIGHT, WINDOW_WIDTH, flappyWindow
+  glfw.Init()
+  flappyWindow = glfw.CreateWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Flappy Cat")
+  glfw.MakeContextCurrent(flappyWindow)
+  gl.Init()
+  gl.Enable(gl.TEXTURE_2D)
+  gl.Enable(gl.BLEND)
+  gl.BlendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+  gl.ClearColor(0.45, 0.75, 0.95, 1.0)
+  glfw.SetKeyCallback(flappyWindow, keyControl)
+
+  catTextureLoad()
+  gameStart()
+  string.PrintLine("FLAPPY CAT: click the game, then press SPACE or the up arrow to flap.")
+
+  for bool.not(glfw.ShouldClose(flappyWindow)) {
+    gl.Clear(gl.COLOR_BUFFER_BIT)
+    gameUpdate()
+    sceneDraw()
+    glfw.PollEvents()
+    glfw.SwapBuffers(flappyWindow)
+  }
+}
