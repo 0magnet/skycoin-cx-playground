@@ -1,0 +1,23 @@
+# Written by games-tests.sh. Runs examples/games/gem-vault from the example list.
+open /
+wait-text #status Ready.
+wait-eval document.querySelector('#list optgroup[label="Games"]')?.children.length > 0
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "games/gem-vault"; l.dispatchEvent(new Event("change")); })()
+wait-eval document.getElementById("code").value.includes("package main")
+click #run
+wait-text #output GEM VAULT: click
+wait 2600
+eval document.getElementById("cxfx-canvas").scrollIntoView()
+screenshot drawn
+eval-save colors (() => { const c = document.getElementById("cxfx-canvas"); const t = document.createElement("canvas"); t.width = c.width; t.height = c.height; const x = t.getContext("2d"); x.drawImage(c, 0, 0); const d = x.getImageData(0, 0, t.width, t.height).data; const colors = new Set(); for (let i = 0; i < d.length; i += 4 * 61) colors.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); return (colors.size >= 2 ? "drawn, " : "blank, ") + colors.size + " colors"; })()
+eval-save before (() => { const c = document.getElementById("cxfx-canvas"); const t = document.createElement("canvas"); t.width = c.width; t.height = c.height; const x = t.getContext("2d"); x.drawImage(c, 0, 0); const d = x.getImageData(0, 0, t.width, t.height).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 7) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) | 0; return "picture " + h; })()
+click #cxfx-canvas
+key ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft
+wait 1500
+eval document.getElementById("cxfx-canvas").scrollIntoView()
+screenshot after
+eval-save after (() => { const c = document.getElementById("cxfx-canvas"); const t = document.createElement("canvas"); t.width = c.width; t.height = c.height; const x = t.getContext("2d"); x.drawImage(c, 0, 0); const d = x.getImageData(0, 0, t.width, t.height).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 7) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) | 0; return "picture " + h; })()
+click #stop
+wait-text #status Exit status
+eval-save status document.getElementById("status").textContent
+eval-save output document.getElementById("output").textContent

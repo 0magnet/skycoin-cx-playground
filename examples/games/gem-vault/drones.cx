@@ -1,0 +1,253 @@
+package main
+
+import "scout"
+import "sys/glfw"
+
+// Drone constants
+var DRONE_RADIUS f32 = 0.025
+var DRONE_SPAWN_LINE f32 = 11.0
+var DRONE_SPAWN_COLUMN f32 = 13.0
+
+// Drone Types
+var RIVET_DRONE i32 = 0
+var COG_DRONE i32 = 1
+var SPROCKET_DRONE i32 = 2
+var FLANGE_DRONE i32 = 3
+
+// Drone Scatter Points
+var RIVET_SCATTER_LINE     i32 = 1
+var RIVET_SCATTER_COLUMN  i32 = 26
+var COG_SCATTER_LINE     i32 = 1
+var COG_SCATTER_COLUMN  i32 = 1
+var SPROCKET_SCATTER_LINE    i32 = 29
+var SPROCKET_SCATTER_COLUMN i32 = 26
+var FLANGE_SCATTER_LINE      i32 = 29
+var FLANGE_SCATTER_COLUMN   i32 = 1
+
+// Drone modes
+var DRONE_MODE_CHASE i32 = 0
+var DRONE_MODE_SCATTER i32 = 1
+var DRONE_MODE_STUNNED i32 = 2
+var DRONE_MODE_IN_GARAGE i32 = 3
+
+// Game timers
+var DRONE_CHASE_TIMER f64 = 0.0D
+var DRONE_CHASE_LIMIT f64 = 20.0D
+
+var DRONE_SCATTER_TIMER f64 = 0.0D
+var DRONE_SCATTER_LIMIT f64 = 5.0D
+
+var DRONE_STUNNED_TIMER f64 = -999.0D
+var DRONE_STUNNED_SEMI_LIMIT f64 = 2.0D
+var DRONE_STUNNED_LIMIT f64 = 5.0D
+
+var DRONE_RELEASE_TIMER f64 = 0.0D
+var DRONE_RELEASE_LIMIT f64 = 5.0D
+
+var DRONE_MOVEMENT_TIMER f64 = 0.0D
+var DRONE_MOVEMENT_LIMIT f64 = 0.25D
+var DRONE_MOVEMENT_HALF_OF_LIMIT f64 = DRONE_MOVEMENT_LIMIT / 2.0D
+
+// Timer modifiers
+var DRONE_RELESE_MODIFIER f64 = 0.5D
+var DRONE_MOVEMENT_MODIFIER f64 = 0.05D
+var DRONE_STUNNED_SEMI_MODIFIER f64 = 0.2D
+var DRONE_STUNNED_MODIFIER f64 = 0.5D
+var DRONE_RELEASE_MODIFIER f64 = 0.5D
+var DRONE_CHASE_MODIFIER f64 = 2.0D
+var DRONE_SCATTER_MODIFIER f64 = 0.5D
+
+/* Function     : canMove
+   Input        : Drone to move (drone Drone)
+   Description  : Manages the player movement.
+*/
+func moveDrone(drone Drone) () {
+  global DRONE_MODE_CHASE, DRONE_MODE_IN_GARAGE, DRONE_MODE_SCATTER, DRONE_MODE_STUNNED, drones, scout.DOWN, scout.LEFT, scout.RIGHT, scout.UP
+  var direction i32
+
+  // Calculates the drone moving direction depending on the current mode mode
+  if i32.eq(drone.status, DRONE_MODE_CHASE) {
+    direction = droneChaseDirection(drone)
+  }
+  if i32.eq(drone.status, DRONE_MODE_SCATTER) {
+    direction = droneScatterDirection(drone)
+  }
+  if bool.or(i32.eq(drone.status, DRONE_MODE_STUNNED), i32.eq(drone.status, DRONE_MODE_IN_GARAGE)) {
+    direction = randomDroneDirection(drone)
+  }
+  drones[drone.dtype].direction = direction
+
+  if i32.eq(direction, scout.UP) {
+    drones[drone.dtype].index_y = i32.sub(drone.index_y, 1)
+  }
+  if i32.eq(direction, scout.DOWN) {
+    drones[drone.dtype].index_y = i32.add(drone.index_y, 1)
+  }
+  if i32.eq(direction, scout.LEFT) {
+    drones[drone.dtype].index_x = i32.sub(drone.index_x, 1)
+  }
+  if i32.eq(direction, scout.RIGHT) {
+    drones[drone.dtype].index_x = i32.add(drone.index_x, 1)
+  }
+  // Update drone position
+  drones[drone.dtype].position = coords2position(drones[drone.dtype].index_y, drones[drone.dtype].index_x)
+}
+
+/* Function     : calculateDroneDirection
+   Input        : Drone in scatter or chase mode (drone Drone)
+                : Target line for the drone (target_line i32)
+                : Target column for the drone (target_column i32)
+   Output       : Best direction (direction i32)
+   Description  : Returns the direction of the shortest path between the drone
+                  and the target board position.
+*/
+func calculateDroneDirection(drone Drone, target_line i32, target_column i32) (direction i32) {
+  global scout.DOWN, scout.LEFT, scout.RIGHT, scout.UP
+// FIX ME no spaghetti code
+  var min_distance i32 = 100 // Infinite
+
+  var distance_left i32
+  if bool.and(bool.not(i32.eq(drone.direction, scout.RIGHT)), canMove(scout.LEFT, drone.index_y, drone.index_x)) {
+    distance_left = i32.add(i32.abs(i32.sub(target_column, i32.sub(drone.index_x, 1))), i32.abs(i32.sub(target_line, drone.index_y)))
+    if i32.lt(distance_left, min_distance) {
+      min_distance = distance_left
+      direction = scout.LEFT
+    }
+  }
+
+  var distance_right i32
+  if bool.and(bool.not(i32.eq(drone.direction, scout.LEFT)), canMove(scout.RIGHT, drone.index_y, drone.index_x)) {
+    distance_right = i32.add(i32.abs(i32.sub(target_column, i32.add(drone.index_x, 1))), i32.abs(i32.sub(target_line, drone.index_y)))
+    if i32.lt(distance_right, min_distance) {
+      min_distance = distance_right
+      direction = scout.RIGHT
+    }
+  }
+
+  var distance_up i32
+  if bool.and(bool.not(i32.eq(drone.direction, scout.DOWN)), canMove(scout.UP, drone.index_y, drone.index_x)) {
+    distance_up = i32.add(i32.abs(i32.sub(target_column, drone.index_x)), i32.abs(i32.sub(target_line, i32.sub(drone.index_y, 1))))
+    if i32.lt(distance_up, min_distance) {
+      min_distance = distance_up
+      direction = scout.UP
+    }
+  }
+
+  var distance_down i32
+  if bool.and(bool.not(i32.eq(drone.direction, scout.UP)), canMove(scout.DOWN, drone.index_y, drone.index_x)) {
+    distance_down = i32.add(i32.abs(i32.sub(target_column, drone.index_x)), i32.abs(i32.sub(target_line, i32.add(drone.index_y, 1))))
+    if i32.lt(distance_down, min_distance) {
+      min_distance = distance_down
+      direction = scout.DOWN
+    }
+  }
+}
+
+/* Function     : calculateDroneDirection
+   Input        : Drone in chase mode (drone Drone)
+   Output       : Best direction (direction i32)
+   Description  : Returns the direction of the shortest path between the drone
+                  and the player.
+*/
+func droneChaseDirection(drone Drone) (direction i32) {
+  global player
+  direction = calculateDroneDirection(drone, player.index_y, player.index_x)
+}
+
+/* Function     : calculateDroneDirection
+   Input        : Drone in scatter mode (drone Drone)
+   Output       : Best direction (direction i32)
+   Description  : Returns the direction of the shortest path between the drone
+                  and the corresponding scatter board position.
+*/
+func droneScatterDirection(drone Drone) (direction i32) {
+  global COG_DRONE, COG_SCATTER_COLUMN, COG_SCATTER_LINE, FLANGE_DRONE, FLANGE_SCATTER_COLUMN, FLANGE_SCATTER_LINE, RIVET_DRONE, RIVET_SCATTER_COLUMN, RIVET_SCATTER_LINE, SPROCKET_DRONE, SPROCKET_SCATTER_COLUMN, SPROCKET_SCATTER_LINE
+  if i32.eq(drone.dtype, RIVET_DRONE) {
+    direction = calculateDroneDirection(drone, RIVET_SCATTER_LINE, RIVET_SCATTER_COLUMN)
+  }
+  if i32.eq(drone.dtype, COG_DRONE) {
+    direction = calculateDroneDirection(drone, COG_SCATTER_LINE, COG_SCATTER_COLUMN)
+  }
+  if i32.eq(drone.dtype, SPROCKET_DRONE) {
+    direction = calculateDroneDirection(drone, SPROCKET_SCATTER_LINE, SPROCKET_SCATTER_COLUMN)
+  }
+  if i32.eq(drone.dtype, FLANGE_DRONE) {
+    direction = calculateDroneDirection(drone, FLANGE_SCATTER_LINE, FLANGE_SCATTER_COLUMN)
+  }
+}
+
+/* Function     : randomDroneDirection
+   Input        : Drone in stunned or caged (drone Drone)
+   Output       : Random direction (direction i32)
+   Description  : Returns a random possible direction for the drone.
+*/
+func randomDroneDirection(drone Drone) (direction i32) {
+  direction = i32.rand(0, 4)
+
+  for bool.not(bool.and(bool.not(i32.eq(direction, reverseDirection(drone.direction))), canMove(direction, drone.index_y, drone.index_x))) {
+    direction = i32.rand(0, 4)
+  }
+}
+
+
+
+/***************************************
+ * Drone behavior functions.
+***************************************/
+
+func updateDroneMode(drone Drone) {
+  global DRONE_CHASE_LIMIT, DRONE_CHASE_TIMER, DRONE_MODE_CHASE, DRONE_MODE_SCATTER, DRONE_MODE_STUNNED, DRONE_SCATTER_LIMIT, DRONE_SCATTER_TIMER, DRONE_STUNNED_LIMIT, DRONE_STUNNED_TIMER, drones
+  if i32.eq(drone.status, DRONE_MODE_CHASE) {
+    if isTimerOver(DRONE_CHASE_TIMER, DRONE_CHASE_LIMIT) {
+      drones[drone.dtype].status = DRONE_MODE_SCATTER
+      DRONE_SCATTER_TIMER = glfw.GetTime()
+    }
+  }
+
+  if i32.eq(drone.status, DRONE_MODE_SCATTER) {
+    if isTimerOver(DRONE_SCATTER_TIMER, DRONE_SCATTER_LIMIT) {
+      drones[drone.dtype].status = DRONE_MODE_CHASE
+      DRONE_CHASE_TIMER = glfw.GetTime()
+    }
+  }
+
+  if i32.eq(drone.status, DRONE_MODE_STUNNED) {
+    if isTimerOver(DRONE_STUNNED_TIMER, DRONE_STUNNED_LIMIT) {
+      drones[drone.dtype].status = DRONE_MODE_CHASE
+      DRONE_CHASE_TIMER = glfw.GetTime()
+    }
+  }
+}
+
+func releaseDrone() {
+  global DRONE_MODE_CHASE, DRONE_MODE_IN_GARAGE, DRONE_SPAWN_COLUMN, DRONE_SPAWN_LINE, drones
+  for i:=0; i<4; i++ {
+    if i32.eq(drones[i].status, DRONE_MODE_IN_GARAGE) {
+      drones[i].index_x = f32.i32(DRONE_SPAWN_COLUMN)
+      drones[i].index_y = f32.i32(DRONE_SPAWN_LINE)
+      drones[i].status = DRONE_MODE_CHASE
+      break
+    }
+  }
+}
+
+/* Function     : reverseDirection
+   Input        : Current direction (direction i32)
+   Output       : Opposite direction (reverse i32)
+   Description  : Returns the opposite direction of the input.
+*/
+func reverseDirection(direction i32) (reverse i32) {
+  global scout.DOWN, scout.LEFT, scout.RIGHT, scout.UP
+  if i32.eq(direction, scout.UP) {
+    reverse = scout.DOWN
+  }
+  if i32.eq(direction, scout.DOWN) {
+    reverse = scout.UP
+  }
+  if i32.eq(direction, scout.LEFT) {
+    reverse = scout.RIGHT
+  }
+  if i32.eq(direction, scout.RIGHT) {
+    reverse = scout.LEFT
+  }
+}

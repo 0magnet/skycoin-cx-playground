@@ -1,0 +1,172 @@
+package main
+
+import "sys/gl"
+import "sys/glfw"
+
+/***************************************
+ * Initialization functions.
+***************************************/
+
+/* Function     : initGLFW
+   Description  : Initializes the game window and keyboard input manager.
+*/
+func initGLFW() () {
+  global HEIGHT_WINDOW, WIDTH_WINDOW, gameWindow
+  glfw.Init()
+
+  gameWindow = glfw.CreateWindow(WIDTH_WINDOW, HEIGHT_WINDOW, "GEM VAULT")
+  glfw.MakeContextCurrent(gameWindow)
+
+  gl.Init()
+  gl.Enable(gl.BLEND)
+  gl.BlendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+
+  glfw.SetKeyCallback(gameWindow, keyboardEvent)
+}
+
+/* Function     : initOpenGL
+   Output       : OpenGL program (program i32)
+   Description  : Initializes the OpenGL program.
+*/
+func initOpenGL() (program i32) {
+  program = gl.CreateProgram()
+  gl.LinkProgram(program)
+}
+
+
+
+/***************************************
+ * Keyboard input.
+***************************************/
+
+// Keys
+var RIGHT_ARROW_KEY i32 = 262
+var LEFT_ARROW_KEY i32 = 263
+var DOWN_ARROW_KEY i32 = 264
+var UP_ARROW_KEY i32 = 265
+
+var GLFW_KEY_W i32 = 87
+var GLFW_KEY_A i32 = 65
+var GLFW_KEY_S i32 = 83
+var GLFW_KEY_D i32 = 68
+
+/* Function     : keyboardEvent
+   Input        : active window (win i32)
+                : keyboard key (key i32)
+                : scancode (scancode i32)
+                : keyboard action (action i32)
+                : modifiers (mods i32)
+   Description  : fired per keyboard event
+*/
+func keyboardEvent(win i32, key i32, scancode i32, action i32, mods i32) {
+  global GAMEMODE_PLAYING, gameMode, scout.DOWN, scout.LEFT, scout.RIGHT, scout.UP
+  if gameMode == GAMEMODE_PLAYING {
+    if action == 1 {
+      if eventingRight(key) {
+        movePlayer(scout.RIGHT)
+      }
+      if eventingLeft(key) {
+        movePlayer(scout.LEFT)
+      }
+      if eventingDown(key) {
+        movePlayer(scout.DOWN)
+      }
+      if eventingUp(key) {
+        movePlayer(scout.UP)
+      }
+    }
+  }
+}
+
+/* Function     : movePlayerByHeldKeys
+   Description  : after moving all drones, poll for held down keys
+*/
+func movePlayerByHeldKeys() {
+  global scout.DOWN, scout.LEFT, scout.RIGHT, scout.UP
+  if heldKeyforRight() {
+    movePlayer(scout.RIGHT)
+  } else
+  if heldKeyforLeft() {
+    movePlayer(scout.LEFT)
+  } else
+  if heldKeyforDown() {
+    movePlayer(scout.DOWN)
+  } else
+  if heldKeyforUp() {
+    movePlayer(scout.UP)
+  }
+}
+
+
+
+/* Functions    : eventing[Direction]
+   Description  : Checks 2 sets of keys for player's JUST_PRESSED direction
+*/
+func eventingLeft(key i32) (out bool) {
+  global GLFW_KEY_A, LEFT_ARROW_KEY
+  if i32.eq(key, GLFW_KEY_A) ||
+    i32.eq(key, LEFT_ARROW_KEY) {
+    out = true
+  }
+}
+
+func eventingRight(key i32) (out bool) {
+  global GLFW_KEY_D, RIGHT_ARROW_KEY
+  if i32.eq(key, GLFW_KEY_D) ||
+    i32.eq(key, RIGHT_ARROW_KEY) {
+    out = true
+  }
+}
+
+func eventingDown(key i32) (out bool) {
+  global DOWN_ARROW_KEY, GLFW_KEY_S
+  if i32.eq(key, GLFW_KEY_S) ||
+    i32.eq(key, DOWN_ARROW_KEY) {
+    out = true
+  }
+}
+
+func eventingUp(key i32) (out bool) {
+  global GLFW_KEY_W, UP_ARROW_KEY
+  if i32.eq(key, GLFW_KEY_W) ||
+    i32.eq(key, UP_ARROW_KEY) {
+    out = true
+  }
+}
+
+
+
+/* Functions    : heldKeyfor[Direction]
+   Description  : Checks 2 sets of keys for player's HELD direction
+*/
+func heldKeyforLeft() (out bool) {
+  global GLFW_KEY_A, LEFT_ARROW_KEY, gameWindow
+  if i32.eq(glfw.GetKey(gameWindow, GLFW_KEY_A), 1) ||
+    i32.eq(glfw.GetKey(gameWindow, LEFT_ARROW_KEY), 1) {
+    out = true
+  }
+}
+
+func heldKeyforRight() (out bool) {
+  global GLFW_KEY_D, RIGHT_ARROW_KEY, gameWindow
+  if i32.eq(glfw.GetKey(gameWindow, GLFW_KEY_D), 1) ||
+    i32.eq(glfw.GetKey(gameWindow, RIGHT_ARROW_KEY), 1) {
+    out = true
+  }
+}
+
+func heldKeyforDown() (out bool) {
+  global DOWN_ARROW_KEY, GLFW_KEY_S, gameWindow
+  if i32.eq(glfw.GetKey(gameWindow, GLFW_KEY_S), 1) ||
+    i32.eq(glfw.GetKey(gameWindow, DOWN_ARROW_KEY), 1) {
+    out = true
+  }
+}
+
+func heldKeyforUp() (out bool) {
+  global GLFW_KEY_W, UP_ARROW_KEY, gameWindow
+  if i32.eq(glfw.GetKey(gameWindow, GLFW_KEY_W), 1) ||
+    i32.eq(glfw.GetKey(gameWindow, UP_ARROW_KEY), 1) {
+    out = true
+  }
+}

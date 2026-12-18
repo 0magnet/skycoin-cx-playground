@@ -1,0 +1,147 @@
+package main
+
+import "graphical2d"
+import "scout"
+import "sys/glfw"
+import "sys/string"
+
+/* Function     : initScene
+   Description  : Initializes all game objects including the board cells, the
+                  gems, the drones and the player.
+*/
+func initScene() () {
+  global DRONE_CHASE_TIMER, DRONE_MODE_CHASE, DRONE_MODE_IN_GARAGE, DRONE_MOVEMENT_TIMER, DRONE_RELEASE_TIMER, DRONE_STUNNED_TIMER, GAMEMODE_GETREADY, GAME_LEVEL, GETREADY_TIMER, LIFE_SPAWN_COLUMN, LIFE_SPAWN_LINE, MAZE_COUNT, PLAYER_LIVES, drones, gameMode, gems_count, nextLifePos, player, scout.PLAYER_RADIUS, scout.PLAYER_SPAWN_COLUMN, scout.PLAYER_SPAWN_LINE, x_cells, y_cells
+  // Initialize game board items, the maze changes with the level
+  var maze i32 = i32.mod(i32.sub(GAME_LEVEL, 1), MAZE_COUNT)
+  gems_count = 0
+
+  for i:=0; i<y_cells; i++ {
+    for j:=0; j<x_cells; j++ {
+      initializeItem(i, j, mazeItem(maze, i, j))
+    }
+  }
+
+  // Initialize player
+  player = newPlayer(scout.PLAYER_SPAWN_LINE, scout.PLAYER_SPAWN_COLUMN, scout.PLAYER_RADIUS)
+  nextLifePos = coords2position(LIFE_SPAWN_LINE, i32.sub(LIFE_SPAWN_COLUMN, PLAYER_LIVES - 1))
+
+  // Initialize drones
+  drones[0] = newDrone(11, 13, 0, DRONE_MODE_CHASE)      // Rivet
+  drones[1] = newDrone(14, 11, 1, DRONE_MODE_IN_GARAGE)  // Cog
+  drones[2] = newDrone(14, 13, 2, DRONE_MODE_IN_GARAGE)  // Sprocket
+  drones[3] = newDrone(14, 15, 3, DRONE_MODE_IN_GARAGE)  // Flange
+
+  // Get ready, then start the clocks of the level
+  gameMode = GAMEMODE_GETREADY
+  GETREADY_TIMER = glfw.GetTime()
+  DRONE_MOVEMENT_TIMER = glfw.GetTime()
+  DRONE_RELEASE_TIMER = glfw.GetTime()
+  DRONE_CHASE_TIMER = glfw.GetTime()
+  DRONE_STUNNED_TIMER = -999.0D
+}
+
+func initializeItem(line i32, col i32, item_type i32) () {
+  global GATE_CELL, PATH_CELL, PATH_CELL_WITH_COIL, PATH_CELL_WITH_GEM, TELEPORT_CELL, WALL_CELL, cells, gems, gems_count
+  //x := f32.add(-1.0, f32.add(f32.mul(i32.f32(col), CELL_WIDTH), f32.div(CELL_WIDTH, 2.0)))
+  //y := f32.sub(1.0, f32.add(f32.mul(i32.f32(line), CELL_HEIGHT), f32.div(CELL_HEIGHT, 2.0)))
+  
+  if i32.eq(item_type, WALL_CELL) {
+    cells[line][col] = newCell(line, col, WALL_CELL)
+  }
+  if i32.eq(item_type, PATH_CELL) {
+    cells[line][col] = newCell(line, col, PATH_CELL)
+  }
+  if i32.eq(item_type, PATH_CELL_WITH_GEM) {
+    gems[gems_count] = newGem(line, col, PATH_CELL_WITH_GEM)
+    gems_count = i32.add(gems_count, 1)
+    cells[line][col] = newCell(line, col, PATH_CELL)
+  }
+  if i32.eq(item_type, PATH_CELL_WITH_COIL) {
+    gems[gems_count] = newGem(line, col, PATH_CELL_WITH_COIL)
+    gems_count = i32.add(gems_count, 1)
+    cells[line][col] = newCell(line, col, PATH_CELL)
+  }
+  if i32.eq(item_type, TELEPORT_CELL) { // FIX ME merge multiple cases together
+    cells[line][col] = newCell(line, col, TELEPORT_CELL)
+  }
+  if i32.eq(item_type, GATE_CELL) {
+    cells[line][col] = newCell(line, col, GATE_CELL)
+  }
+}
+
+/* Function     : isLevelCompleted
+   Output       : true if the level is completed, false otherwise.
+   Description  : Checks if all the gems on the board were caught allowing the
+                  player to progress to the next level if this condition is met.
+*/
+func isLevelCompleted() (is_completed bool) {
+  global gems, gems_count
+  is_completed = true
+  
+  for i:=0; i<gems_count; i++ {
+    if gems[i].active {
+      is_completed = false
+    }
+  }
+}
+
+// FIX ME change game settings
+// Checks if all the gems on the board were caught allowing the
+// player to progress to the next level if this condition is met.
+func levelUp() {
+  global DRONE_CHASE_LIMIT, DRONE_CHASE_MODIFIER, DRONE_MOVEMENT_LIMIT, DRONE_MOVEMENT_MODIFIER, DRONE_RELEASE_LIMIT, DRONE_RELESE_MODIFIER, DRONE_SCATTER_LIMIT, DRONE_SCATTER_MODIFIER, DRONE_STUNNED_LIMIT, DRONE_STUNNED_MODIFIER, DRONE_STUNNED_SEMI_LIMIT, DRONE_STUNNED_SEMI_MODIFIER, GAME_LEVEL, GAME_MAX_LEVEL
+  if i32.lteq(GAME_LEVEL, GAME_MAX_LEVEL) {
+    GAME_LEVEL = i32.add(GAME_LEVEL, 1)
+
+    DRONE_RELEASE_LIMIT = f64.sub(DRONE_RELEASE_LIMIT, DRONE_RELESE_MODIFIER)
+
+    DRONE_MOVEMENT_LIMIT = f64.sub(DRONE_MOVEMENT_LIMIT, DRONE_MOVEMENT_MODIFIER)
+
+    DRONE_STUNNED_LIMIT = f64.sub(DRONE_STUNNED_LIMIT, DRONE_STUNNED_MODIFIER)
+    DRONE_STUNNED_SEMI_LIMIT = f64.sub(DRONE_STUNNED_SEMI_LIMIT, DRONE_STUNNED_SEMI_MODIFIER)
+
+    DRONE_CHASE_LIMIT = f64.add(DRONE_CHASE_LIMIT, DRONE_CHASE_MODIFIER)
+    DRONE_SCATTER_LIMIT = f64.sub(DRONE_SCATTER_LIMIT, DRONE_SCATTER_MODIFIER)
+  }
+}
+
+/* Function     : coords2position
+   Input        : Vertical board position (line i32)
+                : Horizontal board position (column i32)
+   Output       : A position in the game screen (position graphical2d.Position2D)
+   Description  : Maps a (line/column) pair into an actual screen coordinates
+*/
+func coords2position(line i32, column i32) (position graphical2d.Position2D) {
+  global CELL_HEIGHT, CELL_WIDTH
+  x := f32.add(-1.0, f32.add(f32.mul(i32.f32(column), CELL_WIDTH), f32.div(CELL_WIDTH, 2.0)))
+  y := f32.sub(1.0, f32.add(f32.mul(i32.f32(line), CELL_HEIGHT), f32.div(CELL_HEIGHT, 2.0)))
+
+  position = graphical2d.newPosition2D(x, y)
+}
+
+/* Function     : mazeItem
+   Input        : Maze number (maze i32)
+                : Vertical board position (line i32)
+                : Horizontal board position (column i32)
+   Output       : The item type of the cell (item_type i32)
+   Description  : Reads a cell of a maze of mazes.cx. # is a wall, . a gem, o a
+                  coil, - a gate and a space an empty path.
+*/
+func mazeItem(maze i32, line i32, column i32) (item_type i32) {
+  global GATE_CELL, MAZE_LINES, PATH_CELL, PATH_CELL_WITH_COIL, PATH_CELL_WITH_GEM, WALL_CELL, y_cells
+  var bytes []ui8 = string.BytesOfString(MAZE_LINES[maze * y_cells + line])
+  var c i32 = ui8.i32(bytes[column])
+  item_type = WALL_CELL
+  if c == 46 {
+    item_type = PATH_CELL_WITH_GEM
+  }
+  if c == 111 {
+    item_type = PATH_CELL_WITH_COIL
+  }
+  if c == 32 {
+    item_type = PATH_CELL
+  }
+  if c == 45 {
+    item_type = GATE_CELL
+  }
+}

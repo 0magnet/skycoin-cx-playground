@@ -1,0 +1,128 @@
+// Gem Vault, a maze chase game. The engine, the movement, the collision,
+// the chase AI and the collect-everything-in-a-maze loop are from the
+// Pacman game by galah4d in github.com/skycoin/cx-games (2021). The name,
+// the look, the drones and the mazes are new.
+package main
+
+import "sys/glfw"
+import "sys/string"
+
+var GETREADY_LIMIT f64 = 2.0D
+var GETREADY_TIMER f64
+
+var GAMEMODE_GETREADY i32
+var GAMEMODE_PLAYING  i32 = 1
+var GAMEMODE_WONBOARD i32 = 2
+var GAMEMODE_DYING    i32 = 3
+var GAMEMODE_GAMEOVER i32 = 4
+var gameMode i32
+
+var gameWindow i32
+var levelDone bool
+
+// Movement of the scout and the drones is stepped by a fixed timestep
+// of DRONE_MOVEMENT_LIMIT seconds, taken from glfw.GetTime, so the
+// speed does not depend on the frame rate.
+var MOVEMENT_CATCHUP_STEPS f64 = 4.0D
+
+func main() {
+  global GAMEMODE_GETREADY, GAMEMODE_PLAYING, GAME_OVER, GETREADY_LIMIT, GETREADY_TIMER, SCORE, gameMode, gameWindow, levelDone
+  initGLFW()
+  var program i32 = initOpenGL()
+
+  initScene()
+  string.PrintLine("GEM VAULT: click the game, then steer with the arrow keys or WASD. Take every gem, avoid the drones.")
+
+  // Game loop
+  for bool.and(bool.not(glfw.ShouldClose(gameWindow)), bool.not(GAME_OVER)) {
+    if gameMode == GAMEMODE_GETREADY {
+      if isTimerOver(GETREADY_TIMER, GETREADY_LIMIT) {
+        gameMode = GAMEMODE_PLAYING
+      }
+    } else
+    if gameMode == GAMEMODE_PLAYING {
+      updateGamePlay()
+    }
+
+    if levelDone {
+      levelDone = false
+      levelUp()
+      initScene()
+    }
+
+    renderGame(program)
+
+    glfw.PollEvents()
+    glfw.SwapBuffers(gameWindow)
+  }
+  string.PrintLine(sprintf("GAME OVER, you took %d gems", SCORE))
+}
+
+func updateGamePlay() {
+  global drones, levelDone
+  for i:=0; i<4; i++ {
+    updateDroneMode(drones[i])
+  }
+
+  manageAnyGemCollecting()
+  maybeMoveDrones()
+  maybeReleaseDrone()
+
+  if isLevelCompleted() {
+    levelDone = true
+  }
+}
+
+func manageAnyGemCollecting() {
+  global DRONE_MODE_IN_GARAGE, DRONE_MODE_STUNNED, DRONE_STUNNED_TIMER, PATH_CELL_WITH_COIL, SCORE, drones, gems, gems_count, player
+  for i:=0; i<gems_count; i++ {
+    if bool.and(bool.and(i32.eq(gems[i].index_x, player.index_x), i32.eq(gems[i].index_y, player.index_y)), gems[i].active) {
+      gems[i].active = false
+      SCORE = SCORE + 1
+      if i32.eq(gems[i].ptype, PATH_CELL_WITH_COIL) {
+        for j:=0; j<4; j++ {
+          if bool.not(i32.eq(drones[j].status, DRONE_MODE_IN_GARAGE)) {
+            drones[j].status = DRONE_MODE_STUNNED
+            drones[j].direction = reverseDirection(drones[j].direction)
+            DRONE_STUNNED_TIMER = glfw.GetTime()
+          }
+        }
+      }
+    }
+  }
+}
+
+func maybeMoveDrones() {
+  global DRONE_MOVEMENT_HALF_OF_LIMIT, DRONE_MOVEMENT_LIMIT, DRONE_MOVEMENT_TIMER, MOVEMENT_CATCHUP_STEPS, drones, latestPlayerMoveEvent
+  if isTimerOver(DRONE_MOVEMENT_TIMER, DRONE_MOVEMENT_LIMIT) {
+    // move all drones
+    for i:=0; i<4; i++ {
+      moveDrone(drones[i])
+      checkPlayerDroneCollision(drones[i])
+    }
+
+    // move player if direction key held (but not pressed recently)
+    if isTimerOver(latestPlayerMoveEvent, DRONE_MOVEMENT_HALF_OF_LIMIT) {
+      movePlayerByHeldKeys()
+    }
+
+    // A fixed step, so a slow frame is made up by the next ones. After a
+    // long pause the timer is set to the present instead.
+    DRONE_MOVEMENT_TIMER = DRONE_MOVEMENT_TIMER + DRONE_MOVEMENT_LIMIT
+    if isTimerOver(DRONE_MOVEMENT_TIMER, DRONE_MOVEMENT_LIMIT * MOVEMENT_CATCHUP_STEPS) {
+      DRONE_MOVEMENT_TIMER = glfw.GetTime()
+    }
+  }
+}
+
+func maybeReleaseDrone() {
+  global DRONE_CHASE_LIMIT, DRONE_RELEASE_TIMER, DRONE_STUNNED_LIMIT, DRONE_STUNNED_TIMER
+  if isTimerOver(DRONE_RELEASE_TIMER, DRONE_CHASE_LIMIT) {
+    // Does not release drones while they are stunned
+    if isTimerOver(DRONE_STUNNED_TIMER, DRONE_STUNNED_LIMIT) {
+      releaseDrone()
+    }
+
+    DRONE_RELEASE_TIMER = glfw.GetTime()
+  }
+}
