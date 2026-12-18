@@ -1,0 +1,133 @@
+package main
+
+import "bitmapfont"
+import "sys/gl"
+import "sys/glfw"
+
+var catTexture i32
+var brickTexture i32
+var backgroundTexture i32
+var yarnTexture0 i32
+var yarnTexture1 i32
+var yarnTexture2 i32
+var yarnTexture3 i32
+
+// texturesLoad loads the pictures, by a path relative to the folder the
+// game runs in.
+func texturesLoad () {
+  global backgroundTexture, brickTexture, catTexture, yarnTexture0, yarnTexture1, yarnTexture2, yarnTexture3
+  catTexture = gl.NewTexture("assets/textures/synth_cat.png")
+  brickTexture = gl.NewTexture("assets/textures/brick.png")
+  backgroundTexture = gl.NewTexture("assets/textures/background.png")
+  yarnTexture0 = gl.NewTexture("assets/textures/yarnBall0.png")
+  yarnTexture1 = gl.NewTexture("assets/textures/yarnBall1.png")
+  yarnTexture2 = gl.NewTexture("assets/textures/yarnBall2.png")
+  yarnTexture3 = gl.NewTexture("assets/textures/yarnBall3.png")
+}
+
+// pictureDraw draws a texture over a rectangle around a middle point, turned
+// by degrees, and tinted by a color that is white for none.
+func pictureDraw (texture i32, x f32, y f32, halfWidth f32, halfHeight f32, degrees f32, red f32, green f32, blue f32) {
+  gl.LoadIdentity()
+  gl.BindTexture(gl.TEXTURE_2D, texture)
+  gl.Translatef(x, y, 0.0)
+  gl.Rotatef(degrees, 0.0, 0.0, 1.0)
+  gl.Begin(gl.QUADS)
+  gl.Color3f(red, green, blue)
+  gl.TexCoord2d(0.0D, 0.0D)
+  gl.Vertex2f(-halfWidth, halfHeight)
+  gl.TexCoord2d(1.0D, 0.0D)
+  gl.Vertex2f(halfWidth, halfHeight)
+  gl.TexCoord2d(1.0D, 1.0D)
+  gl.Vertex2f(halfWidth, -halfHeight)
+  gl.TexCoord2d(0.0D, 1.0D)
+  gl.Vertex2f(-halfWidth, -halfHeight)
+  gl.End()
+  gl.Color3f(1.0, 1.0, 1.0)
+}
+
+// rectangleDraw draws a plain rectangle in the units of the field.
+func rectangleDraw (left f32, top f32, right f32, bottom f32, red f32, green f32, blue f32) {
+  gl.LoadIdentity()
+  gl.BindTexture(gl.TEXTURE_2D, 0)
+  gl.Begin(gl.QUADS)
+  gl.Color3f(red, green, blue)
+  gl.Vertex2f(left, top)
+  gl.Vertex2f(right, top)
+  gl.Vertex2f(right, bottom)
+  gl.Vertex2f(left, bottom)
+  gl.End()
+  gl.Color3f(1.0, 1.0, 1.0)
+}
+
+func textLine (text str, x f32, y f32, pixel f32, red f32, green f32, blue f32) {
+  gl.LoadIdentity()
+  bitmapfont.TextDraw(text, x, y, pixel, -pixel, red, green, blue)
+}
+
+// yarnTextureNow is the picture of the yarn ball in its turn, which
+// changes five times a second.
+func yarnTextureNow () (texture i32) {
+  global yarnTexture0, yarnTexture1, yarnTexture2, yarnTexture3
+  var frame i32 = i32.mod(f64.i32(glfw.GetTime() * 5.0D), 4)
+  texture = yarnTexture0
+  if frame == 1 {
+    texture = yarnTexture1
+  }
+  if frame == 2 {
+    texture = yarnTexture2
+  }
+  if frame == 3 {
+    texture = yarnTexture3
+  }
+}
+
+func bricksDraw () {
+  global BRICK_COLUMNS, BRICK_HALF_X, BRICK_HALF_Y, BRICK_ROWS, brickAlive, brickTexture
+  for i := 0; i < BRICK_COLUMNS * BRICK_ROWS; i++ {
+    if brickAlive[i] {
+      var row i32 = i / BRICK_COLUMNS
+      var red f32 = 1.0
+      var green f32 = 1.0
+      var blue f32 = 1.0
+      if row == 0 {
+        green = 0.55
+        blue = 0.55
+      }
+      if row == 1 {
+        blue = 0.5
+      }
+      if row == 2 {
+        red = 0.6
+        blue = 0.7
+      }
+      pictureDraw(brickTexture, brickCenterX(i), brickCenterY(i), BRICK_HALF_X, BRICK_HALF_Y, 0.0, red, green, blue)
+    }
+  }
+}
+
+func sceneDraw () {
+  global BALL_HALF, PADDLE_HALF, PADDLE_Y, backgroundTexture, ballLaunched, ballX, ballY, catTexture, level, lives, over, paddleX, score
+  gl.Color3f(1.0, 1.0, 1.0)
+  pictureDraw(backgroundTexture, 0.0, 0.0, 1.0, 1.0, 0.0, 1.0, 1.0, 1.0)
+  bricksDraw()
+  pictureDraw(catTexture, paddleX, PADDLE_Y, PADDLE_HALF, PADDLE_HALF * 1.0, 0.0, 1.0, 1.0, 1.0)
+  pictureDraw(yarnTextureNow(), ballX, ballY, BALL_HALF, BALL_HALF, f64.f32(glfw.GetTime()) * 90.0, 1.0, 1.0, 1.0)
+
+  rectangleDraw(-1.0, 1.0, 1.0, 0.89, 0.0, 0.0, 0.1)
+  textLine(sprintf("SCORE %d", score), -0.97, 0.97, 0.008, 1.0, 1.0, 1.0)
+  textLine(sprintf("LEVEL %d", level), -0.2, 0.97, 0.008, 1.0, 1.0, 1.0)
+  textLine(sprintf("LIVES %d", lives), 0.5, 0.97, 0.008, 1.0, 1.0, 1.0)
+  if bool.not(ballLaunched) {
+    if bool.not(over) {
+      rectangleDraw(-0.7, -0.05, 0.7, -0.25, 0.0, 0.0, 0.1)
+      textLine("SPACE LAUNCHES THE BALL", -0.64, -0.1, 0.0075, 1.0, 1.0, 1.0)
+    }
+  }
+  if over {
+    rectangleDraw(-0.7, 0.25, 0.7, -0.35, 0.0, 0.0, 0.1)
+    textLine("GAME OVER", -0.4, 0.15, 0.0145, 1.0, 0.5, 0.3)
+    textLine(sprintf("SCORE %d", score), -0.3, -0.05, 0.01, 1.0, 1.0, 1.0)
+    textLine("SPACE TO RETRY", -0.45, -0.22, 0.0095, 1.0, 1.0, 1.0)
+  }
+}
