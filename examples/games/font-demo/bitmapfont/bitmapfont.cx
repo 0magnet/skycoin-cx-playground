@@ -1,0 +1,84 @@
+package bitmapfont
+
+import "sys/gl"
+import "sys/string"
+
+// A 5 by 7 pixel font drawn with filled triangles, for programs that run in
+// the browser, where sys/gltext is not available. It draws the capitals, the
+// digits and most punctuation of ASCII. A lowercase letter draws as its
+// capital. Use it between gl.Init and the swap of a frame.
+
+var GLYPH_COLUMNS i32 = 5
+var GLYPH_HEIGHT i32 = 7
+var GLYPH_ADVANCE i32 = 6
+var GLYPH_FIRST_CODE i32 = 32
+var GLYPH_LAST_CODE i32 = 126
+
+// TextWidth returns the width of a text, where pixelWidth is the width of one
+// font pixel.
+func TextWidth (text str, pixelWidth f32) (width f32) {
+  global GLYPH_ADVANCE
+  var length i32 = string.ByteLength(text)
+  if length > 0 {
+    width = i32.f32(length * GLYPH_ADVANCE - 1) * pixelWidth
+  }
+}
+
+// GlyphPixelSet reports whether a column of a glyph row has its pixel set.
+func GlyphPixelSet (bits i32, column i32) (set bool) {
+  global GLYPH_COLUMNS
+  if column < GLYPH_COLUMNS {
+    if i32.bitand(i32.bitshr(bits, GLYPH_COLUMNS - 1 - column), 1) == 1 {
+      set = true
+    }
+  }
+}
+
+// TextDraw draws a text with its top left corner at x and y. pixelWidth and
+// pixelHeight are the size of one font pixel in the units of the current
+// projection, and a negative pixelHeight is for a projection where y goes up.
+func TextDraw (text str, x f32, y f32, pixelWidth f32, pixelHeight f32, red f32, green f32, blue f32) {
+  global GLYPH_ADVANCE, GLYPH_COLUMNS, GLYPH_FIRST_CODE, GLYPH_HEIGHT, GLYPH_LAST_CODE, GLYPH_ROWS
+  var codes []ui8 = string.BytesOfString(text)
+
+  gl.Begin(gl.TRIANGLES)
+  gl.Color3f(red, green, blue)
+  for i := 0; i < len(codes); i++ {
+    var code i32 = ui8.i32(codes[i])
+    if code >= 97 {
+      if code <= 122 {
+        code = code - 32
+      }
+    }
+    if code >= GLYPH_FIRST_CODE {
+      if code <= GLYPH_LAST_CODE {
+        var left f32 = x + i32.f32(i * GLYPH_ADVANCE) * pixelWidth
+        for row := 0; row < GLYPH_HEIGHT; row++ {
+          var bits i32 = GLYPH_ROWS[(code - GLYPH_FIRST_CODE) * GLYPH_HEIGHT + row]
+          var top f32 = y + i32.f32(row) * pixelHeight
+          var bottom f32 = top + pixelHeight
+          var column i32 = 0
+          for column < GLYPH_COLUMNS {
+            if GlyphPixelSet(bits, column) {
+              var start i32 = column
+              for GlyphPixelSet(bits, column) {
+                column++
+              }
+              var from f32 = left + i32.f32(start) * pixelWidth
+              var to f32 = left + i32.f32(column) * pixelWidth
+              gl.Vertex2f(from, top)
+              gl.Vertex2f(to, top)
+              gl.Vertex2f(to, bottom)
+              gl.Vertex2f(from, top)
+              gl.Vertex2f(to, bottom)
+              gl.Vertex2f(from, bottom)
+            } else {
+              column++
+            }
+          }
+        }
+      }
+    }
+  }
+  gl.End()
+}
