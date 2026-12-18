@@ -1,0 +1,142 @@
+package main
+
+import "bitmapfont"
+import "sys/gl"
+
+// The colors of the seven pieces, as red, green and blue.
+var pieceColors []f32 = []f32{
+  0.2, 0.85, 0.9,
+  0.95, 0.85, 0.2,
+  0.7, 0.35, 0.9,
+  0.35, 0.85, 0.35,
+  0.9, 0.3, 0.3,
+  0.3, 0.45, 0.95,
+  0.95, 0.6, 0.2}
+
+// The board is drawn with its top left corner at BOARD_LEFT, BOARD_TOP, in
+// the units of the field from -1 to 1.
+var BOARD_LEFT f32 = -0.95
+var BOARD_TOP f32 = 0.95
+var CELL_SIZE f32 = 0.095
+
+// rectangleDraw draws a plain rectangle in the units of the field.
+func rectangleDraw (left f32, top f32, right f32, bottom f32, red f32, green f32, blue f32) {
+  gl.LoadIdentity()
+  gl.BindTexture(gl.TEXTURE_2D, 0)
+  gl.Begin(gl.QUADS)
+  gl.Color3f(red, green, blue)
+  gl.Vertex2f(left, top)
+  gl.Vertex2f(right, top)
+  gl.Vertex2f(right, bottom)
+  gl.Vertex2f(left, bottom)
+  gl.End()
+  gl.Color3f(1.0, 1.0, 1.0)
+}
+
+// blockDraw draws one cell of a piece with a light and a dark edge, at a
+// place in the field units.
+func blockDraw (left f32, top f32, piece i32) {
+  global CELL_SIZE, pieceColors
+  var red f32 = pieceColors[piece * 3]
+  var green f32 = pieceColors[piece * 3 + 1]
+  var blue f32 = pieceColors[piece * 3 + 2]
+  var edge f32 = CELL_SIZE * 0.12
+  rectangleDraw(left, top, left + CELL_SIZE, top - CELL_SIZE, red * 0.5, green * 0.5, blue * 0.5)
+  rectangleDraw(left + edge, top - edge, left + CELL_SIZE - edge, top - CELL_SIZE + edge, red, green, blue)
+  rectangleDraw(left + edge, top - edge, left + CELL_SIZE - edge, top - edge * 2.5, red * 0.5 + 0.5, green * 0.5 + 0.5, blue * 0.5 + 0.5)
+}
+
+// cellDraw draws a board cell, counted from the top left.
+func cellDraw (x i32, y i32, piece i32) {
+  global BOARD_LEFT, BOARD_TOP, CELL_SIZE
+  blockDraw(BOARD_LEFT + i32.f32(x) * CELL_SIZE, BOARD_TOP - i32.f32(y) * CELL_SIZE, piece)
+}
+
+func boardDraw () {
+  global BOARD_LEFT, BOARD_TOP, CELLS_X, CELLS_Y, CELL_SIZE, board
+  var right f32 = BOARD_LEFT + i32.f32(CELLS_X) * CELL_SIZE
+  var bottom f32 = BOARD_TOP - i32.f32(CELLS_Y) * CELL_SIZE
+  rectangleDraw(BOARD_LEFT - 0.012, BOARD_TOP + 0.012, right + 0.012, bottom - 0.012, 0.4, 0.45, 0.7)
+  rectangleDraw(BOARD_LEFT, BOARD_TOP, right, bottom, 0.0, 0.0, 0.04)
+  for y := 0; y < CELLS_Y; y++ {
+    for x := 0; x < CELLS_X; x++ {
+      if board[y * CELLS_X + x] != 0 {
+        cellDraw(x, y, board[y * CELLS_X + x] - 1)
+      }
+    }
+  }
+}
+
+// pieceDraw draws the falling piece, and the place where it would land.
+func pieceDraw () {
+  global BOARD_LEFT, BOARD_TOP, CELL_SIZE, alive, pieceNow, pieceTurn, pieceX, pieceY
+  if alive {
+    var landing i32 = pieceY
+    for bool.not(pieceHit(pieceNow, pieceTurn, pieceX, landing + 1)) {
+      landing = landing + 1
+    }
+    for i := 0; i < 4; i++ {
+      var cx i32
+      var cy i32
+      cx, cy = cellPosition(pieceNow, pieceTurn, i)
+      if landing > pieceY {
+        rectangleDraw(BOARD_LEFT + i32.f32(cx + pieceX) * CELL_SIZE + 0.01, BOARD_TOP - i32.f32(cy + landing) * CELL_SIZE - 0.01, BOARD_LEFT + i32.f32(cx + pieceX + 1) * CELL_SIZE - 0.01, BOARD_TOP - i32.f32(cy + landing + 1) * CELL_SIZE + 0.01, 0.2, 0.22, 0.35)
+      }
+    }
+    for i := 0; i < 4; i++ {
+      var cx i32
+      var cy i32
+      cx, cy = cellPosition(pieceNow, pieceTurn, i)
+      if cy + pieceY >= 0 {
+        cellDraw(cx + pieceX, cy + pieceY, pieceNow)
+      }
+    }
+  }
+}
+
+// nextDraw draws the next piece in a panel at the right.
+func nextDraw () {
+  global CELL_SIZE, pieceNext
+  for i := 0; i < 4; i++ {
+    var cx i32
+    var cy i32
+    cx, cy = cellPosition(pieceNext, 0, i)
+    blockDraw(0.2 + i32.f32(cx) * CELL_SIZE * 0.8, 0.5 - i32.f32(cy) * CELL_SIZE * 0.8, pieceNext)
+  }
+}
+
+func textLine (text str, x f32, y f32, pixel f32, red f32, green f32, blue f32) {
+  gl.LoadIdentity()
+  bitmapfont.TextDraw(text, x, y, pixel, -pixel, red, green, blue)
+}
+
+func sceneDraw () {
+  global alive, level, paused, rowsCleared, score
+  gl.Color3f(1.0, 1.0, 1.0)
+  boardDraw()
+  pieceDraw()
+
+  textLine("DROPSTACK", 0.1, 0.92, 0.0125, 0.9, 0.9, 1.0)
+  textLine("NEXT", 0.1, 0.72, 0.009, 0.6, 0.7, 1.0)
+  nextDraw()
+  textLine("SCORE", 0.1, 0.15, 0.009, 0.6, 0.7, 1.0)
+  textLine(sprintf("%d", score), 0.1, 0.05, 0.013, 1.0, 1.0, 1.0)
+  textLine(sprintf("LEVEL %d", level + 1), 0.1, -0.15, 0.009, 1.0, 1.0, 1.0)
+  textLine(sprintf("ROWS %d", rowsCleared), 0.1, -0.27, 0.009, 1.0, 1.0, 1.0)
+  textLine("LEFT RIGHT MOVE", 0.1, -0.5, 0.008, 0.6, 0.65, 0.8)
+  textLine("DOWN SOFT DROP", 0.1, -0.6, 0.008, 0.6, 0.65, 0.8)
+  textLine("UP X Z TURN", 0.1, -0.7, 0.008, 0.6, 0.65, 0.8)
+  textLine("SPACE DROP", 0.1, -0.8, 0.008, 0.6, 0.65, 0.8)
+  textLine("P PAUSE", 0.1, -0.9, 0.008, 0.6, 0.65, 0.8)
+
+  if paused {
+    rectangleDraw(-0.85, 0.15, -0.15, -0.15, 0.0, 0.0, 0.0)
+    textLine("PAUSED", -0.65, 0.07, 0.012, 1.0, 1.0, 1.0)
+  }
+  if bool.not(alive) {
+    rectangleDraw(-0.9, 0.3, -0.1, -0.35, 0.0, 0.0, 0.0)
+    textLine("GAME OVER", -0.82, 0.2, 0.0115, 1.0, 0.5, 0.3)
+    textLine(sprintf("SCORE %d", score), -0.82, 0.02, 0.0085, 1.0, 1.0, 1.0)
+    textLine("SPACE TO RETRY", -0.82, -0.2, 0.0085, 1.0, 1.0, 1.0)
+  }
+}
