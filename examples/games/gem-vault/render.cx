@@ -1,0 +1,186 @@
+package main
+
+import "graphical2d"
+import "sys/gl"
+import "sys/glfw"
+
+// Game Object render functions
+
+/* Function     : renderGame
+   Input        : OpenGL program (program i32)
+   Description  : Responsible for managing the rendering process of all the game
+                  objects.
+*/
+func renderGame(program i32) {
+  global drones, gems, gems_count
+  var i i32
+
+  gl.Clear(gl.COLOR_BUFFER_BIT)
+  gl.UseProgram(program)
+
+  renderBoard()  // Render Board
+
+  // Render Gems
+  for i=0; i<gems_count; i++ {
+    if bool.eq(gems[i].active, true) {
+      renderGem(gems[i])
+    }
+  }
+
+  renderPlayer() // Render Player
+
+  // Render Drones
+  for i=0; i<4; i++ {
+    renderDrone(drones[i])
+  }
+
+  renderLives() // Render Lives
+  renderLevel()
+  renderStunMeter()
+}
+
+/* Function     : renderStunMeter
+   Description  : makes it clear how much time you have to touch stunned drones
+*/
+func renderStunMeter() {
+  global CELL_HALF_HEIGHT, CELL_HALF_WIDTH, DRONE_STUNNED_LIMIT, DRONE_STUNNED_TIMER
+  if bool.not(isTimerOver(
+    DRONE_STUNNED_TIMER,
+    DRONE_STUNNED_LIMIT)) {
+
+    var pos graphical2d.Position2D
+    var dim graphical2d.Dimensions2D
+    var col graphical2d.Color
+
+    var f f64 = f64.sub(glfw.GetTime(), DRONE_STUNNED_TIMER)
+    f = f64.div(f, DRONE_STUNNED_LIMIT)
+    var fraction f32 = f64.f32(f)
+
+    // dark background
+    pos = graphical2d.Position2D{ x: 0.0, y: 1.0 - CELL_HALF_HEIGHT }
+    dim = graphical2d.Dimensions2D{ width: 2.0, height: CELL_HALF_WIDTH }
+    col = graphical2d.Color{ red: 0.4, green: 0.0, blue: 0.0 }
+
+    graphical2d.drawRectangle(pos, dim, col)
+
+    // shrinking bar
+    dim.width = f32.sub(2.0, fraction * 2.0)
+    col.red = 1.0
+    col.green = 0.7
+
+    graphical2d.drawRectangle(pos, dim, col)
+  }
+}
+
+/* Function     : renderBoard
+   Description  : Renders the game board
+*/
+func renderBoard() {
+  global cells, x_cells, y_cells
+  for i:=0; i<y_cells; i++ {
+    for j:=0; j<x_cells; j++ {
+      graphical2d.drawRectangle(cells[i][j].position, cells[i][j].dimensions, cells[i][j].color)
+    }
+  }
+}
+
+/* Function     : renderPlayer
+   Description  : Renders the player
+*/
+func renderPlayer() {
+  global GAMEMODE_GETREADY, GETREADY_LIMIT, GETREADY_TIMER, gameMode, nextLifePos, player
+  var pos graphical2d.Position2D
+  pos = player.position
+
+  if gameMode == GAMEMODE_GETREADY {
+    var xDelta f32 = pos.x - nextLifePos.x
+    var yDelta f32 = pos.y - nextLifePos.y
+    var timeDelta f64 = glfw.GetTime() - GETREADY_TIMER
+    var frac f32 = f64.f32(timeDelta / GETREADY_LIMIT)
+    if frac > 1.0 {
+      frac = 1.0
+    }
+    pos.x = f32.add(nextLifePos.x, f32.mul(frac, xDelta))
+    pos.y = f32.add(nextLifePos.y, f32.mul(frac, yDelta))
+  }
+
+  graphical2d.drawScout(pos, player.radius, player.color, false)
+}
+
+/* Function     : renderDrone
+   Description  : Renders a drone
+*/
+func renderDrone(drone Drone) () {
+  global DRONE_ANIMATION_LIMIT, DRONE_ANIMATION_SEMI_LIMIT, DRONE_ANIMATION_TIMER, DRONE_MODE_STUNNED, DRONE_STUNNED_SEMI_LIMIT, DRONE_STUNNED_TIMER
+  var color graphical2d.Color
+
+  if i32.eq(drone.status, DRONE_MODE_STUNNED) {
+    if bool.and(isTimerOver(DRONE_ANIMATION_TIMER, DRONE_ANIMATION_SEMI_LIMIT), isTimerOver(DRONE_STUNNED_TIMER, DRONE_STUNNED_SEMI_LIMIT)) {
+      color = graphical2d.newColor(1.0, 1.0, 1.0)
+    } else {
+      color = graphical2d.newColor(0.2, 0.3, 1.0)
+    }
+  } else {
+    color = drone.color
+  }
+
+  if isTimerOver(DRONE_ANIMATION_TIMER, DRONE_ANIMATION_SEMI_LIMIT) {
+    graphical2d.drawDrone(drone.position, drone.radius, color, 0.5, drone.dtype, drone.direction)
+  } else {
+    graphical2d.drawDrone(drone.position, drone.radius, color, 1.5, drone.dtype, drone.direction)
+  }
+
+  if isTimerOver(DRONE_ANIMATION_TIMER, DRONE_ANIMATION_LIMIT) {
+    DRONE_ANIMATION_TIMER = glfw.GetTime()
+  }
+}
+
+/* Function     : renderGem
+   Description  : Renders a gem, or a coil
+*/
+func renderGem(gem Gem) () {
+  global GEM_ANIMATION_LIMIT, GEM_ANIMATION_SEMI_LIMIT, GEM_ANIMATION_TIMER, PATH_CELL_WITH_COIL, PATH_CELL_WITH_GEM
+  if i32.eq(gem.ptype, PATH_CELL_WITH_COIL) {
+    graphical2d.drawCoil(gem.position, gem.radius, graphical2d.newColor(1.0, 0.55, 0.1))
+  }
+  if i32.eq(gem.ptype, PATH_CELL_WITH_GEM) {
+    if isTimerOver(GEM_ANIMATION_TIMER, GEM_ANIMATION_SEMI_LIMIT) {
+      graphical2d.drawGem(gem.position, f32.add(gem.radius, 0.002), gem.color)
+    } else {
+      graphical2d.drawGem(gem.position, gem.radius, gem.color)
+    }
+  }
+
+  if isTimerOver(GEM_ANIMATION_TIMER, GEM_ANIMATION_LIMIT) {
+    GEM_ANIMATION_TIMER = glfw.GetTime()
+  }
+}
+
+/* Function     : renderLives
+   Description  : Renders the player lives
+*/
+func renderLives() {
+  global CELL_HALF_WIDTH, LIFE_SPAWN_COLUMN, LIFE_SPAWN_LINE, PLAYER_LIVES
+  var position graphical2d.Position2D
+  var scoutCol graphical2d.Color
+  var numScouts   i32 = PLAYER_LIVES - 1
+
+  scoutCol   = graphical2d.newColor(0.2, 0.9, 1.0)
+
+  for i:=0; i<numScouts; i++ {
+    position = coords2position(LIFE_SPAWN_LINE, i32.sub(LIFE_SPAWN_COLUMN, i))
+    graphical2d.drawScout(position, CELL_HALF_WIDTH - 0.01, scoutCol, true)
+  }
+}
+
+func renderLevel() {
+  global GAME_LEVEL
+  var color graphical2d.Color
+  color = graphical2d.newColor(0.0, 0.0, 1.0)
+
+  var position graphical2d.Position2D
+  for i:=0; i<GAME_LEVEL; i++ {
+    position = coords2position(30, i32.add(1, i))
+    graphical2d.drawSkycoin(position, 0.025, 0.0125, color)
+  }
+}

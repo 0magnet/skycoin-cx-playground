@@ -1,0 +1,334 @@
+package main
+
+import "sys/gl"
+import "sys/glfw"
+import "graphical2d"
+import "scout"
+
+var x_cells i32 = 28
+var y_cells i32 = 31
+
+var CELL_WIDTH f32 = 0.07143
+var CELL_HEIGHT f32 = 0.0645
+var CELL_HALF_WIDTH f32 = CELL_WIDTH / 2.0
+var CELL_HALF_HEIGHT f32 = CELL_HEIGHT / 2.0
+
+// Game "constants"
+var WIDTH_WINDOW i32 = 640
+var HEIGHT_WINDOW i32 = 708
+
+// Game flags
+var GAME_LEVEL i32 = 1
+var GAME_MAX_LEVEL i32 = 10
+var GAME_OVER bool = false
+var PLAYER_LIVES i32 = 3
+
+// Item Types
+var PATH_CELL i32 = 3
+var WALL_CELL i32 = 1
+var PATH_CELL_WITH_GEM i32 = 0
+var PATH_CELL_WITH_COIL i32 = 2
+var TELEPORT_CELL i32 = 4
+var GATE_CELL i32 = 5
+
+// Gem constants
+var GEM_RADIUS f32 = 0.01
+var COIL_RADIUS f32 = 0.015
+var GEM_COLOR_RED f32 = 1.0
+var GEM_COLOR_GREEN f32 = 0.85
+var GEM_COLOR_BLUE f32 = 0.2
+
+
+// Player vars
+var SCORE i32 = 0
+var latestPlayerMoveEvent f64
+var nextLifePos graphical2d.Position2D
+
+// Animation timers
+var PLAYER_ANIMATION_TIMER f64 = 0.0D
+var PLAYER_ANIMATION_SEMI_LIMIT f64 = 0.25D
+var PLAYER_ANIMATION_LIMIT f64 = 0.5D
+
+var DRONE_ANIMATION_TIMER f64 = 0.0D
+var DRONE_ANIMATION_SEMI_LIMIT f64 = 0.25D
+var DRONE_ANIMATION_LIMIT f64 = 0.5D
+
+var GEM_ANIMATION_TIMER f64 = 0.0D
+var GEM_ANIMATION_SEMI_LIMIT f64 = 0.2D
+var GEM_ANIMATION_LIMIT f64 = 0.4D
+
+// Lives Variables
+var LIFE_SPAWN_LINE i32 = 30
+var LIFE_SPAWN_COLUMN i32 = 26
+
+// Declaration of structss
+type Player struct {
+  position graphical2d.Position2D      // 2D position (x, y)
+  color graphical2d.Color              // RGB color (r, g, b)
+  radius f32
+  direction i32
+  index_x i32
+  index_y i32
+}
+var player Player
+
+type Cell struct {
+  position graphical2d.Position2D
+  dimensions graphical2d.Dimensions2D
+  color graphical2d.Color
+  index_x i32
+  index_y i32
+  ctype i32
+}
+var cells [31][28]Cell
+
+type Drone struct {
+  position graphical2d.Position2D
+  color graphical2d.Color
+  radius f32
+  index_x i32
+  index_y i32
+  direction i32
+  dtype i32
+  status i32
+}
+var drones [4]Drone
+
+type Gem struct {
+  position graphical2d.Position2D
+  color graphical2d.Color
+  radius f32
+  ptype i32
+  index_x i32
+  index_y i32
+  active bool
+}
+var gems [1000] Gem
+var gems_count i32 = 0
+
+
+/***************************************
+ * Declaration of constructor functions.
+***************************************/
+
+/* Function     : newPlayer
+   Input        : Spawn line (line i32)
+                : Spawn column (column i32)
+                : Radius (rad f32)
+   Output       : player (pl Player)
+   Description  : Constructor for the Player struct.
+*/
+func newPlayer (line i32, column i32, rad f32) (pl Player) {
+  global scout.PLAYER_COLOR_BLUE, scout.PLAYER_COLOR_GREEN, scout.PLAYER_COLOR_RED, scout.RIGHT
+  var pos graphical2d.Position2D
+  pos = coords2position(line, column)
+
+  var col graphical2d.Color
+  col = graphical2d.newColor(scout.PLAYER_COLOR_RED, scout.PLAYER_COLOR_GREEN, scout.PLAYER_COLOR_BLUE)
+
+  pl = Player{
+    position: pos,
+    color: col,
+    radius: rad,
+    direction: scout.RIGHT,
+    index_x: column,
+    index_y: line}
+}
+
+/* Function     : newCell
+   Input        : Spawn line (line i32)
+                : Spawn column (column i32)
+                : Cell type (ct i32)
+   Output       : cell (cell Cell)
+   Description  : Constructor for the Cell struct.
+*/
+func newCell (line i32, column i32, ct i32) (cell Cell) {
+  global CELL_HEIGHT, CELL_WIDTH
+  var pos graphical2d.Position2D
+  pos = coords2position(line, column)
+
+  var dim graphical2d.Dimensions2D
+  dim = graphical2d.newDimensions2D(CELL_HEIGHT, CELL_WIDTH)
+
+  cell = Cell{
+    position: pos,
+    dimensions: dim,
+    color: getCellColor(ct),
+    index_x: column,
+    index_y: line,
+    ctype: ct}
+}
+
+/* Function     : newDrone
+   Input        : Spawn line (line i32)
+                : Spawn column (column i32)
+                : Drone type (gt i32)
+                : Drone movement mode (drone_mode i32)
+   Output       : drone (drone Drone)
+   Description  : Constructor for the Drone struct.
+*/
+func newDrone(line i32, column i32, gt i32, drone_mode i32) (drone Drone) {
+  global DRONE_RADIUS, scout.UP
+  var pos graphical2d.Position2D
+  pos = coords2position(line, column)
+
+  var col graphical2d.Color
+  col = getDroneColor(gt)
+
+  drone = Drone{
+    position: pos,
+    color: col,
+    radius: DRONE_RADIUS,
+    index_x: column,
+    index_y: line,
+    direction: scout.UP,
+    dtype: gt,
+    status: drone_mode}
+}
+
+/* Function     : newGem
+   Input        : Spawn line (line i32)
+                : Spawn column (column i32)
+                : Gem type (pt i32)
+   Output       : point (point Gem)
+   Description  : Constructor for the Gem struct.
+*/
+func newGem (line i32, column i32, pt i32) (point Gem) {
+  global COIL_RADIUS, GEM_COLOR_BLUE, GEM_COLOR_GREEN, GEM_COLOR_RED, GEM_RADIUS, PATH_CELL_WITH_COIL, PATH_CELL_WITH_GEM
+  var pos graphical2d.Position2D
+  pos = coords2position(line, column)
+
+  var col graphical2d.Color
+  col = graphical2d.newColor(GEM_COLOR_RED, GEM_COLOR_GREEN, GEM_COLOR_BLUE)
+
+  var rad f32
+  if i32.eq(pt, PATH_CELL_WITH_GEM) {
+    rad = GEM_RADIUS
+  }
+  if i32.eq(pt, PATH_CELL_WITH_COIL) {
+    rad = COIL_RADIUS
+  }
+
+  point = Gem {
+    position: pos,
+    color: col,
+    radius: rad,
+    ptype: pt,
+    index_x: column,
+    index_y: line,
+    active: true}
+}
+
+
+/***************************************
+ * Color management functions.
+***************************************/
+
+/* Function     : getCellColor
+   Input        : Cell type (ctype i32)
+   Output       : The cell color (color graphical2d.Color)
+   Description  : Returns the color corresponding to the cell type.
+*/
+func getCellColor (ctype i32) (color graphical2d.Color) {
+  global GATE_CELL, PATH_CELL, TELEPORT_CELL, WALL_CELL
+  if i32.eq(ctype, PATH_CELL) {
+    color = graphical2d.newColor(0.02, 0.02, 0.07)
+  }
+  if i32.eq(ctype, WALL_CELL) {
+    color = graphical2d.newColor(0.32, 0.12, 0.55)
+  }
+  if i32.eq(ctype, TELEPORT_CELL) {
+    color = graphical2d.newColor(0.0, 1.0, 1.0)
+  }
+  if i32.eq(ctype, GATE_CELL) {
+    color = graphical2d.newColor(0.2, 0.9, 0.9)
+  }
+}
+
+/* Function     : getDroneColor
+   Input        : Drone type (dtype i32)
+   Output       : The drone color (color graphical2d.Color)
+   Description  : Returns the color corresponding to the drone type.
+*/
+func getDroneColor (dtype i32) (color graphical2d.Color) {
+  global COG_DRONE, FLANGE_DRONE, RIVET_DRONE, SPROCKET_DRONE
+  if i32.eq(dtype, RIVET_DRONE) {
+    color = graphical2d.newColor(0.9, 0.4, 0.1) // Rust color
+  }
+  if i32.eq(dtype, COG_DRONE) {
+    color = graphical2d.newColor(0.65, 0.7, 0.75) // Steel color
+  }
+  if i32.eq(dtype, SPROCKET_DRONE) {
+    color = graphical2d.newColor(0.55, 0.85, 0.2) // Lime color
+  }
+  if i32.eq(dtype, FLANGE_DRONE) {
+    color = graphical2d.newColor(0.9, 0.3, 0.7) // Magenta color
+  }
+}
+
+
+/***************************************
+ * Movement related functions.
+***************************************/
+
+/* Function     : canMove
+   Input        : movement direction (direction i32)
+                : vertical board position (line i32)
+                : horizontal board position (column i32)
+   Output       : true (if movement is possible), false (otherwise)
+   Description  : Checks if a game object located at (line/column) can move in the input (direction).
+*/
+func canMove(direction i32, line i32, column i32) (can_move bool)  {
+  global PATH_CELL, cells, scout.DOWN, scout.LEFT, scout.RIGHT, scout.UP
+  if bool.and(i32.eq(direction, scout.UP), i32.eq(cells[i32.sub(line, 1)][column].ctype, PATH_CELL)) {
+    can_move = true
+  }
+  if bool.and(i32.eq(direction, scout.DOWN), i32.eq(cells[i32.add(line, 1)][column].ctype, PATH_CELL)) {
+    can_move = true
+  }
+  if bool.and(i32.eq(direction, scout.LEFT), i32.eq(cells[line][i32.sub(column, 1)].ctype, PATH_CELL)) {
+    can_move = true
+  }
+  if bool.and(i32.eq(direction, scout.RIGHT), i32.eq(cells[line][i32.add(column, 1)].ctype, PATH_CELL)) {
+    can_move = true
+  }
+}
+
+/* Function     : movePlayer
+   Input        : Direction in which the player should move (direction i32)
+   Description  : Manages the player movement.
+*/
+func movePlayer(direction i32) () {
+  global drones, latestPlayerMoveEvent, player, scout.DOWN, scout.LEFT, scout.PLAYER_FACING, scout.RIGHT, scout.UP
+  latestPlayerMoveEvent = glfw.GetTime()
+  scout.PLAYER_FACING = direction
+
+  if bool.eq(canMove(direction, player.index_y, player.index_x), true) {
+    // Move Up
+    if i32.eq(direction, scout.UP) {
+      player.index_y = i32.sub(player.index_y, 1)
+    }
+    // Move Down
+    if i32.eq(direction, scout.DOWN) {
+      player.index_y = i32.add(player.index_y, 1)
+    }
+    // Move Left
+    if i32.eq(direction, scout.LEFT) {
+      player.index_x = i32.sub(player.index_x, 1)
+    }
+    // Move Right
+    if i32.eq(direction, scout.RIGHT) {
+      player.index_x = i32.add(player.index_x, 1)
+    }
+    // Update the current player direction
+    player.direction = direction
+    // Update the player position
+    player.position = coords2position(player.index_y, player.index_x)
+  }
+
+  // Check for collisions with drones
+  // FIX ME remove double collision check
+  for i:=0; i<4; i++ {
+    checkPlayerDroneCollision(drones[i])
+  }
+}

@@ -1,0 +1,39 @@
+package main
+
+import "sys/glfw"
+import "sys/string"
+
+func isTimerOver(timer f64, limit f64) (is_over bool) {
+  if gteq(f64.sub(glfw.GetTime(), timer), limit) {
+    is_over = true
+  }
+}
+
+
+// Collision manager functions
+
+func checkPlayerDroneCollision(drone Drone) () {
+  global DRONE_MODE_CHASE, DRONE_MODE_IN_GARAGE, DRONE_MODE_SCATTER, DRONE_MODE_STUNNED, GAMEMODE_GETREADY, GAME_OVER, GETREADY_TIMER, LIFE_SPAWN_COLUMN, LIFE_SPAWN_LINE, PLAYER_LIVES, drones, gameMode, nextLifePos, player, scout.LEFT, scout.PLAYER_FACING, scout.PLAYER_RADIUS, scout.PLAYER_SPAWN_COLUMN, scout.PLAYER_SPAWN_LINE
+  if bool.and(i32.eq(player.index_x, drone.index_x), i32.eq(player.index_y, drone.index_y)) {
+    if i32.eq(drone.status, DRONE_MODE_STUNNED) {
+      drones[drone.dtype].index_x = 14
+      drones[drone.dtype].index_y = 13
+      drones[drone.dtype].status = DRONE_MODE_IN_GARAGE
+    }
+
+    if bool.or(i32.eq(drone.status, DRONE_MODE_CHASE), i32.eq(drone.status, DRONE_MODE_SCATTER)) {
+      PLAYER_LIVES = i32.sub(PLAYER_LIVES, 1)
+      scout.PLAYER_FACING = scout.LEFT
+      nextLifePos = coords2position(LIFE_SPAWN_LINE, i32.sub(LIFE_SPAWN_COLUMN, PLAYER_LIVES - 1))
+      GETREADY_TIMER = glfw.GetTime()
+      gameMode = GAMEMODE_GETREADY
+
+      if i32.lteq(PLAYER_LIVES, 0) {
+        GAME_OVER = true
+        string.PrintLine("------ GAME OVER ------")
+      } else {
+        player = newPlayer(scout.PLAYER_SPAWN_LINE, scout.PLAYER_SPAWN_COLUMN, scout.PLAYER_RADIUS)
+      }
+    }
+  }
+}

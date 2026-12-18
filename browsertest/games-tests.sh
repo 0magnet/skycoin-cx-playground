@@ -8,12 +8,16 @@ set -e
 cd "$(dirname "$0")"
 probe='(() => { const c = document.getElementById("cxfx-canvas"); const t = document.createElement("canvas"); t.width = c.width; t.height = c.height; const x = t.getContext("2d"); x.drawImage(c, 0, 0); const d = x.getImageData(0, 0, t.width, t.height).data; const colors = new Set(); for (let i = 0; i < d.length; i += 4 * 61) colors.add((d[i] << 16) | (d[i + 1] << 8) | d[i + 2]); return (colors.size >= 2 ? "drawn, " : "blank, ") + colors.size + " colors"; })()'
 hash='(() => { const c = document.getElementById("cxfx-canvas"); const t = document.createElement("canvas"); t.width = c.width; t.height = c.height; const x = t.getContext("2d"); x.drawImage(c, 0, 0); const d = x.getImageData(0, 0, t.width, t.height).data; let h = 0; for (let i = 0; i < d.length; i += 4 * 7) h = (h * 31 + d[i] + d[i + 1] * 3 + d[i + 2] * 7) | 0; return "picture " + h; })()'
-# game kind keys, the keys are sent to the canvas after a click on it
+# game kind ready-text|keys. A graphical game prints ready-text when its
+# loop starts, and the keys are sent to the canvas after a click on it.
 games="
 contest-elim terminal
+gem-vault graphics GEM VAULT: click|ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft
 "
-printf '%s\n' "$games" | while read -r game kind keys; do
+printf '%s\n' "$games" | while read -r game kind rest; do
 	[ -n "$game" ] || continue
+	ready=${rest%%|*}
+	keys=${rest#*|}
 	d=tests/games-$game
 	mkdir -p "$d"
 	{
@@ -39,14 +43,16 @@ printf '%s\n' "$games" | while read -r game kind keys; do
 			echo "screenshot after"
 		else
 			echo "click #run"
-			echo "wait-text #status Running on the canvas"
-			echo "wait 2500"
+			echo "wait-text #output $ready"
+			echo "wait 2600"
+			echo "eval document.getElementById(\"cxfx-canvas\").scrollIntoView()"
 			echo "screenshot drawn"
 			echo "eval-save colors $probe"
 			echo "eval-save before $hash"
 			echo "click #cxfx-canvas"
 			echo "key $keys"
 			echo "wait 1500"
+			echo "eval document.getElementById(\"cxfx-canvas\").scrollIntoView()"
 			echo "screenshot after"
 			echo "eval-save after $hash"
 			echo "click #stop"

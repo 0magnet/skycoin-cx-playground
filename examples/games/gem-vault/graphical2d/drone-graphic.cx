@@ -1,0 +1,171 @@
+package graphical2d
+
+import "sys/gl"
+import "sys/glfw"
+
+// Each drone has its own body. dtype is 0 for Rivet, a square with bolts,
+// 1 for Cog, a turning gear, 2 for Sprocket, a wedge, and 3 for Flange,
+// a hexagon with an aerial. direction is a direction of package scout and
+// frame is 0.5 or 1.5, which the game alternates for a two step animation.
+
+func drawDrone (position Position2D, radius f32, color Color, frame f32, dtype i32, direction i32) {
+  if dtype == 0 {
+    drawDroneSquare(position, radius, color, frame)
+  }
+  if dtype == 1 {
+    drawDroneGear(position, radius, color, frame)
+  }
+  if dtype == 2 {
+    drawDroneWedge(position, radius, color, frame)
+  }
+  if dtype == 3 {
+    drawDroneHexagon(position, radius, color, frame)
+  }
+  drawDroneEye(position, radius, direction)
+}
+
+func drawDroneSquare (position Position2D, radius f32, color Color, frame f32) {
+  var half f32 = radius * 0.9
+  var dim Dimensions2D = newDimensions2D(half * 2.0, half * 2.0)
+  drawRectangle(position, dim, color)
+
+  // bolts on the four corners
+  var dark Color = newColor(color.red * 0.4, color.green * 0.4, color.blue * 0.4)
+  var corner f32 = half * 0.7
+  drawCircle(newPosition2D(position.x - corner, position.y + corner), radius * 0.15, dark)
+  drawCircle(newPosition2D(position.x + corner, position.y + corner), radius * 0.15, dark)
+  drawCircle(newPosition2D(position.x - corner, position.y - corner), radius * 0.15, dark)
+  drawCircle(newPosition2D(position.x + corner, position.y - corner), radius * 0.15, dark)
+
+  // two feet that take turns
+  var foot f32 = radius * 0.5
+  if frame <= 1.0 {
+    foot = radius * 0.3
+  }
+  drawRectangle(newPosition2D(position.x - half * 0.5, position.y - half - foot * 0.5), newDimensions2D(foot, radius * 0.35), dark)
+  drawRectangle(newPosition2D(position.x + half * 0.5, position.y - half - (radius * 0.8 - foot) * 0.5), newDimensions2D(radius * 0.8 - foot, radius * 0.35), dark)
+}
+
+func drawDroneGear (position Position2D, radius f32, color Color, frame f32) {
+  var full_angle f32 = 2.0 * 3.141592654
+  var turn f32 = 0.0
+  if frame > 1.0 {
+    turn = 0.2
+  }
+
+  gl.Begin(gl.TRIANGLE_FAN)
+  gl.Color3f(color.red, color.green, color.blue)
+  gl.Vertex2f(position.x, position.y)
+  for i := 0; i <= 16; i++ {
+    var reach f32 = radius * 1.1
+    if i32.mod(i, 2) == 1 {
+      reach = radius * 0.75
+    }
+    var angle f32 = full_angle * i32.f32(i) / 16.0 + turn
+    gl.Vertex2f(position.x + reach * f32.cos(angle), position.y + reach * f32.sin(angle))
+  }
+  gl.End()
+
+  // the hub
+  drawCircle(position, radius * 0.45, newColor(color.red * 0.4, color.green * 0.4, color.blue * 0.4))
+}
+
+func drawDroneWedge (position Position2D, radius f32, color Color, frame f32) {
+  var base f32 = radius * 0.85
+  var skid f32 = 0.0
+  if frame > 1.0 {
+    skid = radius * 0.15
+  }
+
+  gl.Begin(gl.TRIANGLE_FAN)
+  gl.Color3f(color.red, color.green, color.blue)
+  gl.Vertex2f(position.x, position.y)
+  gl.Vertex2f(position.x, position.y + radius * 1.15)
+  gl.Vertex2f(position.x - radius * 1.05 - skid, position.y - base)
+  gl.Vertex2f(position.x + radius * 1.05 + skid, position.y - base)
+  gl.Vertex2f(position.x, position.y + radius * 1.15)
+  gl.End()
+}
+
+func drawDroneHexagon (position Position2D, radius f32, color Color, frame f32) {
+  var full_angle f32 = 2.0 * 3.141592654
+
+  gl.Begin(gl.TRIANGLE_FAN)
+  gl.Color3f(color.red, color.green, color.blue)
+  gl.Vertex2f(position.x, position.y)
+  for i := 0; i <= 6; i++ {
+    var angle f32 = full_angle * i32.f32(i) / 6.0 + 0.5236
+    gl.Vertex2f(position.x + radius * 1.05 * f32.cos(angle), position.y + radius * 1.05 * f32.sin(angle))
+  }
+  gl.End()
+
+  // an aerial whose tip blinks
+  var tip Color = newColor(1.0, 1.0, 1.0)
+  if frame > 1.0 {
+    tip = newColor(1.0, 0.2, 0.2)
+  }
+  drawLine(newPosition2D(position.x, position.y + radius), newPosition2D(position.x, position.y + radius * 1.5), 0.002, color)
+  drawCircle(newPosition2D(position.x, position.y + radius * 1.55), radius * 0.2, tip)
+}
+
+// The eye is a red lens whose glint looks the way the drone is going.
+func drawDroneEye (position Position2D, radius f32, direction i32) {
+  global scout.DOWN, scout.LEFT, scout.RIGHT, scout.UP
+  var lookX f32
+  var lookY f32
+  if direction == scout.UP {
+    lookY = 1.0
+  }
+  if direction == scout.DOWN {
+    lookY = -1.0
+  }
+  if direction == scout.LEFT {
+    lookX = -1.0
+  }
+  if direction == scout.RIGHT {
+    lookX = 1.0
+  }
+  drawCircle(position, radius * 0.5, newColor(0.15, 0.0, 0.0))
+  drawCircle(position, radius * 0.4, newColor(1.0, 0.1, 0.1))
+  drawCircle(newPosition2D(position.x + lookX * radius * 0.2, position.y + lookY * radius * 0.2), radius * 0.15, newColor(1.0, 1.0, 1.0))
+}
+
+// A gem is a diamond.
+func drawGem (position Position2D, radius f32, color Color) {
+  gl.Begin(gl.POLYGON)
+  gl.Color3f(color.red, color.green, color.blue)
+  gl.Vertex2f(position.x, position.y + radius * 1.4)
+  gl.Vertex2f(position.x + radius, position.y)
+  gl.Vertex2f(position.x, position.y - radius * 1.4)
+  gl.Vertex2f(position.x - radius, position.y)
+  gl.End()
+
+  // a facet
+  gl.Begin(gl.TRIANGLES)
+  gl.Color3f(1.0, 1.0, 1.0)
+  gl.Vertex2f(position.x, position.y + radius * 1.4)
+  gl.Vertex2f(position.x - radius * 0.45, position.y + radius * 0.1)
+  gl.Vertex2f(position.x, position.y + radius * 0.3)
+  gl.End()
+}
+
+// A coil is a spark that turns. Picking one up stuns the drones.
+func drawCoil (position Position2D, radius f32, color Color) {
+  var full_angle f32 = 2.0 * 3.141592654
+  var turn f32 = f64.f32(glfw.GetTime()) * 2.0
+
+  gl.Begin(gl.TRIANGLE_FAN)
+  gl.Color3f(color.red, color.green, color.blue)
+  gl.Vertex2f(position.x, position.y)
+  for i := 0; i <= 8; i++ {
+    var reach f32 = radius * 1.7
+    if i32.mod(i, 2) == 1 {
+      reach = radius * 0.7
+    }
+    var angle f32 = full_angle * i32.f32(i) / 8.0 + turn
+    gl.Vertex2f(position.x + reach * f32.cos(angle), position.y + reach * f32.sin(angle))
+  }
+  gl.End()
+
+  drawCircle(position, radius * 0.5, newColor(1.0, 1.0, 1.0))
+}
