@@ -1,0 +1,47 @@
+// A demo of the bitmapfont library of this repository. It shows the font in
+// three sizes and the last key pressed, which is also what the
+// browser test checks.
+package main
+
+import "bitmapfont"
+import "sys/gl"
+import "sys/glfw"
+
+var demoWindow i32
+var lastKey i32
+
+func onKey (win i32, key i32, scancode i32, action i32, mods i32) {
+  global lastKey
+  if action == glfw.Press {
+    lastKey = key
+  }
+}
+
+func main () {
+  global demoWindow
+  glfw.Init()
+  demoWindow = glfw.CreateWindow(640, 400, "BITMAP FONT")
+  glfw.MakeContextCurrent(demoWindow)
+  gl.Init()
+  glfw.SetKeyCallback(demoWindow, onKey)
+  printf("BITMAP FONT: click the demo, then press keys\n")
+
+  for bool.not(glfw.ShouldClose(demoWindow)) {
+    gl.ClearColor(0.05, 0.05, 0.15, 1.0)
+    gl.Clear(gl.COLOR_BUFFER_BIT)
+    drawDemo()
+    glfw.PollEvents()
+    glfw.SwapBuffers(demoWindow)
+  }
+}
+
+func drawDemo () {
+  global lastKey
+  // A pixel of 0.0125 by 0.02 is 4 screen pixels, since the window is 640 by 400.
+  bitmapfont.TextDraw("BITMAP FONT", -0.9, 0.9, 0.0250, -0.04, 1.0, 0.85, 0.2)
+  bitmapfont.TextDraw("THE QUICK BROWN FOX JUMPS", -0.9, 0.6, 0.0100, -0.016, 0.4, 0.9, 1.0)
+  bitmapfont.TextDraw("OVER THE LAZY DOG 0123456789", -0.9, 0.45, 0.0100, -0.016, 0.4, 0.9, 1.0)
+  bitmapfont.TextDraw("SCORE: 1,250  LIVES: 3  LEVEL 2/5 (100%)", -0.9, 0.2, 0.00625, -0.01, 1.0, 1.0, 1.0)
+  bitmapfont.TextDraw("lowercase draws as capitals! ?+-=<>:;'[]|_#*", -0.9, 0.1, 0.00625, -0.01, 0.8, 0.8, 0.8)
+  bitmapfont.TextDraw(sprintf("KEY %d", lastKey), -0.9, -0.3, 0.0125, -0.02, 1.0, 0.5, 0.5)
+}

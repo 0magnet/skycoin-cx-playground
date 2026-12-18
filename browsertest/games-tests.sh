@@ -12,6 +12,7 @@ hash='(() => { const c = document.getElementById("cxfx-canvas"); const t = docum
 # loop starts, and the keys are sent to the canvas after a click on it.
 games="
 contest-elim terminal
+font-demo graphics BITMAP FONT: click|ArrowRight Enter ArrowUp
 gem-vault graphics GEM VAULT: click|ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft
 "
 printf '%s\n' "$games" | while read -r game kind rest; do
