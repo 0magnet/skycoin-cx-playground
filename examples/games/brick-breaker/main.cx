@@ -1,0 +1,35 @@
+// Brick Breaker, after the SynthCat Brick Breaker of RedCurse in
+// github.com/skycoin/cx-games (2021), ported to current CX. Move SynthCat
+// with the left and right arrow keys and knock the yarn ball into the bricks.
+package main
+
+import "sys/gl"
+import "sys/glfw"
+import "sys/string"
+
+var breakerWindow i32
+
+func main () {
+  global WINDOW_HEIGHT, WINDOW_WIDTH, breakerWindow
+  glfw.Init()
+  breakerWindow = glfw.CreateWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Brick Breaker")
+  glfw.MakeContextCurrent(breakerWindow)
+  gl.Init()
+  gl.Enable(gl.TEXTURE_2D)
+  gl.Enable(gl.BLEND)
+  gl.BlendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
+  gl.ClearColor(0.0, 0.0, 0.0, 1.0)
+  glfw.SetKeyCallback(breakerWindow, keyControl)
+
+  texturesLoad()
+  gameStart()
+  string.PrintLine("BRICK BREAKER: click the game, move with the arrow keys, SPACE launches the ball.")
+
+  for bool.not(glfw.ShouldClose(breakerWindow)) {
+    gl.Clear(gl.COLOR_BUFFER_BIT)
+    gameUpdate()
+    sceneDraw()
+    glfw.PollEvents()
+    glfw.SwapBuffers(breakerWindow)
+  }
+}

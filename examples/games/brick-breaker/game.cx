@@ -1,0 +1,299 @@
+package main
+
+import "sys/glfw"
+import "sys/string"
+
+var WINDOW_WIDTH i32 = 600
+var WINDOW_HEIGHT i32 = 600
+
+var SPACE_KEY i32 = 32
+var KEY_A i32 = 65
+var KEY_D i32 = 68
+var ENTER_KEY i32 = 257
+var RIGHT_ARROW_KEY i32 = 262
+var LEFT_ARROW_KEY i32 = 263
+
+// Seconds of one step. The world moves in steps of this length, so the
+// speed does not depend on the frame rate. The units are of a field from
+// -1 to 1.
+var STEP f64 = 0.016667D
+
+// SynthCat is the paddle. Its hit area is the top of the picture.
+var PADDLE_Y f32 = -0.8
+var PADDLE_HALF f32 = 0.17
+var PADDLE_TOP f32 = -0.68
+var PADDLE_SPEED f32 = 0.022
+
+var BALL_HALF f32 = 0.045
+var BALL_SPEED f32 = 0.014
+
+var BRICK_COLUMNS i32 = 8
+var BRICK_ROWS i32 = 4
+var BRICK_HALF_X f32 = 0.1
+var BRICK_HALF_Y f32 = 0.05
+var POINTS_PER_BRICK i32 = 10
+var LIVES_START i32 = 3
+
+var paddleX f32
+var paddleDirection i32
+
+var ballX f32
+var ballY f32
+var ballSpeedX f32
+var ballSpeedY f32
+var ballLaunched bool
+
+var brickAlive [32]bool
+var bricksLeft i32
+
+var score i32
+var level i32
+var lives i32
+var over bool
+var stepTime f64
+
+// gameStart begins a new game at the first level.
+func gameStart () {
+  global LIVES_START, level, lives, over, score
+  score = 0
+  level = 1
+  lives = LIVES_START
+  over = false
+  bricksFill()
+  ballReset()
+}
+
+// bricksFill puts all the bricks back.
+func bricksFill () {
+  global BRICK_COLUMNS, BRICK_ROWS, brickAlive, bricksLeft
+  for i := 0; i < BRICK_COLUMNS * BRICK_ROWS; i++ {
+    brickAlive[i] = true
+  }
+  bricksLeft = BRICK_COLUMNS * BRICK_ROWS
+}
+
+// brickCenterX and brickCenterY are the middle of brick number i, counting
+// along the rows from the top left.
+func brickCenterX (i i32) (x f32) {
+  global BRICK_COLUMNS
+  x = -0.77 + i32.f32(i32.mod(i, BRICK_COLUMNS)) * 0.22
+}
+
+func brickCenterY (i i32) (y f32) {
+  global BRICK_COLUMNS
+  y = 0.7 - i32.f32(i / BRICK_COLUMNS) * 0.12
+}
+
+// ballReset puts the ball on SynthCat, waiting for a launch.
+func ballReset () {
+  global BALL_HALF, PADDLE_TOP, ballLaunched, ballSpeedX, ballSpeedY, ballX, ballY, paddleDirection, paddleX, stepTime
+  paddleX = 0.0
+  paddleDirection = 0
+  ballLaunched = false
+  ballX = paddleX
+  ballY = PADDLE_TOP + BALL_HALF
+  ballSpeedX = 0.0
+  ballSpeedY = 0.0
+  stepTime = glfw.GetTime()
+}
+
+// ballSpeedNow is how far the ball goes in a step. It gets faster with
+// every level, up to double.
+func ballSpeedNow () (speed f32) {
+  global BALL_SPEED, level
+  var faster f32 = 1.0 + 0.1 * i32.f32(level - 1)
+  if faster > 2.0 {
+    faster = 2.0
+  }
+  speed = BALL_SPEED * faster
+}
+
+func ballLaunch () {
+  global ballLaunched, ballSpeedX, ballSpeedY
+  if bool.not(ballLaunched) {
+    ballLaunched = true
+    ballSpeedX = ballSpeedNow() * 0.35
+    ballSpeedY = ballSpeedNow() * 0.94
+  }
+}
+
+// gameUpdate takes the steps that are due since the last frame.
+func gameUpdate () {
+  global STEP, stepTime
+  var now f64 = glfw.GetTime()
+  // after a long pause, do not make up all the steps
+  if now - stepTime > 0.25D {
+    stepTime = now
+  }
+  for now - stepTime >= STEP {
+    stepTime = stepTime + STEP
+    worldStep()
+  }
+}
+
+func worldStep () {
+  global BALL_HALF, PADDLE_HALF, PADDLE_SPEED, PADDLE_TOP, ballLaunched, ballX, ballY, over, paddleDirection, paddleX
+  if over {
+    return
+  }
+  paddleX = paddleX + i32.f32(paddleDirection) * PADDLE_SPEED
+  if paddleX > 1.0 - PADDLE_HALF {
+    paddleX = 1.0 - PADDLE_HALF
+  }
+  if paddleX < -1.0 + PADDLE_HALF {
+    paddleX = -1.0 + PADDLE_HALF
+  }
+  if bool.not(ballLaunched) {
+    ballX = paddleX
+    ballY = PADDLE_TOP + BALL_HALF
+    return
+  }
+  ballMove()
+}
+
+func ballMove () {
+  global BALL_HALF, ballSpeedX, ballSpeedY, ballX, ballY
+  ballX = ballX + ballSpeedX
+  ballY = ballY + ballSpeedY
+
+  if ballX > 1.0 - BALL_HALF {
+    ballX = 1.0 - BALL_HALF
+    ballSpeedX = -ballSpeedX
+  }
+  if ballX < -1.0 + BALL_HALF {
+    ballX = -1.0 + BALL_HALF
+    ballSpeedX = -ballSpeedX
+  }
+  if ballY > 1.0 - BALL_HALF {
+    ballY = 1.0 - BALL_HALF
+    ballSpeedY = -ballSpeedY
+  }
+
+  paddleBounce()
+  bricksHit()
+
+  if ballY < -1.0 - BALL_HALF {
+    lifeLose()
+  }
+}
+
+// paddleBounce sends the ball up when it comes down on SynthCat, to the
+// side it hit, further from the middle is more sideways.
+func paddleBounce () {
+  global BALL_HALF, PADDLE_HALF, PADDLE_TOP, ballSpeedX, ballSpeedY, ballX, ballY, paddleX
+  if ballSpeedY < 0.0 {
+    if ballY - BALL_HALF <= PADDLE_TOP {
+      if ballY > PADDLE_TOP - 0.15 {
+        var offset f32 = (ballX - paddleX) / (PADDLE_HALF + BALL_HALF)
+        if offset >= -1.0 {
+          if offset <= 1.0 {
+            var speed f32 = ballSpeedNow()
+            ballSpeedX = offset * speed * 0.8
+            ballSpeedY = f32.sqrt(speed * speed - ballSpeedX * ballSpeedX)
+            ballY = PADDLE_TOP + BALL_HALF
+          }
+        }
+      }
+    }
+  }
+}
+
+// bricksHit breaks the first brick the ball is in and bounces the ball off
+// the side it came in by. A full wall is replaced with a faster level.
+func bricksHit () {
+  global BALL_HALF, BRICK_COLUMNS, BRICK_HALF_X, BRICK_HALF_Y, BRICK_ROWS, POINTS_PER_BRICK, ballSpeedX, ballSpeedY, ballX, ballY, brickAlive, bricksLeft, level, score
+  for i := 0; i < BRICK_COLUMNS * BRICK_ROWS; i++ {
+    if brickAlive[i] {
+      var dx f32 = ballX - brickCenterX(i)
+      var dy f32 = ballY - brickCenterY(i)
+      var inX f32 = BRICK_HALF_X + BALL_HALF - dx
+      var inY f32 = BRICK_HALF_Y + BALL_HALF - dy
+      if dx < 0.0 {
+        inX = BRICK_HALF_X + BALL_HALF + dx
+      }
+      if dy < 0.0 {
+        inY = BRICK_HALF_Y + BALL_HALF + dy
+      }
+      if inX > 0.0 {
+        if inY > 0.0 {
+          brickAlive[i] = false
+          bricksLeft = bricksLeft - 1
+          score = score + POINTS_PER_BRICK
+          if inX < inY {
+            if dx < 0.0 {
+              ballSpeedX = -absolute(ballSpeedX)
+            } else {
+              ballSpeedX = absolute(ballSpeedX)
+            }
+          } else {
+            if dy < 0.0 {
+              ballSpeedY = -absolute(ballSpeedY)
+            } else {
+              ballSpeedY = absolute(ballSpeedY)
+            }
+          }
+          if bricksLeft == 0 {
+            level = level + 1
+            bricksFill()
+            ballReset()
+          }
+          return
+        }
+      }
+    }
+  }
+}
+
+func absolute (value f32) (result f32) {
+  result = value
+  if value < 0.0 {
+    result = -value
+  }
+}
+
+// lifeLose takes a life, and ends the game with the last one.
+func lifeLose () {
+  global lives, over, score
+  lives = lives - 1
+  if lives <= 0 {
+    over = true
+    string.PrintLine(sprintf("Score: %d", score))
+  } else {
+    ballReset()
+  }
+}
+
+func keyControl (win i32, key i32, scancode i32, action i32, mods i32) {
+  global ENTER_KEY, KEY_A, KEY_D, LEFT_ARROW_KEY, RIGHT_ARROW_KEY, SPACE_KEY, over, paddleDirection, paddleX
+  var left bool = key == LEFT_ARROW_KEY || key == KEY_A
+  var right bool = key == RIGHT_ARROW_KEY || key == KEY_D
+  if action == glfw.Press {
+    if left {
+      paddleDirection = -1
+      paddleX = paddleX - 0.03
+    }
+    if right {
+      paddleDirection = 1
+      paddleX = paddleX + 0.03
+    }
+    if key == SPACE_KEY || key == ENTER_KEY {
+      if over {
+        gameStart()
+      } else {
+        ballLaunch()
+      }
+    }
+  }
+  if action == glfw.Release {
+    if left {
+      if paddleDirection < 0 {
+        paddleDirection = 0
+      }
+    }
+    if right {
+      if paddleDirection > 0 {
+        paddleDirection = 0
+      }
+    }
+  }
+}

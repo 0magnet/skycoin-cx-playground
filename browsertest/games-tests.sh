@@ -17,6 +17,7 @@ font-demo graphics BITMAP FONT: click|ArrowRight Enter ArrowUp
 snake graphics SNAKE: click|ArrowRight
 flappy-cat graphics FLAPPY CAT: click|ArrowUp
 dropstack graphics DROPSTACK: click|ArrowLeft ArrowLeft ArrowUp Space
+brick-breaker graphics BRICK BREAKER: click|ArrowRight Space
 gem-vault graphics GEM VAULT: click|ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft ArrowLeft
 "
 printf '%s\n' "$games" | while read -r game kind rest; do
