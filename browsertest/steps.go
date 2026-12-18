@@ -255,6 +255,7 @@ type keyDefinition struct {
 var keyDefinitions = map[string]keyDefinition{
 	"Enter":      {"Enter", "Enter", "\r", 13},
 	"Tab":        {"Tab", "Tab", "", 9},
+	"Space":      {" ", "Space", " ", 32},
 	"Backspace":  {"Backspace", "Backspace", "", 8},
 	"Escape":     {"Escape", "Escape", "", 27},
 	"ArrowLeft":  {"ArrowLeft", "ArrowLeft", "", 37},
