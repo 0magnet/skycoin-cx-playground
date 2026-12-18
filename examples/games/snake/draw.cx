@@ -1,0 +1,116 @@
+package main
+
+import "bitmapfont"
+import "sys/gl"
+
+var snakeHeadTex i32
+var snakeBodyTex i32
+var foodTex i32
+var backgroundTex i32
+
+// initTextures loads the textures, by a path relative to the folder the
+// game runs in.
+func initTextures () {
+  global backgroundTex, foodTex, snakeBodyTex, snakeHeadTex
+  snakeHeadTex = gl.NewTexture("assets/textures/snake_new-head.png")
+  snakeBodyTex = gl.NewTexture("assets/textures/snake_new-body.png")
+  foodTex = gl.NewTexture("assets/textures/food-white.png")
+  backgroundTex = gl.NewTexture("assets/textures/background.png")
+}
+
+// cellDraw draws a texture on a cell of the field, turned by rotation
+// degrees. The cell x and y count from the top left, the field is -1 to 1.
+func cellDraw (x i32, y i32, tex i32, rotation f32) {
+  global CELLS_X, CELLS_Y
+  var width f32 = 2.0 / i32.f32(CELLS_X)
+  var height f32 = 2.0 / i32.f32(CELLS_Y)
+  var centerX f32 = -1.0 + (i32.f32(x) + 0.5) * width
+  var centerY f32 = 1.0 - (i32.f32(y) + 0.5) * height
+
+  gl.LoadIdentity()
+  gl.BindTexture(gl.TEXTURE_2D, tex)
+  gl.Translatef(centerX, centerY, 0.0)
+  gl.Rotatef(rotation, 0.0, 0.0, 1.0)
+
+  gl.Begin(gl.QUADS)
+  gl.TexCoord2d(0.0D, 0.0D)
+  gl.Vertex3f(-width / 2.0, height / 2.0, 0.0)
+  gl.TexCoord2d(1.0D, 0.0D)
+  gl.Vertex3f(width / 2.0, height / 2.0, 0.0)
+  gl.TexCoord2d(1.0D, 1.0D)
+  gl.Vertex3f(width / 2.0, -height / 2.0, 0.0)
+  gl.TexCoord2d(0.0D, 1.0D)
+  gl.Vertex3f(-width / 2.0, -height / 2.0, 0.0)
+  gl.End()
+}
+
+// headAngle is how far the head texture, which looks up, is turned.
+func headAngle () (angle f32) {
+  global DOWN, LEFT, RIGHT, snakeDirection
+  if snakeDirection == LEFT {
+    angle = 90.0
+  }
+  if snakeDirection == DOWN {
+    angle = 180.0
+  }
+  if snakeDirection == RIGHT {
+    angle = 270.0
+  }
+}
+
+func boardDraw () {
+  global CELLS_X, CELLS_Y, backgroundTex
+  for y := 0; y < CELLS_Y; y++ {
+    for x := 0; x < CELLS_X; x++ {
+      cellDraw(x, y, backgroundTex, 0.0)
+    }
+  }
+}
+
+func snakeDraw () {
+  global snakeBodyTex, snakeHeadTex, snakeLength, snakeX, snakeY
+  cellDraw(snakeX[0], snakeY[0], snakeHeadTex, headAngle())
+  for i := 1; i < snakeLength; i++ {
+    cellDraw(snakeX[i], snakeY[i], snakeBodyTex, 0.0)
+  }
+}
+
+// rectangleDraw draws a plain rectangle in the units of the field.
+func rectangleDraw (left f32, top f32, right f32, bottom f32, red f32, green f32, blue f32) {
+  gl.LoadIdentity()
+  gl.BindTexture(gl.TEXTURE_2D, 0)
+  gl.Begin(gl.QUADS)
+  gl.Color3f(red, green, blue)
+  gl.Vertex2f(left, top)
+  gl.Vertex2f(right, top)
+  gl.Vertex2f(right, bottom)
+  gl.Vertex2f(left, bottom)
+  gl.End()
+  gl.Color3f(1.0, 1.0, 1.0)
+}
+
+// textCenteredDraw draws a text across the middle of the window at y.
+func textCenteredDraw (text str, y f32, pixel f32, red f32, green f32, blue f32) {
+  gl.LoadIdentity()
+  var width f32 = bitmapfont.TextWidth(text, pixel)
+  bitmapfont.TextDraw(text, -width / 2.0, y, pixel, -pixel * 1.6, red, green, blue)
+}
+
+func renderScreen () {
+  global alive, foodTex, foodX, foodY, score
+  gl.Color3f(1.0, 1.0, 1.0)
+  boardDraw()
+  cellDraw(foodX, foodY, foodTex, 0.0)
+  snakeDraw()
+
+  gl.LoadIdentity()
+  bitmapfont.TextDraw(sprintf("SCORE %d", score), -0.97, 0.97, 0.012, -0.0192, 0.0, 0.9, 0.5)
+
+  if bool.not(alive) {
+    rectangleDraw(-0.8, 0.5, 0.8, -0.6, 0.0, 0.0, 0.0)
+    textCenteredDraw("GAME OVER", 0.35, 0.025, 0.0, 0.9, 0.5)
+    textCenteredDraw(sprintf("SCORE %d", score), 0.0, 0.0166, 0.0, 0.9, 0.5)
+    textCenteredDraw("PRESS ENTER FOR", -0.25, 0.0125, 0.0, 0.9, 0.5)
+    textCenteredDraw("A NEW GAME", -0.4, 0.0125, 0.0, 0.9, 0.5)
+  }
+}

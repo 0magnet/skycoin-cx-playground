@@ -37,10 +37,12 @@ func GlyphPixelSet (bits i32, column i32) (set bool) {
 // TextDraw draws a text with its top left corner at x and y. pixelWidth and
 // pixelHeight are the size of one font pixel in the units of the current
 // projection, and a negative pixelHeight is for a projection where y goes up.
+// It binds texture 0 and uses the model view matrix as it is.
 func TextDraw (text str, x f32, y f32, pixelWidth f32, pixelHeight f32, red f32, green f32, blue f32) {
   global GLYPH_ADVANCE, GLYPH_COLUMNS, GLYPH_FIRST_CODE, GLYPH_HEIGHT, GLYPH_LAST_CODE, GLYPH_ROWS
   var codes []ui8 = string.BytesOfString(text)
 
+  gl.BindTexture(gl.TEXTURE_2D, 0)
   gl.Begin(gl.TRIANGLES)
   gl.Color3f(red, green, blue)
   for i := 0; i < len(codes); i++ {
