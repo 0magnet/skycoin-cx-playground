@@ -1,0 +1,7 @@
+contains colors.txt drawn
+contains status.txt Exit status 0
+differs before.txt after.txt
+png drawn
+png after
+contains turned.txt head at the right wall
+contains output.txt Score: 0

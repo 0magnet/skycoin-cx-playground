@@ -1,0 +1,34 @@
+// Snake v1.0 by Lunier, from github.com/skycoin/cx-games/tree/main/snake
+// (2021), ported to current CX. Steer with the arrow keys or WASD, eat the
+// food, do not hit a wall or yourself. ENTER starts a new game.
+package main
+
+import "bitmapfont"
+import "sys/gl"
+import "sys/glfw"
+import "sys/string"
+
+var snakeWindow i32
+
+func main () {
+  global WINDOW_HEIGHT, WINDOW_WIDTH, snakeWindow
+  glfw.Init()
+  snakeWindow = glfw.CreateWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Snake v1.0")
+  glfw.MakeContextCurrent(snakeWindow)
+  gl.Init()
+  gl.Enable(gl.TEXTURE_2D)
+  gl.ClearColor(0.1, 0.1, 0.1, 0.0)
+  glfw.SetKeyCallback(snakeWindow, keyControl)
+
+  initTextures()
+  gameStart()
+  string.PrintLine("SNAKE: click the game, then steer with the arrow keys or WASD.")
+
+  for bool.not(glfw.ShouldClose(snakeWindow)) {
+    gl.Clear(gl.COLOR_BUFFER_BIT)
+    renderScreen()
+    gameStep()
+    glfw.PollEvents()
+    glfw.SwapBuffers(snakeWindow)
+  }
+}

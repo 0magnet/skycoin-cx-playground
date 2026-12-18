@@ -1,0 +1,233 @@
+package main
+
+import "sys/glfw"
+import "sys/string"
+
+// Keyboard keys
+var RIGHT_ARROW_KEY i32 = 262
+var LEFT_ARROW_KEY i32 = 263
+var DOWN_ARROW_KEY i32 = 264
+var UP_ARROW_KEY i32 = 265
+var ENTER_KEY i32 = 257
+var KEY_W i32 = 87
+var KEY_A i32 = 65
+var KEY_S i32 = 83
+var KEY_D i32 = 68
+
+// Directions
+var UP i32 = 0
+var LEFT i32 = 1
+var DOWN i32 = 2
+var RIGHT i32 = 3
+
+// Seconds between two moves of the snake. The moves have a fixed step taken
+// from glfw.GetTime, so the speed does not depend on the frame rate.
+var SPEED f64 = 0.25D
+
+// The points you get for every food
+var POINTSFORFOOD i32 = 5
+
+var WINDOW_WIDTH i32 = 600
+var WINDOW_HEIGHT i32 = 600
+
+// The game field, and where the snake starts
+var CELLS_X i32 = 20
+var CELLS_Y i32 = 20
+var X_START i32 = 11
+var Y_START i32 = 11
+
+// The most the snake can be long, which is the whole field.
+var SNAKE_LENGTH_MAX i32 = 400
+
+// The cells of the snake, the head first, and the length.
+var snakeX [400]i32
+var snakeY [400]i32
+var snakeLength i32
+
+// The direction of the last move and the one the next move takes.
+var snakeDirection i32
+var snakeDirectionNext i32
+
+var foodX i32
+var foodY i32
+
+var score i32
+var alive bool
+var moveTimer f64
+
+// gameStart begins a new game with a snake of one cell.
+func gameStart () {
+  global UP, X_START, Y_START, alive, moveTimer, score, snakeDirection, snakeDirectionNext, snakeLength, snakeX, snakeY
+  snakeLength = 1
+  snakeX[0] = X_START
+  snakeY[0] = Y_START
+  snakeDirection = UP
+  snakeDirectionNext = UP
+  score = 0
+  alive = true
+  moveTimer = glfw.GetTime()
+  foodCreate()
+}
+
+// foodCreate puts the food on a random cell the snake is not on.
+func foodCreate () {
+  global CELLS_X, CELLS_Y, foodX, foodY
+  foodX = i32.rand(0, CELLS_X)
+  foodY = i32.rand(0, CELLS_Y)
+  for snakeOn(foodX, foodY) {
+    foodX = i32.rand(0, CELLS_X)
+    foodY = i32.rand(0, CELLS_Y)
+  }
+}
+
+// snakeOn reports whether a cell is one of the cells of the snake.
+func snakeOn (x i32, y i32) (answer bool) {
+  global snakeLength, snakeX, snakeY
+  for i := 0; i < snakeLength; i++ {
+    if snakeX[i] == x {
+      if snakeY[i] == y {
+        answer = true
+      }
+    }
+  }
+}
+
+// gameStep moves the snake once for every SPEED seconds that have passed.
+func gameStep () {
+  global SPEED, alive, moveTimer
+  if alive {
+    if glfw.GetTime() - moveTimer >= SPEED {
+      snakeMove()
+      moveTimer = moveTimer + SPEED
+      // after a long pause, do not make up all the moves
+      if glfw.GetTime() - moveTimer >= SPEED * 4.0D {
+        moveTimer = glfw.GetTime()
+      }
+    }
+  }
+}
+
+// snakeMove moves the head one cell, and the body follows. A move into a
+// wall or the snake ends the game. The tail leaves its cell as the head
+// moves, so the head may enter it.
+func snakeMove () {
+  global DOWN, LEFT, POINTSFORFOOD, RIGHT, UP, alive, foodX, foodY, score, snakeDirection, snakeDirectionNext, snakeLength, snakeX, snakeY
+  snakeDirection = snakeDirectionNext
+  var x i32 = snakeX[0]
+  var y i32 = snakeY[0]
+  if snakeDirection == UP {
+    y = y - 1
+  }
+  if snakeDirection == DOWN {
+    y = y + 1
+  }
+  if snakeDirection == LEFT {
+    x = x - 1
+  }
+  if snakeDirection == RIGHT {
+    x = x + 1
+  }
+
+  if bool.not(cellFree(x, y)) {
+    alive = false
+    string.PrintLine(sprintf("Score: %d", score))
+    return
+  }
+
+  var ate bool = false
+  if x == foodX {
+    if y == foodY {
+      ate = true
+    }
+  }
+
+  if ate {
+    snakeLength = snakeLength + 1
+  }
+  for i := snakeLength - 1; i > 0; i-- {
+    snakeX[i] = snakeX[i - 1]
+    snakeY[i] = snakeY[i - 1]
+  }
+  snakeX[0] = x
+  snakeY[0] = y
+
+  if ate {
+    score = score + POINTSFORFOOD
+    foodCreate()
+  }
+}
+
+// cellFree reports whether the head can move to a cell: it is on the field
+// and not on the snake, not counting the tail cell, which is vacated.
+func cellFree (x i32, y i32) (free bool) {
+  global CELLS_X, CELLS_Y, snakeLength, snakeX, snakeY
+  free = true
+  if x < 0 {
+    free = false
+  }
+  if y < 0 {
+    free = false
+  }
+  if x >= CELLS_X {
+    free = false
+  }
+  if y >= CELLS_Y {
+    free = false
+  }
+  for i := 0; i < snakeLength - 1; i++ {
+    if snakeX[i] == x {
+      if snakeY[i] == y {
+        free = false
+      }
+    }
+  }
+}
+
+// directionChange asks for a turn at the next move. The snake cannot turn
+// back on itself, which is checked against the direction of the last move.
+func directionChange (direction i32) {
+  global DOWN, LEFT, RIGHT, UP, snakeDirection, snakeDirectionNext
+  if direction == UP {
+    if snakeDirection != DOWN {
+      snakeDirectionNext = UP
+    }
+  }
+  if direction == DOWN {
+    if snakeDirection != UP {
+      snakeDirectionNext = DOWN
+    }
+  }
+  if direction == LEFT {
+    if snakeDirection != RIGHT {
+      snakeDirectionNext = LEFT
+    }
+  }
+  if direction == RIGHT {
+    if snakeDirection != LEFT {
+      snakeDirectionNext = RIGHT
+    }
+  }
+}
+
+func keyControl (win i32, key i32, scancode i32, action i32, mods i32) {
+  global DOWN, DOWN_ARROW_KEY, ENTER_KEY, KEY_A, KEY_D, KEY_S, KEY_W, LEFT, LEFT_ARROW_KEY, RIGHT, RIGHT_ARROW_KEY, UP, UP_ARROW_KEY, alive
+  if action == glfw.Press {
+    if key == RIGHT_ARROW_KEY || key == KEY_D {
+      directionChange(RIGHT)
+    }
+    if key == LEFT_ARROW_KEY || key == KEY_A {
+      directionChange(LEFT)
+    }
+    if key == DOWN_ARROW_KEY || key == KEY_S {
+      directionChange(DOWN)
+    }
+    if key == UP_ARROW_KEY || key == KEY_W {
+      directionChange(UP)
+    }
+    if key == ENTER_KEY {
+      if bool.not(alive) {
+        gameStart()
+      }
+    }
+  }
+}
