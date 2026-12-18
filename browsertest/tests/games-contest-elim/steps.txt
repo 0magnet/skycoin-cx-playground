@@ -1,0 +1,21 @@
+# Written by games-tests.sh. Runs examples/games/contest-elim from the example list.
+open /
+wait-text #status Ready.
+wait-eval document.querySelector('#list optgroup[label="Games"]')?.children.length > 0
+eval (() => { const l = document.getElementById("list"); document.getElementById("code").value = ""; l.value = "games/contest-elim"; l.dispatchEvent(new Event("change")); })()
+wait-eval document.getElementById("code").value.includes("package main")
+click #runinput
+wait-eval document.getElementById("input").disabled === false
+click #input
+type 1
+key Enter
+type 2
+key Enter
+type done
+key Enter
+key Enter Enter Enter Enter Enter Enter Enter Enter Enter Enter
+wait-text #status Exit status
+wait 500
+screenshot after
+eval-save status document.getElementById("status").textContent
+eval-save output document.getElementById("output").textContent
