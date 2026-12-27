@@ -124,6 +124,11 @@ program prints a line for each window it opens, moves and closes, for each
 command of TERM and the frame rate every 5 seconds, which the browser tests
 read from `#log`.
 
+`os.html?record` prints each key and mouse event to `#log` as a line `input TICK
+EVENT NUMBER NUMBER`. These lines without `input ` are a recording. The program
+arguments `++replay ++FILE` after the width and height run a recording with a
+fixed time for each tick, draw nothing and print the state at the end.
+
 # Browser tests
 
 `make browser-test` builds the site and the cx-forth REPL page into
@@ -185,6 +190,7 @@ folder and the skycoin-cx-playground-android files.
 | `cxos-window-two` | `new vault` in TERM opens a second VAULT window, which shows another folder and closes alone |
 | `cxos-console` | commands typed into TERM run, and a file it writes is in bottle's filesystem |
 | `cxos-files-kept` | a file written in TERM and a picture saved in Sketch are there after a reload |
+| `cxos-replay` | DEEPLINE runs recorded events in a Worker without drawing, twice with the same state at the end, and a file that is no recording ends it with status 1. It needs no graphics card and runs in CI |
 | `cxos-apps` | TRACE links through four relays, BevelDesk opens Jotter from its menu, Sketch paints with a drag, and PULSE shows the frame rate |
 | `cx-stdin-typed-lines` | lines typed into the input box reach CX `read()` of a running program, in order |
 | `cx-ir-build-and-run` | `cx build` in the browser and on the host, and `cxcorefile` runs both IR files in the browser |

@@ -1,0 +1,53 @@
+package main
+
+import "sys/string"
+
+// InputEventOfRecordingLineFof reads TICK NAME NUMBER NUMBER. The event code is
+// -1 for the name end, and InputEventCodeCount for a line it cannot read.
+func InputEventOfRecordingLineFof(lineText str) (tickNumber i32, inputEvent InputEvent) {
+	global InputEventNames
+	inputEvent.inputEventCode = InputEventCodeCount
+	var words []str
+	var remainingText str = string.TrimSurroundingWhitespace(lineText)
+	for string.ByteLength(remainingText) > 0 {
+		var spaceIndex i32 = string.ByteIndexOfFirstSubstring(remainingText, " ")
+		if spaceIndex < 0 {
+			spaceIndex = string.ByteLength(remainingText)
+		}
+		words = append(words, string.SubstringByByteRange(remainingText, 0, spaceIndex))
+		remainingText = string.TrimSurroundingWhitespace(string.SubstringByByteRange(remainingText, spaceIndex, string.ByteLength(remainingText)))
+	}
+	var tickNumberValid bool
+	var firstNumber i32
+	var secondNumber i32
+	var firstNumberValid bool
+	var secondNumberValid bool
+	if len(words) < 2 {
+		return
+	}
+	tickNumber, tickNumberValid = DecimalNumberFof(words[0])
+	if tickNumberValid && len(words) == 2 && string.EqualityByByteValue(words[1], "end") {
+		inputEvent.inputEventCode = -1
+		return
+	}
+	if len(words) != 4 {
+		return
+	}
+	firstNumber, firstNumberValid = DecimalNumberFof(words[2])
+	secondNumber, secondNumberValid = DecimalNumberFof(words[3])
+	if !tickNumberValid || !firstNumberValid || !secondNumberValid {
+		return
+	}
+	for nameIndex := 0; nameIndex < len(InputEventNames); nameIndex++ {
+		if string.EqualityByByteValue(words[1], InputEventNames[nameIndex]) {
+			inputEvent.inputEventCode = nameIndex
+		}
+	}
+	if inputEvent.inputEventCode == InputEventCodeMouseMove {
+		inputEvent.inputEventX = firstNumber
+		inputEvent.inputEventY = secondNumber
+	} else {
+		inputEvent.inputEventKeyCode = firstNumber
+		inputEvent.inputEventModifierKeyBits = secondNumber
+	}
+}

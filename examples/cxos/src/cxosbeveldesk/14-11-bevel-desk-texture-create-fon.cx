@@ -1,0 +1,10 @@
+package cxosbeveldesk
+
+import "cxosrender"
+import "sys/gl"
+
+// BevelDeskTextureCreateFon makes the texture of the dither of the background.
+func BevelDeskTextureCreateFon(bevelDeskState *BevelDeskState) {
+	var ditherPixelColors []ui32 = []ui32{4294967295U, 0U, 0U, 4294967295U}
+	bevelDeskState.bevelDeskDitherTextureIdentifier = cxosrender.RenderTextureCreateFon(2, 2, ditherPixelColors, gl.REPEAT)
+}

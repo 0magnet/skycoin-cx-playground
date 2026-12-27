@@ -1,0 +1,12 @@
+package cxossketch
+
+// SketchPictureTextFof is the picture as the text of its file.
+func SketchPictureTextFof(sketchState *SketchState) (pictureText str) {
+	for rowIndex := 0; rowIndex < SketchGridRowCount; rowIndex++ {
+		var rowText str
+		for columnIndex := 0; columnIndex < SketchGridColumnCount; columnIndex++ {
+			rowText = sprintf("%s%d", rowText, sketchState.sketchCellPaletteIndexes[rowIndex * SketchGridColumnCount + columnIndex])
+		}
+		pictureText = sprintf("%s%s\n", pictureText, rowText)
+	}
+}

@@ -1,0 +1,7 @@
+package main
+
+func CxosReplayTickRunFon(cxosState *CxosState) {
+	cxosState.tickTimeSeconds = i32.f64(cxosState.tickNumber) / i32.f64(ReplayTicksPerSecond)
+	cxosState.tickUnixSeconds = i32.i64(ReplayStartUnixSeconds + cxosState.tickNumber / ReplayTicksPerSecond)
+	CxosTickUpdateFon(cxosState)
+}

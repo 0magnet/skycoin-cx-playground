@@ -99,8 +99,11 @@ async function boot() {
             log.textContent += text;
         }
     };
+    // os.html?record prints each event in #log, in the form that the program
+    // argument replay reads.
+    const recording = new URLSearchParams(location.search).has("record") ? ["++record"] : [];
     const h = proc.spawn({
-        argv: ["cx", "--file-system=os", "--enable=file,clock,graphics,net", ...paths, "++" + width, "++" + height],
+        argv: ["cx", "--file-system=os", "--enable=file,clock,graphics,net", ...paths, "++" + width, "++" + height, ...recording],
         env, cwd: "/home/cx", stdout: sink, stderr: errorSink,
     });
     const code = await h.exited;

@@ -1,0 +1,8 @@
+package cxostext
+
+func YesNoTextFof(value bool) (text str) {
+	text = "no"
+	if value {
+		text = "yes"
+	}
+}

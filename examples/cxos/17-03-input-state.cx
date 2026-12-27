@@ -4,4 +4,7 @@ package main
 type InputState struct {
 	inputEvents [256]InputEvent
 	inputEventCount i32
+	// True when the program argument record asks to print each event.
+	inputRecording bool
+	inputRecordingStartSeconds f64
 }

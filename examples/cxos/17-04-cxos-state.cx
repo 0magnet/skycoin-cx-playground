@@ -16,6 +16,7 @@ import "cxosbootscreen"
 type CxosState struct {
 	// main reads the time once in a tick. The other code reads these.
 	tickTimeSeconds f64
+	tickNumber i32
 	tickUnixSeconds i64
 	// How long the last frame worked, which the next tick adds to the statistics.
 	frameWorkMilliseconds f32

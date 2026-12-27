@@ -15,6 +15,9 @@ func CxosTickUpdateFon(cxosState *CxosState) {
 		cxosState.desktopState.desktopLaunchMenuRedrawNeeded = false
 	}
 	for eventIndex := 0; eventIndex < cxosState.inputState.inputEventCount; eventIndex++ {
+		if cxosState.inputState.inputRecording {
+			InputEventRecordPrintFon(cxosState.tickTimeSeconds - cxosState.inputState.inputRecordingStartSeconds, cxosState.inputState.inputEvents[eventIndex])
+		}
 		CxosInputEventRunFon(cxosState, cxosState.inputState.inputEvents[eventIndex])
 		if !cxosState.bootScreenState.bootScreenActive {
 			CxosSystemsUpdateFon(cxosState)
@@ -27,4 +30,5 @@ func CxosTickUpdateFon(cxosState *CxosState) {
 	if !cxosState.bootScreenState.bootScreenActive {
 		CxosSystemsUpdateFon(cxosState)
 	}
+	cxosState.tickNumber++
 }
