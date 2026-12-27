@@ -593,7 +593,7 @@ func (r *stepRunner) stepScreenshot(name string) error {
 func (r *stepRunner) stepHost(name, cwd, command string) error {
 	cmd := exec.Command("/bin/sh", "-c", r.expand(command))
 	cmd.Dir = r.resultPath(cwd)
-	cmd.Env = append(os.Environ(), "CX="+r.options.cx, "CODINGBENCH="+r.options.codingbench)
+	cmd.Env = append(os.Environ(), "CX="+r.options.cx, "CODINGBENCH="+r.options.codingbench, "BACKENDSTORE="+r.options.backendstore, "PAGE_ORIGIN="+r.base)
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	code := 0
@@ -646,17 +646,21 @@ func (r *stepRunner) checkRun(line string) error {
 			return fmt.Errorf("%d bytes differ from the %d bytes of %s", len(got), len(want), args[1])
 		}
 		return nil
-	case "contains":
+	case "contains", "lacks":
 		if len(args) < 2 {
-			return errors.New("want contains RESULT TEXT")
+			return errors.New("want " + verb + " RESULT TEXT")
 		}
 		got, err := os.ReadFile(r.resultPath(args[0]))
 		if err != nil {
 			return err
 		}
 		text := strings.TrimSpace(strings.TrimPrefix(rest, args[0]))
-		if !strings.Contains(string(got), text) {
+		found := strings.Contains(string(got), text)
+		if verb == "contains" && !found {
 			return fmt.Errorf("%q not found", text)
+		}
+		if verb == "lacks" && found {
+			return fmt.Errorf("%q found", text)
 		}
 		return nil
 	case "contains-file":

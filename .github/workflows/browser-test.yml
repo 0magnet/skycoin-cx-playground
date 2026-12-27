@@ -19,7 +19,7 @@ jobs:
           go-version-file: go.mod
       # The runner has no GPU, so the opengl, webgl, games and cxos tests, which
       # draw with WebGL, run only locally. cxos-replay draws nothing and runs here.
-      - run: make browser-test BROWSERTEST_FLAGS="-browser $(command -v google-chrome) -run 'cx-*,cxos-replay,ui-*,forth-*,microagent-*,codingbench-*,workstation-*'"
+      - run: make browser-test BROWSERTEST_FLAGS="-browser $(command -v google-chrome) -run 'cx-*,cxos-replay,ui-*,forth-*,microagent-*,codingbench-*,workstation-*,agent-*'"
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

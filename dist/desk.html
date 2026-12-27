@@ -21,12 +21,21 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #0e0c14; col
 <body>
 <div id="desktop"></div>
 <pre id="boot"></pre>
-<div id="note">CX workstation: the real cx in a terminal, files kept in this browser. <a href="index.html">Quick single file playground</a> · <a href="https://github.com/skycoin/skycoin-cx-playground">source</a></div>
+<div id="note">CX workstation: the real cx in a terminal, files kept in this browser. <a href="#" id="agent-setting-link">Model for the agent</a> · <a href="index.html">Quick single file playground</a> · <a href="https://github.com/skycoin/skycoin-cx-playground">source</a></div>
 <script src="jsfs.js"></script>
 <script src="wasm_exec.js"></script>
 <script src="fsbridge.js"></script>
 <script src="proc.js"></script>
 <script src="vnet.js"></script>
+<script src="js/agent-setting.js"></script>
+<script src="js/agent-setting-form.js"></script>
+<script>
+document.getElementById("agent-setting-link").onclick = (event) => {
+    event.preventDefault();
+    agentSettingForm.open();
+};
+</script>
+<script src="js/agent-service.js"></script>
 <script src="js/desk.js"></script>
 </body>
 </html>

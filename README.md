@@ -14,7 +14,7 @@ The page needs no server. `make site` builds it into `./_site`:
   write bottle's filesystem. Its version is pinned in web/go.mod.
 - `jsfs.js`, `fsbridge.js`, `proc.js`, `vnet.js`, `coi-sw.js` and
   `coi-register.js` come from [bottle](https://github.com/0magnet/bottle), written out by `web/cmd/site`
-  from the bottle version pinned in web/go.mod (currently commit 02b522e).
+  from the bottle version pinned in web/go.mod (currently commit b18528b).
 - `wasm_exec.js` is copied from the Go toolchain that built `cx.wasm`.
 - `cxcorefile.wasm` is `web/cmd/cxcorefile`, which runs the CX IR form: the
   serialized program that `cx build` appends to a file, with no parser. It is
@@ -169,7 +169,7 @@ folder and the skycoin-cx-playground-android files.
 | `pull FOLDER NAME` | copies a folder of bottle's filesystem to `NAME/` in the results |
 | `grid SELECTOR NAME` | saves the element's text as `NAME.grid.txt`, one line per row, and its size in character cells as `NAME.grid-size.txt` |
 | `screenshot NAME` | saves the 1024x768 page as `NAME.png` |
-| `host NAME CWD COMMAND` | runs a shell command on the host in a results folder, with `$CX` and `$CODINGBENCH` set |
+| `host NAME CWD COMMAND` | runs a shell command on the host in a results folder, with `$CX`, `$CODINGBENCH`, `$BACKENDSTORE` and `$PAGE_ORIGIN` set |
 | `shell NAME CWD COMMAND` | runs a command line in a shell of the workstation page (`desk.html`), saves `NAME.stdout`, `NAME.stderr` and `NAME.exit` |
 | `eval JS`, `wait MS` | runs JavaScript in the page, or pauses |
 | `eval-save NAME JS` | saves the value of the expression as `NAME.txt` |
@@ -179,6 +179,7 @@ folder and the skycoin-cx-playground-android files.
 | `exit NAME CODE` | the process or host command exited with CODE |
 | `file-equals RESULT FILE` | the saved file equals the file |
 | `contains RESULT TEXT`, `contains-file RESULT FILE` | the saved file contains the text, or the whole file |
+| `lacks RESULT TEXT` | the saved file does not contain the text |
 | `png NAME` | the screenshot is a 1024x768 PNG |
 | `differs RESULT RESULT` | the two saved files differ |
 | `same RESULT RESULT` | the two saved files are the same |
@@ -200,6 +201,7 @@ folder and the skycoin-cx-playground-android files.
 | `cxos-skychat` | SKYCHAT makes a key, exchanges messages with the Go code of skywire through a local dmsg server, answers wrong and unknown keys in words, starts its program again when it ends, and has the same key after a reload. No frame takes a second |
 | `cxos-replay` | DEEPLINE runs recorded events in a Worker without drawing, twice with the same state at the end, and a file that is no recording ends it with status 1. It needs no graphics card and runs in CI |
 | `cxos-apps` | TRACE links through four relays, BevelDesk opens Jotter from its menu, Sketch paints with a drag, and PULSE shows the frame rate |
+| `agent-backend` | the setting refuses an address that is not on this computer, and the agent on both pages gets answers from a local `backendstore serve`, whose key no page has. The key and the model are not real |
 | `cx-stdin-typed-lines` | lines typed into the input box reach CX `read()` of a running program, in order |
 | `cx-ir-build-and-run` | `cx build` in the browser and on the host, and `cxcorefile` runs both IR files in the browser |
 | `cx-net-tcp-loopback`, `cx-net-udp-loopback` | the TCP and UDP tests of skycoin-cx run live on loopback and from their replay records |
@@ -263,6 +265,28 @@ cx and its cores run in a Worker, so a program that never ends leaves the
 page working and Ctrl+C stops it. Lines typed into the terminal and pipes
 reach its stdin. A run with `--enable=net` runs on the page thread instead,
 where vnet is, and a net program that never waits there holds the page.
+
+# Agent
+
+An agent, `cx-agent` of [skycoin-cx-agents](https://github.com/skycoin/skycoin-cx-agents),
+runs in the page of `desk.html` and `os.html`. It is a CX program. `make site`
+builds it into `cx-agent.wasm`, which runs in a Worker, and
+`dist/js/agent-service.js` starts it.
+
+## A model
+
+Without a setting a stand-in model answers. It runs in the page, asks no one
+and only follows fixed steps. For a real model, build `backendstore` with `make
+tools` in skycoin-cx-agents and start it on your computer:
+
+    backendstore serve -memo=false -listen 127.0.0.1:18080 -allow-origin https://skycoin.github.io -upstream https://api.anthropic.com/v1/messages -api-key-file KEYFILE
+
+Then press "Model for the agent" on `desk.html` and enter
+`http://127.0.0.1:18080`. The key stays in KEYFILE on your computer. The page has
+no field for it and never gets it, and it refuses an address that is not on the
+same computer. The browser may ask whether the page may access apps on this
+device, which it must to reach the backend. What the agent reads on the desktop
+goes to the model.
 
 # dmsg in the browser
 

@@ -1,0 +1,16 @@
+contains refused.txt true true true true true true
+exit start 0
+exit stop 0
+contains fields.txt agent-backend-address
+contains desk.txt {"kind":"agent","text":"hello from the workstation"}
+contains os.txt {"kind":"agent","text":"hello from DEEPLINE"}
+contains tape.txt hello from the workstation
+contains tape.txt hello from DEEPLINE
+lacks desk.txt not-a-real-key
+lacks os.txt not-a-real-key
+lacks stored.txt not-a-real-key
+lacks addresses.txt not-a-real-key
+lacks tape.txt not-a-real-key
+contains gone.txt error The backend http://127.0.0.1:
+png setting
+contains removed.txt ,0,,
