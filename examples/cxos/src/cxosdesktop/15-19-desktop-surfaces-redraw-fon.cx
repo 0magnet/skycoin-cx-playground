@@ -8,7 +8,7 @@ func DesktopSurfacesRedrawFon(renderState *cxosrender.RenderState, desktopState 
 	if desktopState.desktopBackgroundRedrawNeeded {
 		DesktopBackgroundSurfaceRedrawFon(renderState, desktopState, screenState)
 	}
-	if desktopState.desktopTaskBarWindowStackChangeCount != windowState.windowStackChangeCount {
+	if desktopState.desktopTaskBarRedrawNeeded {
 		DesktopTaskBarSurfaceRedrawFon(renderState, desktopState, windowState, screenState)
 	}
 	if desktopState.desktopLaunchMenuOpen && desktopState.desktopLaunchMenuRedrawNeeded {

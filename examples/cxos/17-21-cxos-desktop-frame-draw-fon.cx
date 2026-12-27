@@ -27,7 +27,7 @@ func CxosDesktopFrameDrawFon(cxosState *CxosState) {
 		}
 	}
 	cxosdesktop.DesktopTaskBarDrawFon(renderState, desktopState, screenState)
-	cxospulse.PulseTaskBarFrameRateDrawFon(renderState, &cxosState.pulseState, &cxosState.frameStatisticsState, screenState)
+	cxospulse.PulseTaskBarFrameRateDrawFon(renderState, &cxosState.pulseState, screenState)
 	cxosdesktop.DesktopLaunchMenuDrawFon(renderState, desktopState, screenState)
 	cxosrender.RenderScanlinesDrawFon(renderState, screenState.screenWidth, screenState.screenHeight)
 	cxosrender.RenderScreenTargetEndFon()

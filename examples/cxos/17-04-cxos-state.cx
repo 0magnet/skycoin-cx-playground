@@ -14,7 +14,12 @@ import "cxosbootscreen"
 
 // CxosState is all state of the program, one struct per system.
 type CxosState struct {
+	// main reads the time once in a tick. The other code reads these.
 	tickTimeSeconds f64
+	tickUnixSeconds i64
+	// How long the last frame worked, which the next tick adds to the statistics.
+	frameWorkMilliseconds f32
+	inputState InputState
 	screenState cxosrender.ScreenState
 	frameStatisticsState cxosrender.FrameStatisticsState
 	renderState cxosrender.RenderState

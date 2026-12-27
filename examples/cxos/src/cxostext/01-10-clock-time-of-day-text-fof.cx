@@ -1,9 +1,7 @@
 package cxostext
 
-import "sys/time"
-
 // ClockTimeOfDayTextFof returns the time of day in UTC.
-func ClockTimeOfDayTextFof() (timeOfDayText str) {
-	var secondsOfDay i32 = i64.i32((time.UnixMilli() / 1000L) % 86400L)
+func ClockTimeOfDayTextFof(unixSeconds i64) (timeOfDayText str) {
+	var secondsOfDay i32 = i64.i32(unixSeconds % 86400L)
 	timeOfDayText = sprintf("%s:%s:%s UTC", ClockTwoDigitTextFof(secondsOfDay / 3600), ClockTwoDigitTextFof(secondsOfDay / 60 % 60), ClockTwoDigitTextFof(secondsOfDay % 60))
 }

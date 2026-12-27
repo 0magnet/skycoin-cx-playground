@@ -21,5 +21,4 @@ func DesktopLaunchMenuSurfaceRedrawFon(renderState *cxosrender.RenderState, desk
 		cxosrender.RenderTextDrawFon(renderState, DesktopLaunchMenuEntryTexts[entryIndex], 12.0, entryTop + 4.0, 2.0)
 	}
 	cxosrender.RenderSurfaceTargetEndFon()
-	desktopState.desktopLaunchMenuRedrawNeeded = false
 }

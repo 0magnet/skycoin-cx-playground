@@ -1,0 +1,6 @@
+package main
+
+func InputMousePositionEventReceiveFon(glfwWindowIdentifier i32, mouseX f64, mouseY f64) {
+	global CxosStateGlobal
+	InputEventAddFon(&CxosStateGlobal.inputState, InputEvent{inputEventCode: InputEventCodeMouseMove, inputEventX: f64.i32(mouseX), inputEventY: f64.i32(mouseY)})
+}

@@ -13,6 +13,7 @@ import "cxosdesktop"
 import "cxosbootscreen"
 import "sys/gl"
 import "sys/glfw"
+import "sys/time"
 
 // main runs DEEPLINE, a desktop in CX. Each window has its own surface, drawn
 // only when it changes, and each frame puts the surfaces together.
@@ -40,7 +41,7 @@ func main() {
 	cxosterm.TermSystemInitFon(&cxosState.termState, &cxosState.windowState)
 	cxospulse.PulseSystemInitFon(&cxosState.pulseState)
 	cxostrace.TraceSystemInitFon(&cxosState.traceState)
-	cxosbeveldesk.BevelDeskSystemInitFon(&cxosState.bevelDeskState, &cxosState.windowState)
+	cxosbeveldesk.BevelDeskSystemInitFon(&cxosState.renderState, &cxosState.bevelDeskState, &cxosState.windowState)
 	cxosjotter.JotterSystemInitFon(&cxosState.jotterState)
 	cxossketch.SketchSystemInitFon(&cxosState.sketchState)
 	glfw.SetKeyCallback(glfwWindowIdentifier, InputKeyEventReceiveFon)
@@ -51,16 +52,15 @@ func main() {
 	cxostext.PageLogLinePrintFon(sprintf("boot %d %d", screenWidth, screenHeight))
 	for !glfw.ShouldClose(glfwWindowIdentifier) {
 		cxosState.tickTimeSeconds = glfw.GetTime()
+		cxosState.tickUnixSeconds = time.UnixMilli() / 1000L
 		glfw.PollEvents()
+		CxosTickUpdateFon(cxosState)
 		if cxosState.bootScreenState.bootScreenActive {
-			if cxosbootscreen.BootScreenFrameDrawFon(&cxosState.renderState, &cxosState.bootScreenState, &cxosState.screenState, cxosState.tickTimeSeconds) {
-				CxosDesktopShowFon(cxosState)
-			}
+			cxosbootscreen.BootScreenFrameDrawFon(&cxosState.renderState, &cxosState.bootScreenState, &cxosState.screenState, cxosState.tickTimeSeconds)
 		} else {
-			CxosSystemsUpdateFon(cxosState)
 			CxosDesktopFrameDrawFon(cxosState)
 		}
-		cxosrender.FrameStatisticsAddFon(&cxosState.frameStatisticsState, cxosState.tickTimeSeconds, f64.f32((glfw.GetTime() - cxosState.tickTimeSeconds) * 1000.0D))
+		cxosState.frameWorkMilliseconds = f64.f32((glfw.GetTime() - cxosState.tickTimeSeconds) * 1000.0D)
 		glfw.SwapBuffers(glfwWindowIdentifier)
 	}
 	cxosbeveldesk.BevelDeskSystemTeardownFon(&cxosState.bevelDeskState)

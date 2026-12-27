@@ -1,0 +1,29 @@
+package main
+
+import "cxosrender"
+import "cxoswindow"
+import "cxosdesktop"
+import "cxosbootscreen"
+
+// CxosTickUpdateFon makes all changes of the state in a tick. The systems update
+// after each event, so an event finds the windows as the one before left them.
+func CxosTickUpdateFon(cxosState *CxosState) {
+	cxosrender.FrameStatisticsAddFon(&cxosState.frameStatisticsState, cxosState.tickTimeSeconds, cxosState.frameWorkMilliseconds)
+	if !cxosState.bootScreenState.bootScreenActive {
+		cxoswindow.WindowRedrawRequestsClearFon(&cxosState.windowState)
+		cxosdesktop.DesktopRedrawRequestsClearFon(&cxosState.desktopState)
+	}
+	for eventIndex := 0; eventIndex < cxosState.inputState.inputEventCount; eventIndex++ {
+		CxosInputEventRunFon(cxosState, cxosState.inputState.inputEvents[eventIndex])
+		if !cxosState.bootScreenState.bootScreenActive {
+			CxosSystemsUpdateFon(cxosState)
+		}
+	}
+	cxosState.inputState.inputEventCount = 0
+	if cxosState.bootScreenState.bootScreenActive && cxosbootscreen.BootScreenSystemUpdateFon(&cxosState.bootScreenState, cxosState.tickTimeSeconds) {
+		CxosDesktopShowFon(cxosState)
+	}
+	if !cxosState.bootScreenState.bootScreenActive {
+		CxosSystemsUpdateFon(cxosState)
+	}
+}

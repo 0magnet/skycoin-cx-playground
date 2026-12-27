@@ -8,6 +8,7 @@ type DesktopState struct {
 	desktopTaskBarSurface cxosrender.RenderSurface
 	// The windowStackChangeCount that the task bar shows.
 	desktopTaskBarWindowStackChangeCount i32
+	desktopTaskBarRedrawNeeded bool
 	desktopLaunchMenuSurface cxosrender.RenderSurface
 	desktopLaunchMenuOpen bool
 	desktopLaunchMenuRedrawNeeded bool
