@@ -14,7 +14,7 @@ wait 500
 screenshot term-error
 click-at #cxfx-canvas 64 378
 wait-text #log open beveldesk
-click-at #cxfx-canvas 150 268
+click-at #cxfx-canvas 150 184
 wait-text #log open sketch
 drag #cxfx-canvas 370 220 560 300
 click-at #cxfx-canvas 640 412
@@ -29,7 +29,7 @@ eval-save kept new TextDecoder().decode(jsfs.readFile("/home/cx/kept.txt"))
 eval-save sketch-kept new TextDecoder().decode(jsfs.readFile("/home/cx/sketch.txt"))
 click-at #cxfx-canvas 64 378
 wait-text #log open beveldesk
-click-at #cxfx-canvas 150 268
+click-at #cxfx-canvas 150 184
 wait-text #log open sketch
 wait 1000
 screenshot sketch-loaded

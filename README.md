@@ -108,10 +108,11 @@ of `cxoswindow`, which runs the commands in its next update.
 | App | Does |
 | --- | --- |
 | TERM | a console: `ls`, `cd`, `cat`, `write`, `mkdir`, `rm` over the files of the page, `open`, `new` for one more window of an app, `ps`, `scan`, `date`, `uptime` and `help` |
-| VAULT | a file browser with a preview of the selected file |
+| VAULT | a file browser with a preview of the selected file, which Enter or a second click opens in EDITOR |
+| EDITOR | a text editor. Ctrl+S saves, Ctrl+O opens a file, and a `*` in the title marks unsaved text, which only a second close discards. `new editor` in TERM opens one more window |
 | PULSE | the frame rate, the work of each frame as a graph, surfaces and quads drawn, and the open apps |
 | TRACE | a world map of relays: click relays to bounce a link through them, LINK, then DROP before the trace runs back to HOME |
-| BEVELDESK | a demo of a grey bevelled 1990s style desktop with its own icons, task bar, Open App menu and windows: Jotter, a note pad, Sketch, a paint grid with a SAVE button, and This Machine |
+| BEVELDESK | a demo of a grey bevelled 1990s style desktop with its own icons, task bar, Open App menu and windows: Sketch, a paint grid with a SAVE button, and This Machine |
 | ABOUT | what DEEPLINE is and its keys |
 | SKYCHAT | messages to a Skychat user of the skywire network by public key, with receipts |
 | AGENT | the talk with an agent that controls this desktop, see [Agent](#agent) |
@@ -163,7 +164,7 @@ folder and the skycoin-cx-playground-android files.
 | `wait-text SELECTOR TEXT`, `wait-eval JS` | waits up to 60 s for the text in the element, or for the expression to be true |
 | `click SELECTOR` | presses and releases the left mouse button at the centre of the element |
 | `click-at SELECTOR X Y`, `drag SELECTOR X1 Y1 X2 Y2` | clicks at X, Y from the top left of the element, or presses at X1, Y1, moves to X2, Y2 in eight steps and releases there |
-| `key NAME...` | Enter, Tab, Backspace, Escape, the arrow keys or ctrl+a to ctrl+z, as key events |
+| `key NAME...` | Enter, Tab, Backspace, Delete, Escape, Home, End, PageUp, PageDown, the arrow keys or ctrl+a to ctrl+z, as key events |
 | `type TEXT`, `type-file FILE` | one key event per character with the code of its key on a US keyboard, which a canvas program reads, ENTER for a newline |
 | `files PATH FOLDER` | copies a host file or folder into bottle's filesystem |
 | `files-flat PREFIX FOLDER` | copies the host files whose names start with PREFIX into FOLDER, the rest of each name its path with `+` for `/` |
@@ -202,7 +203,8 @@ folder and the skycoin-cx-playground-android files.
 | `cxos-files-kept` | a file written in TERM and a picture saved in Sketch are there after a reload |
 | `cxos-skychat` | SKYCHAT makes a key, exchanges messages with the Go code of skywire through a local dmsg server, answers wrong and unknown keys in words, starts its program again when it ends, and has the same key after a reload. No frame takes a second |
 | `cxos-replay` | DEEPLINE runs recorded events, also of windows that the agent moved, in a Worker without drawing, twice with the same state at the end, and a file that is no recording ends it with status 1. It needs no graphics card and runs in CI |
-| `cxos-apps` | TRACE links through four relays, BevelDesk opens Jotter from its menu, Sketch paints with a drag, and PULSE shows the frame rate |
+| `cxos-apps` | TRACE links through four relays, BevelDesk opens This Machine from its menu, Sketch paints with a drag, and PULSE shows the frame rate |
+| `cxos-editor` | VAULT opens two files in two windows of EDITOR, keys and a click move the cursor, a long file scrolls, one file is saved, and the other is closed without a save and stays as it was |
 | `cxos-agent-control` | the agent, with recorded steps, opens, moves, reads and closes TERM, writes a file and runs a program after a person allows it, and the key and messages of SKYCHAT stay out of its reach |
 | `cxos-agent-window` | AGENT runs the example with no key and no backend, its buttons stop a program and open the setting |
 | `agent-backend` | the setting refuses an address that is not on this computer, and the agent on both pages gets answers from a local `backendstore serve`, whose key no page has. The key and the model are not real |

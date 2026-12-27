@@ -3,7 +3,8 @@ package cxoswindow
 import "cxostext"
 import "cxosrender"
 
-// WindowCloseFon hides the first window of an app, and removes another one.
+// WindowCloseFon hides the first window of an app, and removes another one. A
+// window that is held stays open the first time.
 func WindowCloseFon(renderState *cxosrender.RenderState, windowState *WindowState, windowGid WindowGid) {
 	var windowDef WindowDef = windowState.windowMgn.windowDefs[windowGid.windowIndex]
 	if !windowDef.windowOpen {
@@ -11,6 +12,11 @@ func WindowCloseFon(renderState *cxosrender.RenderState, windowState *WindowStat
 	}
 	var noGid WindowGid
 	windowState.windowDragGid = noGid
+	if windowDef.windowCloseHeld {
+		windowState.windowMgn.windowDefs[windowGid.windowIndex].windowCloseHeld = false
+		windowState.windowMgn.windowDefs[windowGid.windowIndex].windowCloseRefused = true
+		return
+	}
 	WindowRedrawRequestFon(windowState, windowGid)
 	if windowDef.windowNumber > 1 {
 		WindowRemoveFon(renderState, windowState, windowGid)

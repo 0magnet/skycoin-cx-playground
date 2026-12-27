@@ -6,6 +6,8 @@ const (
 	KeyCodeLetterA = 65
 	KeyCodeLetterC = 67
 	KeyCodeLetterL = 76
+	KeyCodeLetterO = 79
+	KeyCodeLetterS = 83
 	KeyCodeLetterU = 85
 	KeyCodeLetterZ = 90
 	KeyCodeGraveAccent = 96
@@ -13,10 +15,15 @@ const (
 	KeyCodeEnter = 257
 	KeyCodeTab = 258
 	KeyCodeBackspace = 259
+	KeyCodeDelete = 261
 	KeyCodeArrowRight = 262
 	KeyCodeArrowLeft = 263
 	KeyCodeArrowDown = 264
 	KeyCodeArrowUp = 265
+	KeyCodePageUp = 266
+	KeyCodePageDown = 267
+	KeyCodeHome = 268
+	KeyCodeEnd = 269
 )
 
 // The bits of the modifier keys of glfw that DEEPLINE reads.

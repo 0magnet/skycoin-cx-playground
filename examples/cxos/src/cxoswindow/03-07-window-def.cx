@@ -18,6 +18,10 @@ type WindowDef struct {
 	windowOpen bool
 	// windowOpenCount grows when the window opens, so that its app sees it.
 	windowOpenCount i32
+	// The app sets windowCloseHeld while a close would lose something. The first
+	// close then only sets windowCloseRefused, and the next one closes.
+	windowCloseHeld bool
+	windowCloseRefused bool
 	windowRedrawNeeded bool
 	windowSurfaceGid cxosrender.RenderSurfaceGid
 }

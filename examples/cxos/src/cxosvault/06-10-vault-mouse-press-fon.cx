@@ -10,7 +10,7 @@ func VaultMousePressFon(vaultState *VaultState, windowState *cxoswindow.WindowSt
 	}
 	var entryIndex i32 = vaultFolderDef.vaultFirstShownEntryIndex + (contentY - firstRowTop) / VaultRowHeight
 	if entryIndex == vaultFolderDef.vaultSelectedEntryIndex {
-		VaultSelectedFolderOpenFon(vaultState, windowState, windowGid)
+		VaultSelectedEntryOpenFon(vaultState, windowState, windowGid)
 	} else {
 		VaultEntrySelectFon(vaultState, windowState, windowGid, entryIndex)
 	}

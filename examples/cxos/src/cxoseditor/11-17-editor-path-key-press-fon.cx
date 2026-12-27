@@ -1,0 +1,46 @@
+package cxoseditor
+
+import "cxostext"
+import "cxoswindow"
+import "sys/string"
+
+// EditorPathKeyPressFon types the path of the status row. Enter uses it, and
+// ctrl+U leaves it.
+func EditorPathKeyPressFon(editorFileDef *EditorFileDef, windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid, keyCode i32, modifierKeyBits i32) {
+	var pathLength i32 = string.ByteLength(editorFileDef.editorPathInputText)
+	if modifierKeyBits & cxostext.ModifierKeyBitControl == cxostext.ModifierKeyBitControl {
+		if keyCode == cxostext.KeyCodeLetterU {
+			editorFileDef.editorPathPurposeCode = EditorPathPurposeCodeNone
+		}
+	} else if keyCode == cxostext.KeyCodeBackspace {
+		if pathLength > 0 {
+			editorFileDef.editorPathInputText = string.SubstringByByteRange(editorFileDef.editorPathInputText, 0, pathLength - 1)
+		}
+	} else if keyCode == cxostext.KeyCodeEnter {
+		if pathLength == 0 {
+			return
+		}
+		var filePath cxostext.FilePath = cxostext.FilePathJoinedFof(cxostext.FilePath{}, editorFileDef.editorPathInputText)
+		if editorFileDef.editorPathPurposeCode == EditorPathPurposeCodeOpen {
+			EditorFileLoadFon(editorFileDef, windowState, windowGid, filePath)
+		} else {
+			var previousPath cxostext.FilePath = editorFileDef.editorFilePath
+			var fileThere cxostext.FileResult = cxostext.FileReadFof(filePath)
+			if fileThere.fileErrorCode == cxostext.FileErrorCodeNone {
+				editorFileDef.editorNoticeText = "this file is there already, open it instead"
+			} else {
+				editorFileDef.editorFilePath = filePath
+				EditorFileSaveFon(editorFileDef)
+				if editorFileDef.editorUnsaved {
+					editorFileDef.editorFilePath = previousPath
+				}
+			}
+		}
+		editorFileDef.editorPathPurposeCode = EditorPathPurposeCodeNone
+	} else {
+		var characterCode i32 = cxostext.KeyCharacterFof(keyCode, modifierKeyBits)
+		if characterCode > 32 {
+			editorFileDef.editorPathInputText = sprintf("%s%s", editorFileDef.editorPathInputText, cxostext.CharacterStringFof(characterCode))
+		}
+	}
+}

@@ -61,10 +61,8 @@ func BevelDeskMousePressFon(bevelDeskState *BevelDeskState, windowState *cxoswin
 		if iconIndex == 0 {
 			cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeOpen, windowState.windowAppGids[cxoswindow.AppIndexThisMachine], 0, 0)
 		} else if iconIndex == 1 {
-			cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeOpen, windowState.windowAppGids[cxoswindow.AppIndexJotter], 0, 0)
-		} else if iconIndex == 2 {
 			cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeOpen, windowState.windowAppGids[cxoswindow.AppIndexSketch], 0, 0)
-		} else if iconIndex == 3 {
+		} else if iconIndex == 2 {
 			bevelDeskState.bevelDeskBinEmptyNoteShown = true
 			cxostext.PageLogLinePrintFon("bevel bin")
 		}

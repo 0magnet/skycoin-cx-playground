@@ -262,6 +262,11 @@ var keyDefinitions = map[string]keyDefinition{
 	"ArrowUp":    {"ArrowUp", "ArrowUp", "", 38},
 	"ArrowRight": {"ArrowRight", "ArrowRight", "", 39},
 	"ArrowDown":  {"ArrowDown", "ArrowDown", "", 40},
+	"PageUp":     {"PageUp", "PageUp", "", 33},
+	"PageDown":   {"PageDown", "PageDown", "", 34},
+	"End":        {"End", "End", "", 35},
+	"Home":       {"Home", "Home", "", 36},
+	"Delete":     {"Delete", "Delete", "", 46},
 	"KeyM":       {"m", "KeyM", "m", 77},
 }
 

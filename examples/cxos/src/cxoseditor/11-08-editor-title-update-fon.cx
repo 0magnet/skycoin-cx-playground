@@ -1,0 +1,23 @@
+package cxoseditor
+
+import "cxoswindow"
+import "sys/string"
+
+// EditorTitleUpdateFon puts the file name in the title, with a * while there are
+// unsaved changes. The window then asks before it closes.
+func EditorTitleUpdateFon(editorFileDef *EditorFileDef, windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid) {
+	var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[windowGid.windowIndex]
+	var fileName str = "new file"
+	if string.ByteLength(editorFileDef.editorFilePath.filePathText) > 0 {
+		fileName = sprintf("~/%s", editorFileDef.editorFilePath.filePathText)
+	}
+	var titleText str = sprintf("EDITOR // %s", fileName)
+	if editorFileDef.editorUnsaved {
+		titleText = sprintf("EDITOR // * %s", fileName)
+	}
+	if !string.EqualityByByteValue(windowDef.windowTitle.windowTitleText, titleText) {
+		windowDef.windowTitle.windowTitleText = titleText
+		cxoswindow.WindowRedrawRequestFon(windowState, windowGid)
+	}
+	windowDef.windowCloseHeld = editorFileDef.editorUnsaved
+}

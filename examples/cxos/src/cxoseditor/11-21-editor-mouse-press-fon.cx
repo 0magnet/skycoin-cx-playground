@@ -1,0 +1,17 @@
+package cxoseditor
+
+import "cxoswindow"
+
+// EditorMousePressFon puts the cursor at a point of the text.
+func EditorMousePressFon(editorState *EditorState, windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid, contentX i32, contentY i32) {
+	var editorFileDef *EditorFileDef = &editorState.editorFileDefs[windowGid.windowIndex]
+	var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[windowGid.windowIndex]
+	var windowY i32 = contentY + cxoswindow.WindowTitleBarHeight
+	if windowY < EditorTextTop || windowY >= EditorTextTop + EditorRowCountFof(windowDef) * EditorRowHeight {
+		return
+	}
+	editorFileDef.editorCursorLineIndex = editorFileDef.editorFirstLineIndex + (windowY - EditorTextTop) / EditorRowHeight
+	editorFileDef.editorCursorColumn = editorFileDef.editorFirstColumn + (contentX - EditorTextLeft + EditorColumnWidth / 2) / EditorColumnWidth
+	EditorCursorShowFon(editorFileDef, windowDef)
+	cxoswindow.WindowRedrawRequestFon(windowState, windowGid)
+}

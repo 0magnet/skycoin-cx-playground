@@ -1,0 +1,21 @@
+package cxoseditor
+
+import "cxostext"
+import "sys/string"
+
+// EditorFileSaveFon writes the text to its file, or asks for a path when it has
+// none.
+func EditorFileSaveFon(editorFileDef *EditorFileDef) {
+	if string.ByteLength(editorFileDef.editorFilePath.filePathText) == 0 {
+		editorFileDef.editorPathPurposeCode = EditorPathPurposeCodeSave
+		return
+	}
+	var writeResult cxostext.FileResult = cxostext.FileWriteFon(editorFileDef.editorFilePath, EditorTextFof(editorFileDef))
+	if writeResult.fileErrorCode != cxostext.FileErrorCodeNone {
+		editorFileDef.editorNoticeText = writeResult.fileErrorText
+		return
+	}
+	editorFileDef.editorUnsaved = false
+	editorFileDef.editorNoticeText = "saved"
+	cxostext.PageLogLinePrintFon(sprintf("editor save ~/%s", editorFileDef.editorFilePath.filePathText))
+}

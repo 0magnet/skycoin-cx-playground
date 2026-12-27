@@ -1,0 +1,35 @@
+package cxoseditor
+
+import "cxostext"
+import "cxoswindow"
+
+// EditorSystemUpdateFon gives each window that opened its file or an empty text.
+// It also warns when a window with unsaved changes was asked to close.
+func EditorSystemUpdateFon(editorState *EditorState, windowState *cxoswindow.WindowState) {
+	for stackIndex := 0; stackIndex < windowState.windowStackCount; stackIndex++ {
+		var stackGid cxoswindow.WindowGid = windowState.windowStackGids[stackIndex]
+		var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[stackGid.windowIndex]
+		if windowDef.windowAppIndex != cxoswindow.AppIndexEditor || !windowDef.windowOpen {
+			continue
+		}
+		var editorFileDef *EditorFileDef = &editorState.editorFileDefs[stackGid.windowIndex]
+		if !cxoswindow.WindowGidEqualFof(editorFileDef.editorWindowGid, stackGid) || editorFileDef.editorWindowOpenCount != windowDef.windowOpenCount {
+			editorState.editorFileDefs[stackGid.windowIndex] = EditorFileDef{editorWindowGid: stackGid, editorWindowOpenCount: windowDef.windowOpenCount}
+			editorFileDef.editorLines = []cxostext.TextLine{cxostext.TextLine{textLineText: ""}}
+			editorFileDef.editorNoticeText = "ctrl+O opens, ctrl+S saves"
+			if editorState.editorOpenRequested {
+				editorState.editorOpenRequested = false
+				EditorFileLoadFon(editorFileDef, windowState, stackGid, editorState.editorOpenRequestPath)
+			}
+			EditorTitleUpdateFon(editorFileDef, windowState, stackGid)
+		}
+		if windowDef.windowCloseRefused {
+			windowDef.windowCloseRefused = false
+			editorFileDef.editorNoticeText = "not saved. ctrl+S saves, close again to discard"
+			cxostext.PageLogLinePrintFon("editor not saved")
+			cxoswindow.WindowRedrawRequestFon(windowState, stackGid)
+		}
+	}
+	// Without room for one more window none took the file.
+	editorState.editorOpenRequested = false
+}

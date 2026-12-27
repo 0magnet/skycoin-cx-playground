@@ -1,0 +1,7 @@
+package cxoseditor
+
+import "cxoswindow"
+
+func EditorColumnCountFof(windowDef *cxoswindow.WindowDef) (columnCount i32) {
+	columnCount = (windowDef.windowWidth - 2 * EditorTextLeft) / EditorColumnWidth
+}

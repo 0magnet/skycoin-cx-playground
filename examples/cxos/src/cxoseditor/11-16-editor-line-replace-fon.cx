@@ -1,0 +1,25 @@
+package cxoseditor
+
+import "cxostext"
+
+// EditorLineReplaceFon puts newLines in the place of removedLineCount lines from
+// firstLineIndex on.
+func EditorLineReplaceFon(editorFileDef *EditorFileDef, firstLineIndex i32, removedLineCount i32, newLines []cxostext.TextLine) {
+	editorFileDef.editorUnsaved = true
+	editorFileDef.editorNoticeText = ""
+	if len(newLines) == 1 && removedLineCount == 1 {
+		editorFileDef.editorLines[firstLineIndex] = newLines[0]
+		return
+	}
+	var keptLines []cxostext.TextLine
+	for lineIndex := 0; lineIndex < firstLineIndex; lineIndex++ {
+		keptLines = append(keptLines, editorFileDef.editorLines[lineIndex])
+	}
+	for newLineIndex := 0; newLineIndex < len(newLines); newLineIndex++ {
+		keptLines = append(keptLines, newLines[newLineIndex])
+	}
+	for lineIndex := firstLineIndex + removedLineCount; lineIndex < len(editorFileDef.editorLines); lineIndex++ {
+		keptLines = append(keptLines, editorFileDef.editorLines[lineIndex])
+	}
+	editorFileDef.editorLines = keptLines
+}

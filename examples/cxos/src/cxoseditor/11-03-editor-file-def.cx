@@ -1,0 +1,23 @@
+package cxoseditor
+
+import "cxostext"
+import "cxoswindow"
+
+// EditorFileDef is the file that one window of EDITOR shows. The path is empty
+// for a text that was never saved.
+type EditorFileDef struct {
+	editorWindowGid cxoswindow.WindowGid
+	// The windowOpenCount of the window when the editor last saw it open.
+	editorWindowOpenCount i32
+	editorFilePath cxostext.FilePath
+	editorLines []cxostext.TextLine
+	editorCursorLineIndex i32
+	editorCursorColumn i32
+	editorFirstLineIndex i32
+	editorFirstColumn i32
+	editorUnsaved bool
+	editorPathPurposeCode i32
+	editorPathInputText str
+	// A short answer to the last thing the user did, or an error.
+	editorNoticeText str
+}

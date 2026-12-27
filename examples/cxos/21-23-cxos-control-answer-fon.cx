@@ -25,6 +25,8 @@ func CxosControlAnswerFon(cxosState *CxosState) {
 		}
 	} else if controlState.controlWindowGid.windowGeneration == 0 {
 		cxoscontrol.ControlAnswerWriteFon(controlState, true, "no such window is open")
+	} else if operationCode == cxoscontrol.ControlOperationCodeWindowClose && cxoswindow.WindowGidLiveFof(windowState, controlState.controlWindowGid) && windowState.windowMgn.windowDefs[controlState.controlWindowGid.windowIndex].windowOpen {
+		cxoscontrol.ControlAnswerWriteFon(controlState, true, "the window has unsaved text, only the user can close it")
 	} else if operationCode == cxoscontrol.ControlOperationCodeWindowClose {
 		cxoscontrol.ControlAnswerWriteFon(controlState, false, "closed")
 	} else if operationCode == cxoscontrol.ControlOperationCodeScreenText {

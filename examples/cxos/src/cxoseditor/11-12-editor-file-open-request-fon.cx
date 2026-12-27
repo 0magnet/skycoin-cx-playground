@@ -1,0 +1,21 @@
+package cxoseditor
+
+import "cxostext"
+import "cxoswindow"
+import "sys/string"
+
+// EditorFileOpenRequestFon opens a file in one more window, or raises the window
+// that shows it already.
+func EditorFileOpenRequestFon(editorState *EditorState, windowState *cxoswindow.WindowState, filePath cxostext.FilePath) {
+	for stackIndex := 0; stackIndex < windowState.windowStackCount; stackIndex++ {
+		var stackGid cxoswindow.WindowGid = windowState.windowStackGids[stackIndex]
+		var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[stackGid.windowIndex]
+		if windowDef.windowOpen && windowDef.windowAppIndex == cxoswindow.AppIndexEditor && string.EqualityByByteValue(editorState.editorFileDefs[stackGid.windowIndex].editorFilePath.filePathText, filePath.filePathText) {
+			cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeOpen, stackGid, 0, 0)
+			return
+		}
+	}
+	editorState.editorOpenRequested = true
+	editorState.editorOpenRequestPath = filePath
+	cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeOpenNew, windowState.windowAppGids[cxoswindow.AppIndexEditor], 0, 0)
+}

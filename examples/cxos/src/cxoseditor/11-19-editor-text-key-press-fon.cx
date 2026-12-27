@@ -1,0 +1,43 @@
+package cxoseditor
+
+import "cxostext"
+import "sys/string"
+
+// EditorTextKeyPressFon changes the text at the cursor.
+func EditorTextKeyPressFon(editorFileDef *EditorFileDef, keyCode i32, modifierKeyBits i32) {
+	var lineIndex i32 = editorFileDef.editorCursorLineIndex
+	var lineText str = editorFileDef.editorLines[lineIndex].textLineText
+	var lineLength i32 = string.ByteLength(lineText)
+	var beforeText str = string.SubstringByByteRange(lineText, 0, editorFileDef.editorCursorColumn)
+	var afterText str = string.SubstringByByteRange(lineText, editorFileDef.editorCursorColumn, lineLength)
+	if keyCode == cxostext.KeyCodeEnter {
+		EditorLineReplaceFon(editorFileDef, lineIndex, 1, []cxostext.TextLine{cxostext.TextLine{textLineText: beforeText}, cxostext.TextLine{textLineText: afterText}})
+		editorFileDef.editorCursorLineIndex++
+		editorFileDef.editorCursorColumn = 0
+	} else if keyCode == cxostext.KeyCodeBackspace {
+		if editorFileDef.editorCursorColumn > 0 {
+			var shorterText str = string.SubstringByByteRange(beforeText, 0, editorFileDef.editorCursorColumn - 1)
+			EditorLineReplaceFon(editorFileDef, lineIndex, 1, []cxostext.TextLine{cxostext.TextLine{textLineText: sprintf("%s%s", shorterText, afterText)}})
+			editorFileDef.editorCursorColumn--
+		} else if lineIndex > 0 {
+			var previousText str = editorFileDef.editorLines[lineIndex - 1].textLineText
+			EditorLineReplaceFon(editorFileDef, lineIndex - 1, 2, []cxostext.TextLine{cxostext.TextLine{textLineText: sprintf("%s%s", previousText, lineText)}})
+			editorFileDef.editorCursorLineIndex--
+			editorFileDef.editorCursorColumn = string.ByteLength(previousText)
+		}
+	} else if keyCode == cxostext.KeyCodeDelete {
+		if editorFileDef.editorCursorColumn < lineLength {
+			var restText str = string.SubstringByByteRange(afterText, 1, string.ByteLength(afterText))
+			EditorLineReplaceFon(editorFileDef, lineIndex, 1, []cxostext.TextLine{cxostext.TextLine{textLineText: sprintf("%s%s", beforeText, restText)}})
+		} else if lineIndex + 1 < len(editorFileDef.editorLines) {
+			var nextText str = editorFileDef.editorLines[lineIndex + 1].textLineText
+			EditorLineReplaceFon(editorFileDef, lineIndex, 2, []cxostext.TextLine{cxostext.TextLine{textLineText: sprintf("%s%s", lineText, nextText)}})
+		}
+	} else {
+		var characterCode i32 = cxostext.KeyCharacterFof(keyCode, modifierKeyBits)
+		if characterCode > 0 {
+			EditorLineReplaceFon(editorFileDef, lineIndex, 1, []cxostext.TextLine{cxostext.TextLine{textLineText: sprintf("%s%s%s", beforeText, cxostext.CharacterStringFof(characterCode), afterText)}})
+			editorFileDef.editorCursorColumn++
+		}
+	}
+}

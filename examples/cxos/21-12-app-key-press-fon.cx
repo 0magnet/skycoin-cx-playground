@@ -4,12 +4,11 @@ import "cxoswindow"
 import "cxosterm"
 import "cxosvault"
 import "cxostrace"
-import "cxosjotter"
+import "cxoseditor"
 import "cxosskychat"
 import "cxosagent"
 
-// AppKeyPressFon gives a key to the app of a window, or to the focused window
-// inside BevelDesk.
+// AppKeyPressFon gives a key to the app of a window.
 func AppKeyPressFon(cxosState *CxosState, windowGid cxoswindow.WindowGid, keyCode i32, modifierKeyBits i32) {
 	var windowState *cxoswindow.WindowState = &cxosState.windowState
 	var appIndex i32 = windowState.windowMgn.windowDefs[windowGid.windowIndex].windowAppIndex
@@ -23,10 +22,7 @@ func AppKeyPressFon(cxosState *CxosState, windowGid cxoswindow.WindowGid, keyCod
 		cxosskychat.SkychatKeyPressFon(&cxosState.skychatState, windowState, keyCode, modifierKeyBits)
 	} else if appIndex == cxoswindow.AppIndexAgent {
 		cxosagent.AgentKeyPressFon(&cxosState.agentState, windowState, keyCode, modifierKeyBits)
-	} else if appIndex == cxoswindow.AppIndexBevelDesk {
-		var innerGid cxoswindow.WindowGid = cxoswindow.WindowFocusedGidFof(windowState, cxoswindow.DeskCodeBevelDesk)
-		if cxoswindow.WindowGidEqualFof(innerGid, windowState.windowAppGids[cxoswindow.AppIndexJotter]) {
-			cxosjotter.JotterKeyPressFon(&cxosState.jotterState, windowState, keyCode, modifierKeyBits)
-		}
+	} else if appIndex == cxoswindow.AppIndexEditor {
+		cxoseditor.EditorKeyPressFon(&cxosState.editorState, windowState, windowGid, keyCode, modifierKeyBits)
 	}
 }

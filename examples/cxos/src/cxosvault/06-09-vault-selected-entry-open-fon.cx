@@ -1,0 +1,21 @@
+package cxosvault
+
+import "cxostext"
+import "cxoswindow"
+
+// VaultSelectedEntryOpenFon shows a folder, or asks main to open a file in
+// EDITOR.
+func VaultSelectedEntryOpenFon(vaultState *VaultState, windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid) {
+	var vaultFolderDef *VaultFolderDef = &vaultState.vaultFolderDefs[windowGid.windowIndex]
+	if vaultFolderDef.vaultSelectedEntryIndex >= len(vaultFolderDef.vaultEntryNames) {
+		return
+	}
+	var entryName str = vaultFolderDef.vaultEntryNames[vaultFolderDef.vaultSelectedEntryIndex]
+	var entryPath cxostext.FilePath = cxostext.FilePathJoinedFof(vaultFolderDef.vaultFolderPath, entryName)
+	if cxostext.TextEndsWithFof(entryName, "/") {
+		VaultFolderOpenFon(vaultState, windowState, windowGid, entryPath)
+	} else {
+		vaultState.vaultFileOpenRequested = true
+		vaultState.vaultFileOpenPath = entryPath
+	}
+}

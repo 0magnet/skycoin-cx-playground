@@ -5,7 +5,6 @@ import "cxoswindow"
 import "cxosterm"
 import "cxospulse"
 import "cxostrace"
-import "cxosjotter"
 import "cxossketch"
 import "cxosbeveldesk"
 import "cxosskychat"
@@ -25,7 +24,6 @@ func CxosSystemsInitFon(cxosState *CxosState, screenWidth i32, screenHeight i32)
 	cxospulse.PulseSystemInitFon(&cxosState.pulseState)
 	cxostrace.TraceSystemInitFon(&cxosState.traceState)
 	cxosbeveldesk.BevelDeskSystemInitFon(renderState, &cxosState.bevelDeskState, &cxosState.windowState)
-	cxosjotter.JotterSystemInitFon(&cxosState.jotterState)
 	cxossketch.SketchSystemInitFon(&cxosState.sketchState)
 	cxosskychat.SkychatSystemInitFon(&cxosState.skychatState)
 }

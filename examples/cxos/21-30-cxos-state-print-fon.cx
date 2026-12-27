@@ -3,6 +3,7 @@ package main
 import "cxostext"
 import "cxoswindow"
 import "cxosvault"
+import "cxoseditor"
 import "cxossketch"
 import "cxostrace"
 import "cxosskychat"
@@ -31,8 +32,11 @@ func CxosStatePrintFon(cxosState *CxosState) {
 		}
 	}
 	printf("trace phase %d %s\n", cxosState.traceState.traceLinkPhaseCode, cxostrace.TraceRouteTextFof(&cxosState.traceState))
-	for lineIndex := 0; lineIndex < len(cxosState.jotterState.jotterLines); lineIndex++ {
-		printf("jotter %s\n", cxosState.jotterState.jotterLines[lineIndex].textLineText)
+	for windowIndex := 0; windowIndex < len(windowState.windowMgn.windowDefs); windowIndex++ {
+		if windowState.windowMgn.windowLive[windowIndex] && windowState.windowMgn.windowDefs[windowIndex].windowAppIndex == cxoswindow.AppIndexEditor {
+			var fileDef *cxoseditor.EditorFileDef = &cxosState.editorState.editorFileDefs[windowIndex]
+			printf("%s ~/%s cursor %d:%d unsaved %s\n%s", windowState.windowMgn.windowDefs[windowIndex].windowAppName, fileDef.editorFilePath.filePathText, fileDef.editorCursorLineIndex + 1, fileDef.editorCursorColumn + 1, cxostext.YesNoTextFof(fileDef.editorUnsaved), cxoseditor.EditorTextFof(fileDef))
+		}
 	}
 	printf("skychat %s peer %s input %s, %d messages\n", cxosskychat.SkychatConnectionTextFof(&cxosState.skychatState), cxosState.skychatState.skychatPeerPublicKeyText, cxosState.skychatState.skychatInputText, cxosState.skychatState.skychatMessageCount)
 	printf("agent input %s\n", cxosState.agentState.agentInputText)

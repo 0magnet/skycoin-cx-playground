@@ -95,7 +95,7 @@
     const desktop = {
         home,
         foldersRefused: [secretFolder, linkFolder],
-        applications: ["terminal", "files", "pulse", "trace", "beveldesk", "about", "skychat"],
+        applications: ["terminal", "files", "pulse", "trace", "beveldesk", "about", "skychat", "editor"],
         applicationsWithPath: [],
         control: (command) => (command.operation === "program_run" ? programRun(command) : windowControl(command)),
         stop: () => program?.kill(),

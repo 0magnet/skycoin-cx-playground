@@ -1,7 +1,7 @@
 package cxoswindow
 
 // The apps. The WindowDef of each window has the index of its app.
-// TERM to AGENT live on the DEEPLINE desktop, DeskCodeDeepline, and JOTTER to
+// TERM to EDITOR live on the DEEPLINE desktop, DeskCodeDeepline, and SKETCH to
 // THIS MACHINE inside the BevelDesk demo, DeskCodeBevelDesk.
 const (
 	AppIndexTerm = iota
@@ -12,7 +12,7 @@ const (
 	AppIndexAbout
 	AppIndexSkychat
 	AppIndexAgent
-	AppIndexJotter
+	AppIndexEditor
 	AppIndexSketch
 	AppIndexThisMachine
 	AppCount

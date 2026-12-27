@@ -1,0 +1,41 @@
+package cxoseditor
+
+import "cxostext"
+import "cxosrender"
+import "cxoswindow"
+import "sys/string"
+
+func EditorContentDrawFon(renderState *cxosrender.RenderState, editorState *EditorState, windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid) {
+	var editorFileDef *EditorFileDef = &editorState.editorFileDefs[windowGid.windowIndex]
+	var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[windowGid.windowIndex]
+	var rowCount i32 = EditorRowCountFof(windowDef)
+	var columnCount i32 = EditorColumnCountFof(windowDef)
+	cxosrender.RenderColorSetFon(0.65, 0.9, 1.0, 1.0)
+	for rowIndex := 0; rowIndex < rowCount && editorFileDef.editorFirstLineIndex + rowIndex < len(editorFileDef.editorLines); rowIndex++ {
+		var lineText str = editorFileDef.editorLines[editorFileDef.editorFirstLineIndex + rowIndex].textLineText
+		var lineLength i32 = string.ByteLength(lineText)
+		if lineLength > editorFileDef.editorFirstColumn {
+			var lastColumn i32 = editorFileDef.editorFirstColumn + columnCount
+			if lastColumn > lineLength {
+				lastColumn = lineLength
+			}
+			cxosrender.RenderTextWholePixelsDrawFon(renderState, cxostext.TextOneCharacterEachByteFof(string.SubstringByByteRange(lineText, editorFileDef.editorFirstColumn, lastColumn)), EditorTextLeft, EditorTextTop + rowIndex * EditorRowHeight, 2)
+		}
+	}
+	var statusTop i32 = windowDef.windowHeight - EditorStatusHeight
+	cxosrender.RenderColorSetFon(0.1, 0.35, 0.55, 1.0)
+	cxosrender.RenderRectangleWholePixelsFillFon(renderState, 8, statusTop - 3, windowDef.windowWidth - 16, 1)
+	var statusText str = sprintf("%d:%d  %s", editorFileDef.editorCursorLineIndex + 1, editorFileDef.editorCursorColumn + 1, editorFileDef.editorNoticeText)
+	cxosrender.RenderColorSetFon(1.0, 0.8, 0.4, 1.0)
+	if editorFileDef.editorPathPurposeCode == EditorPathPurposeCodeOpen {
+		statusText = sprintf("open ~/%s_", editorFileDef.editorPathInputText)
+	} else if editorFileDef.editorPathPurposeCode == EditorPathPurposeCodeSave {
+		statusText = sprintf("save as ~/%s_", editorFileDef.editorPathInputText)
+	} else {
+		cxosrender.RenderColorSetFon(0.4, 0.6, 0.75, 1.0)
+	}
+	if editorFileDef.editorPathPurposeCode != EditorPathPurposeCodeNone && string.ByteLength(editorFileDef.editorPathInputText) == 0 {
+		statusText = sprintf("%s   type a path, ctrl+U cancels", statusText)
+	}
+	cxosrender.RenderTextWholePixelsDrawFon(renderState, cxosrender.RenderTextCutToColumnsFof(statusText, columnCount), EditorTextLeft, statusTop + 2, 2)
+}
