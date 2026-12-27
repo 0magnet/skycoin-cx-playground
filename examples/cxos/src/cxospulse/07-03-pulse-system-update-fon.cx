@@ -2,11 +2,12 @@ package cxospulse
 
 import "cxosrender"
 import "cxoswindow"
+import "sys/string"
 
 func PulseSystemUpdateFon(pulseState *PulseState, frameStatisticsState *cxosrender.FrameStatisticsState, windowState *cxoswindow.WindowState, tickTimeSeconds f64) {
 	if frameStatisticsState.frameRatePerSecond != pulseState.pulseTaskBarFrameRatePerSecond {
 		pulseState.pulseTaskBarFrameRatePerSecond = frameStatisticsState.frameRatePerSecond
-		pulseState.pulseTaskBarFrameRateText = sprintf("%d FPS", frameStatisticsState.frameRatePerSecond)
+		pulseState.pulseTaskBarFrameRateTextBytes = string.BytesOfString(sprintf("%d FPS", frameStatisticsState.frameRatePerSecond))
 	}
 	if tickTimeSeconds - pulseState.pulseLastRedrawSeconds > 1.0D {
 		pulseState.pulseLastRedrawSeconds = tickTimeSeconds

@@ -1,6 +1,5 @@
 package cxostrace
 
-import "cxostext"
 import "cxosrender"
 import "cxoswindow"
 
@@ -31,16 +30,11 @@ func TraceLinkAnimationDrawFon(renderState *cxosrender.RenderState, traceState *
 	cxosrender.RenderRectangleFillFon(renderState, windowLeft + traceX - traceGlowRadius, windowTop + traceY - traceGlowRadius, traceGlowRadius * 2.0, traceGlowRadius * 2.0)
 	cxosrender.RenderColorSetFon(1.0, 0.35, 0.5, 1.0)
 	cxosrender.RenderRectangleFillFon(renderState, windowLeft + traceX - 3.0, windowTop + traceY - 3.0, 7.0, 7.0)
-	var remainingSeconds f64 = traceState.traceLinkDurationSeconds - elapsedSeconds
-	if remainingSeconds < 0.0D {
-		remainingSeconds = 0.0D
-	}
-	var remainingTenthsOfSecond i32 = f64.i32(remainingSeconds * 10.0D)
 	var timerTop f32 = windowTop + i32.f32(TraceWorldMapTop + TraceWorldMapHeight + 46)
 	cxosrender.RenderColorSetFon(0.02, 0.06, 0.12, 1.0)
 	cxosrender.RenderRectangleFillFon(renderState, windowLeft + 16.0, timerTop - 4.0, 300.0, 40.0)
 	cxosrender.RenderColorSetFon(1.0, 0.35, 0.5, 1.0)
-	cxosrender.RenderTextDrawFon(renderState, sprintf("TRACE %s.%d", cxostext.ClockTwoDigitTextFof(remainingTenthsOfSecond / 10), remainingTenthsOfSecond % 10), windowLeft + 18.0, timerTop, 4.0)
+	cxosrender.RenderTextBytesDrawFon(renderState, traceState.traceTimerTextBytes, windowLeft + 18.0, timerTop, 4.0)
 	cxosrender.RenderColorSetFon(1.0, 0.35, 0.5, 0.6)
 	cxosrender.RenderRectangleFillFon(renderState, windowLeft + 18.0, timerTop + 34.0, 290.0 * (1.0 - traceProgressFraction), 3.0)
 }

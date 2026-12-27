@@ -1,12 +1,10 @@
 package cxosrender
 
 import "sys/gl"
-import "sys/string"
 
-// RenderTextDrawFon draws a text from its top left, each glyph glyphScale times
-// its size in the atlas, in the current color.
-func RenderTextDrawFon(renderState *RenderState, text str, left f32, top f32, glyphScale f32) {
-	var textBytes []ui8 = string.BytesOfString(text)
+// RenderTextBytesDrawFon draws a text from its top left in the current color. A
+// text of every frame is kept as bytes, as each str makes a new array of them.
+func RenderTextBytesDrawFon(renderState *RenderState, textBytes []ui8, left f32, top f32, glyphScale f32) {
 	var characterCount i32 = len(textBytes)
 	var glyphWidth f32 = 6.0 * glyphScale
 	var glyphHeight f32 = 8.0 * glyphScale

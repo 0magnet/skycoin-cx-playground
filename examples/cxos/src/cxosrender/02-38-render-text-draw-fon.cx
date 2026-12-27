@@ -1,0 +1,7 @@
+package cxosrender
+
+import "sys/string"
+
+func RenderTextDrawFon(renderState *RenderState, text str, left f32, top f32, glyphScale f32) {
+	RenderTextBytesDrawFon(renderState, string.BytesOfString(text), left, top, glyphScale)
+}

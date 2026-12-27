@@ -5,6 +5,9 @@ type TermState struct {
 	termOutputLineTexts []str
 	termOutputLineStyleCodes []i32
 	termInputText str
+	// The prompt and the input as the last row shows them.
+	termInputRowText str
+	termInputRowCharacterCount i32
 	termCurrentFolderPathText str
 	// True after the command reboot, until main restarts the desktop.
 	termRestartRequested bool

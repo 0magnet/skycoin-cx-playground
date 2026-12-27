@@ -20,7 +20,8 @@ func TermCommandLineRunFon(termState *TermState, windowState *cxoswindow.WindowS
 		commandName = string.SubstringByByteRange(commandLineText, 0, firstSpaceIndex)
 		argumentText = string.TrimSurroundingWhitespace(string.SubstringByByteRange(commandLineText, firstSpaceIndex + 1, string.ByteLength(commandLineText)))
 	}
-	if string.EqualityByByteValue(commandName, "help") {
+	var commandCode i32 = TermCommandCodeByNameFof(commandName)
+	if commandCode == TermCommandCodeHelp {
 		TermOutputPrintFon(termState, windowState, "ls [dir]       list a folder", TermLineStyleCodeText)
 		TermOutputPrintFon(termState, windowState, "cd DIR         change folder, cd .. goes up", TermLineStyleCodeText)
 		TermOutputPrintFon(termState, windowState, "cat FILE       print a file", TermLineStyleCodeText)
@@ -32,23 +33,23 @@ func TermCommandLineRunFon(termState *TermState, windowState *cxoswindow.WindowS
 		TermOutputPrintFon(termState, windowState, "ps / scan / date / uptime / whoami / uname", TermLineStyleCodeText)
 		TermOutputPrintFon(termState, windowState, "echo TEXT / clear / exit / reboot", TermLineStyleCodeText)
 		TermOutputPrintFon(termState, windowState, "keys: ` APPS menu, tab, esc, ctrl+arrows", TermLineStyleCodeAccent)
-	} else if string.EqualityByByteValue(commandName, "clear") {
+	} else if commandCode == TermCommandCodeClear {
 		TermOutputClearFon(termState, windowState)
-	} else if string.EqualityByByteValue(commandName, "echo") {
+	} else if commandCode == TermCommandCodeEcho {
 		TermOutputPrintFon(termState, windowState, argumentText, TermLineStyleCodeText)
-	} else if string.EqualityByByteValue(commandName, "pwd") {
+	} else if commandCode == TermCommandCodePwd {
 		TermOutputPrintFon(termState, windowState, sprintf("~/%s", termState.termCurrentFolderPathText), TermLineStyleCodeText)
-	} else if string.EqualityByByteValue(commandName, "whoami") {
+	} else if commandCode == TermCommandCodeWhoami {
 		TermOutputPrintFon(termState, windowState, "cx", TermLineStyleCodeText)
-	} else if string.EqualityByByteValue(commandName, "uname") {
+	} else if commandCode == TermCommandCodeUname {
 		TermOutputPrintFon(termState, windowState, "DEEPLINE 1.0 cx wasm32 webgl2", TermLineStyleCodeText)
-	} else if string.EqualityByByteValue(commandName, "date") {
+	} else if commandCode == TermCommandCodeDate {
 		TermOutputPrintFon(termState, windowState, cxostext.ClockTimeOfDayTextFof(tickUnixSeconds), TermLineStyleCodeText)
-	} else if string.EqualityByByteValue(commandName, "uptime") {
+	} else if commandCode == TermCommandCodeUptime {
 		TermOutputPrintFon(termState, windowState, sprintf("up %s, %d fps", cxostext.ClockUptimeTextFof(tickTimeSeconds), frameStatisticsState.frameRatePerSecond), TermLineStyleCodeText)
-	} else if string.EqualityByByteValue(commandName, "ls") {
+	} else if commandCode == TermCommandCodeLs {
 		TermFolderPrintFon(termState, windowState, cxostext.FilePathJoinedFof(termState.termCurrentFolderPathText, argumentText))
-	} else if string.EqualityByByteValue(commandName, "cd") {
+	} else if commandCode == TermCommandCodeCd {
 		var targetFolderPathText str = cxostext.FilePathJoinedFof(termState.termCurrentFolderPathText, argumentText)
 		var folderResult cxostext.FileResult = cxostext.FileFolderListFof(targetFolderPathText)
 		if folderResult.fileErrorCode == cxostext.FileErrorCodeNone {
@@ -56,7 +57,7 @@ func TermCommandLineRunFon(termState *TermState, windowState *cxoswindow.WindowS
 		} else {
 			TermOutputPrintFon(termState, windowState, sprintf("cd: %s", folderResult.fileErrorText), TermLineStyleCodeError)
 		}
-	} else if string.EqualityByByteValue(commandName, "cat") {
+	} else if commandCode == TermCommandCodeCat {
 		var readResult cxostext.FileResult = cxostext.FileReadFof(cxostext.FilePathJoinedFof(termState.termCurrentFolderPathText, argumentText))
 		if readResult.fileErrorCode == cxostext.FileErrorCodeNone {
 			var lineTexts []str = cxostext.TextLinesFof(readResult.fileText)
@@ -66,16 +67,16 @@ func TermCommandLineRunFon(termState *TermState, windowState *cxoswindow.WindowS
 		} else {
 			TermOutputPrintFon(termState, windowState, sprintf("cat: %s", readResult.fileErrorText), TermLineStyleCodeError)
 		}
-	} else if string.EqualityByByteValue(commandName, "write") {
+	} else if commandCode == TermCommandCodeWrite {
 		TermFileWriteFon(termState, windowState, argumentText)
-	} else if string.EqualityByByteValue(commandName, "mkdir") {
+	} else if commandCode == TermCommandCodeMkdir {
 		var createResult cxostext.FileResult = cxostext.FileFolderCreateFon(cxostext.FilePathJoinedFof(termState.termCurrentFolderPathText, argumentText))
 		if createResult.fileErrorCode == cxostext.FileErrorCodeNone {
 			TermOutputPrintFon(termState, windowState, sprintf("made %s", argumentText), TermLineStyleCodeText)
 		} else {
 			TermOutputPrintFon(termState, windowState, sprintf("mkdir: %s", createResult.fileErrorText), TermLineStyleCodeError)
 		}
-	} else if string.EqualityByByteValue(commandName, "rm") {
+	} else if commandCode == TermCommandCodeRm {
 		if string.ByteLength(argumentText) == 0 {
 			TermOutputPrintFon(termState, windowState, "rm: rm FILE", TermLineStyleCodeError)
 			return
@@ -86,18 +87,18 @@ func TermCommandLineRunFon(termState *TermState, windowState *cxoswindow.WindowS
 		} else {
 			TermOutputPrintFon(termState, windowState, sprintf("rm: %s", removeResult.fileErrorText), TermLineStyleCodeError)
 		}
-	} else if string.EqualityByByteValue(commandName, "open") || string.EqualityByByteValue(commandName, "new") {
+	} else if commandCode == TermCommandCodeOpen || commandCode == TermCommandCodeNew {
 		var appIndex i32 = cxoswindow.AppIndexByNameFof(windowState, argumentText)
 		if appIndex >= 0 {
 			var windowCommandCode i32 = cxoswindow.WindowCommandCodeOpen
-			if string.EqualityByByteValue(commandName, "new") {
+			if commandCode == TermCommandCodeNew {
 				windowCommandCode = cxoswindow.WindowCommandCodeOpenNew
 			}
 			cxoswindow.WindowCommandAddFon(windowState, windowCommandCode, windowState.windowAppGids[appIndex], 0, 0)
 		} else {
 			TermOutputPrintFon(termState, windowState, sprintf("%s: no app %s", commandName, argumentText), TermLineStyleCodeError)
 		}
-	} else if string.EqualityByByteValue(commandName, "ps") {
+	} else if commandCode == TermCommandCodePs {
 		TermOutputPrintFon(termState, windowState, "PID  APP           STATE", TermLineStyleCodeAccent)
 		for windowIndex := 0; windowIndex < len(windowState.windowMgn.windowDefs); windowIndex++ {
 			if !windowState.windowMgn.windowLive[windowIndex] {
@@ -109,14 +110,14 @@ func TermCommandLineRunFon(termState *TermState, windowState *cxoswindow.WindowS
 			}
 			TermOutputPrintFon(termState, windowState, sprintf("%d  %s  %s", 100 + windowIndex * 7, cxosrender.RenderTextCutToColumnsFof(sprintf("%s            ", windowState.windowMgn.windowDefs[windowIndex].windowAppName), 12), windowStateText), TermLineStyleCodeText)
 		}
-	} else if string.EqualityByByteValue(commandName, "scan") {
+	} else if commandCode == TermCommandCodeScan {
 		TermOutputPrintFon(termState, windowState, "scanning the relay mesh...", TermLineStyleCodeAccent)
 		for relayIndex := 0; relayIndex < len(cxosrelay.RelayNames); relayIndex++ {
 			TermOutputPrintFon(termState, windowState, sprintf("  %s %s  port 7 open", cxosrender.RenderTextCutToColumnsFof(sprintf("%s          ", cxosrelay.RelayNames[relayIndex]), 9), cxosrelay.RelayAddressTexts[relayIndex]), TermLineStyleCodeText)
 		}
-	} else if string.EqualityByByteValue(commandName, "exit") {
+	} else if commandCode == TermCommandCodeExit {
 		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeClose, windowGid, 0, 0)
-	} else if string.EqualityByByteValue(commandName, "reboot") {
+	} else if commandCode == TermCommandCodeReboot {
 		termState.termRestartRequested = true
 	} else {
 		TermOutputPrintFon(termState, windowState, sprintf("%s: command not found, try help", commandName), TermLineStyleCodeError)

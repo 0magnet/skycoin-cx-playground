@@ -3,6 +3,6 @@ package cxospulse
 // PulseState is the state of PULSE, the system monitor.
 type PulseState struct {
 	pulseLastRedrawSeconds f64
-	pulseTaskBarFrameRateText str
+	pulseTaskBarFrameRateTextBytes []ui8
 	pulseTaskBarFrameRatePerSecond i32
 }

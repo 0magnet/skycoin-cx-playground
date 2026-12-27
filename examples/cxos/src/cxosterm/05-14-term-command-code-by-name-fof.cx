@@ -1,0 +1,14 @@
+package cxosterm
+
+import "sys/string"
+
+func TermCommandCodeByNameFof(commandName str) (commandCode i32) {
+	global TermCommandNames
+	commandCode = TermCommandCodeUnknown
+	for nameIndex := 0; nameIndex < len(TermCommandNames); nameIndex++ {
+		if string.EqualityByByteValue(commandName, TermCommandNames[nameIndex]) {
+			commandCode = nameIndex
+			return
+		}
+	}
+}

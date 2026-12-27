@@ -25,5 +25,5 @@ func TermContentDrawFon(renderState *cxosrender.RenderState, termState *TermStat
 		lineTop = lineTop + 16.0
 	}
 	cxosrender.RenderColorSetFon(0.45, 0.75, 1.0, 1.0)
-	cxosrender.RenderTextDrawFon(renderState, TermInputRowTextFof(termState, windowState, windowGid), 8.0, lineTop, 2.0)
+	cxosrender.RenderTextDrawFon(renderState, termState.termInputRowText, 8.0, lineTop, 2.0)
 }
