@@ -1,0 +1,5 @@
+contains name.txt demo.zip
+exit remove 0
+exit loaded 0
+contains loaded.stdout picked
+contains loaded.stdout Hello, CX!

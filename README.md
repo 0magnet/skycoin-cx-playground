@@ -211,6 +211,7 @@ folder and the skycoin-cx-playground-android files.
 | `workstation-desk` | the workstation runs cx from websh: several files and packages, a pipe, exit codes, file IO, an image, zip and unzip, and a CX HTTP server that a CX client, the page and the netscrape window reach over vnet |
 | `workstation-editors` | two editor windows open at the same time each close when their own editor quits |
 | `workstation-native-compare` | programs of skycoin-cx tests/functional/ give the same output, errors and exit status in the workstation shell as the native cx |
+| `workstation-project` | the menu entries download a folder as a zip file and load it back with a second file |
 | `workstation-worker-interrupt-stdin` | cx runs in a Worker: an endless loop leaves the page working and Ctrl+C stops it with status 130, and lines typed in the terminal reach `read()` until Ctrl+D |
 
 `browsertest/microagent-tests.sh` writes the micro agent folders from the
@@ -226,6 +227,19 @@ manager, websh's editor and the [netscrape](https://github.com/0magnet/netscrape
 browser, all on bottle's jsfs. It is `web/cmd/cxdesk`, built into
 `cxdesk.wasm`, with `cx-core.wasm` and `cx-core-image.wasm`, the cores of
 skycoin-cx that run what `cx build` makes.
+
+The code is in packages of the `web` module. A package imports only packages
+with a lower number, and `web/cmd/cxdesk` holds the state, registers the apps
+and starts them.
+
+| Package | Holds |
+| --- | --- |
+| `n001_page` | every call to the JavaScript of the page |
+| `n002_filesystem` | the file functions, on afero |
+| `n003_shell` | the shell and its commands, on websh |
+| `n004_window` | the desk and its windows, on desk and winbox |
+| `n005_terminal`, `n006_editor`, `n007_browser` | the windows of these names |
+| `n008_project` | zip files, and folders to and from the computer of the person |
 
 - `cx`, `cx-core`, `cx-core-image` and `cxcorefile` are programs in `/bin`,
   fetched the first time they run. `cx main.cx lib.cx`, `cx folder`, `cx
