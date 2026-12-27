@@ -12,6 +12,7 @@ import (
 	"context"
 	"errors"
 	"path"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall/js"
@@ -30,13 +31,15 @@ import (
 const workstationHome = "/home/user"
 
 // workstationEnvironment is the environment of every shell.
-var workstationEnvironment = []string{
-	"PATH=/bin",
-	"HOME=" + workstationHome,
-	"USER=user",
-	"HOSTNAME=cx",
-	"CXPATH=" + workstationHome + "/.cx",
-	"EDITOR=edit",
+func workstationEnvironment() []string {
+	return []string{
+		"PATH=/bin",
+		"HOME=" + workstationHome,
+		"USER=user",
+		"HOSTNAME=cx",
+		"CXPATH=" + workstationHome + "/.cx",
+		"EDITOR=edit",
+	}
 }
 
 // workstationGreeting is written once in each new terminal.
@@ -45,15 +48,13 @@ const workstationGreeting = "CX workstation. cx is on the PATH: try  cd examples
 
 // terminalPane is a websh shell in a desk window.
 type terminalPane struct {
+	state   *workstationState
 	session *web.Session
-	// command runs once the shell is up, and onExit closes the window when
-	// the shell exits. The editor window uses both.
+	// command runs once the shell is up, and onExit gets the element of the
+	// pane when the shell exits. The editor window uses both.
 	command string
-	onExit  func()
+	onExit  func(element js.Value)
 }
-
-// terminalPanes is every open terminal, oldest first, for __cxdeskSubmit.
-var terminalPanes []*terminalPane
 
 func (pane *terminalPane) Mount(element js.Value) error {
 	greeting := workstationGreeting
@@ -64,12 +65,12 @@ func (pane *terminalPane) Mount(element js.Value) error {
 		FS:        afero.NewOsFs(),
 		Host:      "cx",
 		Greeting:  greeting,
-		Env:       workstationEnvironment,
+		Env:       workstationEnvironment(),
 		NoWebGL:   true,
 		OffThread: programOffThread,
 		OnExit: func() {
 			if pane.onExit != nil {
-				pane.onExit()
+				pane.onExit(element)
 			}
 		},
 	})
@@ -77,7 +78,7 @@ func (pane *terminalPane) Mount(element js.Value) error {
 		return err
 	}
 	pane.session = session
-	terminalPanes = append(terminalPanes, pane)
+	pane.state.terminalPanes = append(pane.state.terminalPanes, pane)
 	if pane.command != "" {
 		session.Submit(pane.command)
 	}
@@ -85,12 +86,7 @@ func (pane *terminalPane) Mount(element js.Value) error {
 }
 
 func (pane *terminalPane) Close() {
-	for i, open := range terminalPanes {
-		if open == pane {
-			terminalPanes = append(terminalPanes[:i], terminalPanes[i+1:]...)
-			break
-		}
-	}
+	pane.state.terminalPanes = slices.DeleteFunc(pane.state.terminalPanes, func(open *terminalPane) bool { return open == pane })
 	if pane.session != nil {
 		pane.session.Close()
 		pane.session = nil
@@ -102,42 +98,39 @@ func shellQuote(text string) string {
 	return "'" + strings.ReplaceAll(text, "'", `'\''`) + "'"
 }
 
-// editorPaneOpening is the editor pane being opened, so the launcher can
-// hand it its window once desk.LaunchOpts returns one.
-var editorPaneOpening *terminalPane
+// windowOfElementClose closes the window that holds element, if it is open.
+func windowOfElementClose(element js.Value) {
+	for _, window := range winbox.Stack() {
+		if window.DOM.Truthy() && window.DOM.Call("contains", element).Bool() {
+			go window.Close(true)
+			return
+		}
+	}
+}
 
 // editorOpen opens filePath in websh's editor in a window of its own, which
 // closes when the editor quits.
 func editorOpen(filePath string) error {
-	window, err := desk.LaunchOpts("editor-window", desk.Options{Title: "edit " + path.Base(filePath)}, filePath)
-	if err != nil {
-		return err
-	}
-	pane := editorPaneOpening
-	editorPaneOpening = nil
-	if pane != nil && window != nil {
-		pane.onExit = func() { go window.Close(true) }
-	}
-	return nil
+	_, err := desk.LaunchOpts("editor-window", desk.Options{Title: "edit " + path.Base(filePath)}, filePath)
+	return err
 }
-
-// browserMountCount numbers the browser windows' mount elements.
-var browserMountCount int
 
 // browserPane is a netscrape window. netscrape.wasm is a program of its own,
 // fetched the first time a browser window opens.
 type browserPane struct {
+	state    *workstationState
 	startURL string
 	process  js.Value
 }
 
 func (pane *browserPane) Mount(element js.Value) error {
-	browserMountCount++
-	mountID := "cxdesk-browser-" + strconv.Itoa(browserMountCount)
+	pane.state.browserMountCount++
+	mountID := "cxdesk-browser-" + strconv.Itoa(pane.state.browserMountCount)
 	mount := js.Global().Get("document").Call("createElement", "div")
 	mount.Set("id", mountID)
 	mount.Get("style").Set("cssText", "position:absolute;inset:0")
 	element.Call("appendChild", mount)
+	// netscrape reads its first address only from this name of the page.
 	if pane.startURL != "" {
 		js.Global().Set("__netscrapeStart", pane.startURL)
 	} else {
@@ -203,7 +196,7 @@ type shellRunResult struct {
 // running, as it would in a terminal.
 func shellRunHeadless(directory, line, stdin string) *shellRunResult {
 	result := &shellRunResult{}
-	headless, err := shell.New(afero.NewOsFs(), strings.NewReader(stdin), &result.stdout, &result.stderr, workstationEnvironment...)
+	headless, err := shell.New(afero.NewOsFs(), strings.NewReader(stdin), &result.stdout, &result.stderr, workstationEnvironment()...)
 	if err != nil {
 		result.stderr.WriteString(err.Error())
 		result.code = 126
@@ -227,6 +220,7 @@ func shellRunHeadless(directory, line, stdin string) *shellRunResult {
 }
 
 func main() {
+	state := &workstationState{}
 	document := js.Global().Get("document")
 	winbox.InjectCSS()
 	if root := document.Call("getElementById", "desktop"); root.Truthy() {
@@ -246,7 +240,7 @@ func main() {
 		Width:  820,
 		Height: 500,
 		NewTab: true,
-		Open:   func([]string) (desk.Pane, error) { return &terminalPane{}, nil },
+		Open:   func([]string) (desk.Pane, error) { return &terminalPane{state: state}, nil },
 	})
 	desk.Register(desk.App{
 		Name:   "files",
@@ -283,9 +277,7 @@ func main() {
 			if len(args) == 0 {
 				return nil, errors.New("editor: no file")
 			}
-			pane := &terminalPane{command: "edit " + shellQuote(args[0]) + "; exit"}
-			editorPaneOpening = pane
-			return pane, nil
+			return &terminalPane{state: state, command: "edit " + shellQuote(args[0]) + "; exit", onExit: windowOfElementClose}, nil
 		},
 	})
 	desk.Register(desk.App{
@@ -295,7 +287,7 @@ func main() {
 		Width:  760,
 		Height: 520,
 		Open: func(args []string) (desk.Pane, error) {
-			pane := &browserPane{}
+			pane := &browserPane{state: state}
 			if len(args) > 0 {
 				pane.startURL = args[0]
 			}
@@ -330,7 +322,7 @@ func main() {
 	}
 
 	js.Global().Set("__cxdeskSubmit", js.FuncOf(func(_ js.Value, arguments []js.Value) any {
-		for _, pane := range terminalPanes {
+		for _, pane := range state.terminalPanes {
 			if pane.session != nil && pane.command == "" && len(arguments) > 0 {
 				pane.session.Submit(arguments[0].String())
 				break
