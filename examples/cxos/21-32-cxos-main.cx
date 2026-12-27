@@ -5,6 +5,7 @@ import "cxosrender"
 import "cxostrace"
 import "cxosbeveldesk"
 import "cxosbootscreen"
+import "cxoscontrol"
 import "sys/gl"
 import "sys/glfw"
 import "sys/string"
@@ -24,8 +25,9 @@ func main() {
 		CxosReplayRunFon(cxosState, cxostext.FilePath{filePathText: CommandLineArgumentTextFof(3)})
 		return
 	}
-	// A replay returns above, so it starts no chat process.
+	// A replay returns above, so it starts no chat process and no agent.
 	cxosState.skychatState.skychatProcessAllowed = true
+	cxosState.controlState.controlAllowed = true
 	cxosState.inputState.inputRecording = string.EqualityByByteValue(modeText, "record")
 	glfw.Init()
 	var glfwWindowIdentifier i32 = glfw.CreateWindow(screenWidth, screenHeight, "DEEPLINE")
@@ -53,7 +55,10 @@ func main() {
 		cxosState.tickTimeSeconds = glfw.GetTime()
 		cxosState.tickUnixSeconds = time.UnixMilli() / 1000L
 		glfw.PollEvents()
+		cxoscontrol.ControlCommandReceiveFon(&cxosState.controlState, cxosState.tickTimeSeconds)
+		CxosControlCommandRunFon(cxosState)
 		CxosTickUpdateFon(cxosState)
+		CxosControlAnswerFon(cxosState)
 		cxosrender.RenderSurfaceTexturesUpdateFon(&cxosState.renderState)
 		if cxosState.bootScreenState.bootScreenActive {
 			cxosbootscreen.BootScreenFrameDrawFon(&cxosState.renderState, &cxosState.bootScreenState, &cxosState.screenState, cxosState.tickTimeSeconds)

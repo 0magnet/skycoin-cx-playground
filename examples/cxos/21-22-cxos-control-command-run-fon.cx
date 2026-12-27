@@ -1,0 +1,34 @@
+package main
+
+import "cxoscontrol"
+import "cxoswindow"
+
+// CxosControlCommandRunFon turns the command of the agent into input events, so
+// a recording has them and a replay does the same.
+func CxosControlCommandRunFon(cxosState *CxosState) {
+	if !cxosState.controlState.controlCommandWaiting || cxosState.bootScreenState.bootScreenActive {
+		return
+	}
+	var windowState *cxoswindow.WindowState = &cxosState.windowState
+	var controlCommand *cxoscontrol.ControlCommand = &cxosState.controlState.controlCommand
+	if controlCommand.controlOperationCode == cxoscontrol.ControlOperationCodeWindowOpen {
+		var appIndex i32 = cxoscontrol.ControlAppIndexByNameFof(windowState, controlCommand.controlApplicationText)
+		if appIndex >= 0 {
+			InputEventAddFon(&cxosState.inputState, InputEvent{inputEventCode: InputEventCodeWindowOpen, inputEventWindowGid: windowState.windowAppGids[appIndex]})
+		}
+		return
+	}
+	var windowGid cxoswindow.WindowGid = cxoscontrol.ControlWindowGidFof(windowState, controlCommand.controlWindowText)
+	cxosState.controlState.controlWindowGid = windowGid
+	if !cxoswindow.WindowGidLiveFof(windowState, windowGid) {
+		return
+	}
+	if controlCommand.controlOperationCode == cxoscontrol.ControlOperationCodeWindowClose {
+		InputEventAddFon(&cxosState.inputState, InputEvent{inputEventCode: InputEventCodeWindowClose, inputEventWindowGid: windowGid})
+	} else if controlCommand.controlOperationCode == cxoscontrol.ControlOperationCodeWindowFocus {
+		InputEventAddFon(&cxosState.inputState, InputEvent{inputEventCode: InputEventCodeWindowOpen, inputEventWindowGid: windowGid})
+	} else if controlCommand.controlOperationCode == cxoscontrol.ControlOperationCodeWindowMove {
+		InputEventAddFon(&cxosState.inputState, InputEvent{inputEventCode: InputEventCodeWindowOpen, inputEventWindowGid: windowGid})
+		InputEventAddFon(&cxosState.inputState, InputEvent{inputEventCode: InputEventCodeWindowMove, inputEventX: controlCommand.controlPositionX, inputEventY: controlCommand.controlPositionY})
+	}
+}

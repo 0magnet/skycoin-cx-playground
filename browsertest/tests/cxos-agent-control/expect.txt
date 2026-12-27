@@ -1,0 +1,19 @@
+contains ask.txt The agent wants to write a new file: /home/cx/agent-hello.cx
+contains moved.txt term at x 120 y 160
+contains ask-program.txt cx agent-hello.cx
+contains talk.txt tool window open terminal
+contains talk.txt tool window move terminal 120 160
+contains talk.txt tool file write /home/cx/agent-hello.cx
+contains talk.txt tool program run cx agent-hello.cx
+contains talk.txt Hello from the agent
+contains talk.txt DEEPLINE term
+contains talk.txt tool window close terminal
+contains talk.txt agent This was an example with fixed steps
+lacks left.txt  term at
+contains closed.txt Error: no such window is open
+contains secret.txt the agent may not use this folder
+contains secret.txt key (secret key hidden)
+contains secret.txt Error: the messages of SKYCHAT are private
+lacks secret.txt 00112233445566778899
+contains flags.txt Error: DEEPLINE runs only cx with its files
+lacks log.txt error

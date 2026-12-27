@@ -180,4 +180,7 @@
 1241 press 0 0
 1241 release 0 0
 1245 key 65 0
+1250 windowopen 2 1
+1252 windowmove 500 100
+1255 windowclose 1 1
 1281 end

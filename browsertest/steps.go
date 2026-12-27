@@ -749,14 +749,14 @@ func (r *stepRunner) stepShell(name, cwd, command string) error {
 	}
 	err := r.conn.cdpEvaluate(r.ctx, `(async () => {
 		jsfs.mkdirp(`+jsString(cwd)+`);
-		const r = await window.__cxdeskExec(`+jsString(cwd)+`, `+jsString(r.expand(command))+`, "");
+		const r = await deskControl({operation: "program_run", directory: `+jsString(cwd)+`, command: `+jsString(r.expand(command))+`});
 		const b64 = (s) => {
 			const p = new TextEncoder().encode(s);
 			let t = "";
 			for (let i = 0; i < p.length; i += 32768) t += String.fromCharCode.apply(null, p.subarray(i, i + 32768));
 			return btoa(t);
 		};
-		return {code: r.code, stdout: b64(r.stdout), stderr: b64(r.stderr)};
+		return {code: r.exitCode, stdout: b64(r.stdout), stderr: b64(r.stderr)};
 	})()`, &res)
 	if err != nil {
 		return err

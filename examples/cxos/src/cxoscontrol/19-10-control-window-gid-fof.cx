@@ -1,0 +1,26 @@
+package cxoscontrol
+
+import "cxostext"
+import "cxoswindow"
+
+// ControlWindowGidFof returns the open window with the number in windowText,
+// or the top open window of the app of that name, or none.
+func ControlWindowGidFof(windowState *cxoswindow.WindowState, windowText str) (windowGid cxoswindow.WindowGid) {
+	var windowNumber i32
+	var numberValid bool
+	windowNumber, numberValid = cxostext.DecimalNumberFof(windowText)
+	var appIndex i32 = -1
+	if !numberValid {
+		appIndex = ControlAppIndexByNameFof(windowState, windowText)
+	}
+	for stackIndex := windowState.windowStackCount - 1; stackIndex >= 0; stackIndex-- {
+		var stackGid cxoswindow.WindowGid = windowState.windowStackGids[stackIndex]
+		var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[stackGid.windowIndex]
+		if windowDef.windowOpen && windowDef.windowDeskCode == cxoswindow.DeskCodeDeepline {
+			if (numberValid && stackGid.windowIndex + 1 == windowNumber) || (!numberValid && windowDef.windowAppIndex == appIndex) {
+				windowGid = stackGid
+				return
+			}
+		}
+	}
+}

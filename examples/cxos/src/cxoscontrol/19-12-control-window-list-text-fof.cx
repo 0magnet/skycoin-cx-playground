@@ -1,0 +1,20 @@
+package cxoscontrol
+
+import "cxoswindow"
+
+// ControlWindowListTextFof lists the open windows, the bottom one first, and
+// the apps.
+func ControlWindowListTextFof(windowState *cxoswindow.WindowState) (listText str) {
+	for stackIndex := 0; stackIndex < windowState.windowStackCount; stackIndex++ {
+		var stackGid cxoswindow.WindowGid = windowState.windowStackGids[stackIndex]
+		var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[stackGid.windowIndex]
+		if windowDef.windowOpen && windowDef.windowDeskCode == cxoswindow.DeskCodeDeepline {
+			listText = sprintf("%s%s\n", listText, ControlWindowRowTextFof(windowState, stackGid))
+		}
+	}
+	listText = sprintf("%sapplications: terminal files", listText)
+	for appIndex := cxoswindow.AppIndexPulse; appIndex < cxoswindow.AppIndexJotter; appIndex++ {
+		var appGid cxoswindow.WindowGid = windowState.windowAppGids[appIndex]
+		listText = sprintf("%s %s", listText, windowState.windowMgn.windowDefs[appGid.windowIndex].windowAppName)
+	}
+}

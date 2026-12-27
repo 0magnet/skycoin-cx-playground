@@ -1,0 +1,36 @@
+# The agent runs with recorded steps and no window of its own. It opens a
+# terminal, moves it, writes and runs a program, reads the terminal and closes
+# it. A person allows the write and the program.
+open /desk.html
+wait-eval window.cxdeskReady === true
+eval deskControl({operation: "window_close", window: "terminal"})
+eval agentService.exampleStart(); 0
+wait-eval document.querySelector("#agent-permission") !== null
+eval-save ask document.querySelector("#agent-permission").innerText
+eval deskControl({operation: "window_list"}).then((result) => { window.moved = result.text; })
+eval-save moved window.moved
+# A script of the page cannot answer for the person.
+eval document.querySelector("#agent-permission button").click()
+eval-save scripted document.querySelector("#agent-permission") !== null
+click #agent-permission button[data-answer="yes"]
+wait-eval (document.querySelector("#agent-permission")?.innerText || "").includes("run a program")
+eval-save ask-program document.querySelector("#agent-permission").innerText
+click #agent-permission button[data-answer="yes"]
+wait-eval !agentService.view().running
+eval-save talk agentService.view().talk.map((entry) => entry.kind + " " + entry.text).join("\n")
+eval deskControl({operation: "window_list"}).then((result) => { window.left = result.text; })
+eval-save left window.left
+shell program /home/user cat agent-hello.cx
+# The user refuses to have an own file replaced, and it stays as it was.
+eval jsfs.writeFile("/home/user/mine.txt", "my text"); agentService.start('[[tool desktop {"operation":"file_write","path":"mine.txt","content":"other"}]]'); 0
+wait-eval document.querySelector("#agent-permission") !== null
+eval-save ask-replace document.querySelector("#agent-permission").innerText
+click #agent-permission button[data-answer="no"]
+wait-eval !agentService.view().running
+eval-save refused agentService.view().talk.map((entry) => entry.kind + " " + entry.text).join("\n")
+shell mine /home/user cat mine.txt
+# Paths out of the home folder, by dots or by a link, and other input is refused.
+eval jsfs.sync.symlink("/bin", "/home/user/outside")
+eval agentService.start('[[tool desktop {"operation":"file_read","path":"../../bin/cx"}]] [[tool desktop {"operation":"file_write","path":"outside/cx","content":"x"}]] [[tool desktop {"operation":"window_open","application":"project-load"}]] [[tool desktop {"operation":"window_open","application":"browser","path":"http://example.com/?q=1"}]] [[tool desktop {"operation":"format_disk"}]]'); 0
+wait-eval !agentService.view().running
+eval-save outside agentService.view().talk.slice(-12).map((entry) => entry.kind + " " + entry.text).join("\n")

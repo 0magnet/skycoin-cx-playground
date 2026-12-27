@@ -1,0 +1,8 @@
+package cxosjotter
+
+func JotterContentTextFof(jotterState *JotterState) (contentText str) {
+	contentText = "Jotter"
+	for lineIndex := 0; lineIndex < len(jotterState.jotterLines); lineIndex++ {
+		contentText = sprintf("%s\n%s", contentText, jotterState.jotterLines[lineIndex].textLineText)
+	}
+}

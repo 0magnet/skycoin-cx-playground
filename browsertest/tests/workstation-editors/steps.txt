@@ -3,7 +3,7 @@
 open /desk.html
 wait-eval window.cxdeskReady === true
 shell seed /home/user echo first text > first.txt; echo second text > second.txt
-eval __cxdeskOpen("viewer", "/home/user/first.txt"); __cxdeskOpen("viewer", "/home/user/second.txt")
+eval deskControl({operation: "window_open", application: "viewer", argument: "/home/user/first.txt"}); deskControl({operation: "window_open", application: "viewer", argument: "/home/user/second.txt"})
 wait-eval document.body.innerText.includes("first text") && document.body.innerText.includes("second text")
 screenshot two
 key ctrl+q
@@ -17,7 +17,7 @@ key ctrl+q
 wait-eval ![...document.querySelectorAll(".wb-title")].some((t) => t.textContent.startsWith("edit"))
 shell first /home/user cat first.txt second.txt
 # An editor that is not opened through the viewer closes in the same way.
-eval __cxdeskOpen("editor-window", "/home/user/second.txt")
+eval deskControl({operation: "window_open", application: "editor-window", argument: "/home/user/second.txt"})
 wait-eval document.body.innerText.includes("second text")
 wait 500
 key ctrl+q

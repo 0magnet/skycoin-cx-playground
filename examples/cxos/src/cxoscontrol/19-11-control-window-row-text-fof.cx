@@ -1,0 +1,12 @@
+package cxoscontrol
+
+import "cxoswindow"
+
+// ControlWindowRowTextFof is one line about a window.
+func ControlWindowRowTextFof(windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid) (rowText str) {
+	var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[windowGid.windowIndex]
+	rowText = sprintf("window %d %s at x %d y %d, width %d height %d", windowGid.windowIndex + 1, windowDef.windowAppName, windowDef.windowPositionX, windowDef.windowPositionY, windowDef.windowWidth, windowDef.windowHeight)
+	if cxoswindow.WindowGidEqualFof(windowGid, cxoswindow.WindowFocusedGidFof(windowState, cxoswindow.DeskCodeDeepline)) {
+		rowText = sprintf("%s, focused", rowText)
+	}
+}

@@ -1,0 +1,16 @@
+package cxoscontrol
+
+import "cxoswindow"
+import "sys/string"
+
+// ControlAppIndexByNameFof returns the app of a name, or -1. The names
+// terminal and files are the same on the CX Workstation.
+func ControlAppIndexByNameFof(windowState *cxoswindow.WindowState, appName str) (appIndex i32) {
+	if string.EqualityByByteValue(appName, "terminal") {
+		appIndex = cxoswindow.AppIndexTerm
+	} else if string.EqualityByByteValue(appName, "files") {
+		appIndex = cxoswindow.AppIndexVault
+	} else {
+		appIndex = cxoswindow.AppIndexByNameFof(windowState, appName)
+	}
+}

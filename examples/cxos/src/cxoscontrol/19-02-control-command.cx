@@ -1,0 +1,12 @@
+package cxoscontrol
+
+// ControlCommand is one change or one look that the agent asks for.
+// controlWindowText is the number of a window or the name of an app.
+type ControlCommand struct {
+	controlCommandNumber i32
+	controlOperationCode i32
+	controlWindowText str
+	controlApplicationText str
+	controlPositionX i32
+	controlPositionY i32
+}

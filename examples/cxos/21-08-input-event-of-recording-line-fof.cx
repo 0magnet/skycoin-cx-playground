@@ -1,5 +1,6 @@
 package main
 
+import "cxostext"
 import "sys/string"
 
 // InputEventOfRecordingLineFof reads TICK NAME NUMBER NUMBER. The event code is
@@ -25,7 +26,7 @@ func InputEventOfRecordingLineFof(lineText str) (tickNumber i32, inputEvent Inpu
 	if len(words) < 2 {
 		return
 	}
-	tickNumber, tickNumberValid = DecimalNumberFof(words[0])
+	tickNumber, tickNumberValid = cxostext.DecimalNumberFof(words[0])
 	if tickNumberValid && len(words) == 2 && string.EqualityByByteValue(words[1], "end") {
 		inputEvent.inputEventCode = -1
 		return
@@ -33,8 +34,8 @@ func InputEventOfRecordingLineFof(lineText str) (tickNumber i32, inputEvent Inpu
 	if len(words) != 4 {
 		return
 	}
-	firstNumber, firstNumberValid = DecimalNumberFof(words[2])
-	secondNumber, secondNumberValid = DecimalNumberFof(words[3])
+	firstNumber, firstNumberValid = cxostext.DecimalNumberFof(words[2])
+	secondNumber, secondNumberValid = cxostext.DecimalNumberFof(words[3])
 	if !tickNumberValid || !firstNumberValid || !secondNumberValid {
 		return
 	}
@@ -43,9 +44,17 @@ func InputEventOfRecordingLineFof(lineText str) (tickNumber i32, inputEvent Inpu
 			inputEvent.inputEventCode = nameIndex
 		}
 	}
-	if inputEvent.inputEventCode == InputEventCodeMouseMove {
+	if inputEvent.inputEventCode == InputEventCodeMouseMove || inputEvent.inputEventCode == InputEventCodeWindowMove {
 		inputEvent.inputEventX = firstNumber
 		inputEvent.inputEventY = secondNumber
+	} else if inputEvent.inputEventCode == InputEventCodeWindowOpen || inputEvent.inputEventCode == InputEventCodeWindowClose {
+		// A generation above 0 with an index out of range would end the program.
+		if firstNumber < 0 || firstNumber > 31 {
+			inputEvent.inputEventCode = InputEventCodeCount
+			return
+		}
+		inputEvent.inputEventWindowGid.windowIndex = firstNumber
+		inputEvent.inputEventWindowGid.windowGeneration = secondNumber
 	} else {
 		inputEvent.inputEventKeyCode = firstNumber
 		inputEvent.inputEventModifierKeyBits = secondNumber

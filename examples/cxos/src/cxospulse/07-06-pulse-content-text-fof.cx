@@ -1,0 +1,8 @@
+package cxospulse
+
+import "cxostext"
+import "cxosrender"
+
+func PulseContentTextFof(frameStatisticsState *cxosrender.FrameStatisticsState, tickTimeSeconds f64) (contentText str) {
+	contentText = sprintf("%d frames per second\nuptime %s", frameStatisticsState.frameRatePerSecond, cxostext.ClockUptimeTextFof(tickTimeSeconds))
+}

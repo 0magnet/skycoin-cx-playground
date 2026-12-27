@@ -1,0 +1,33 @@
+package main
+
+import "cxoswindow"
+import "cxosterm"
+import "cxosvault"
+import "cxospulse"
+import "cxostrace"
+import "cxosabout"
+import "cxosjotter"
+
+// AppContentTextFof is the content of a window as lines of text, for the agent.
+// SKYCHAT gives none, as its messages are private.
+func AppContentTextFof(cxosState *CxosState, windowGid cxoswindow.WindowGid) (contentText str, allowed bool) {
+	var windowState *cxoswindow.WindowState = &cxosState.windowState
+	var appIndex i32 = windowState.windowMgn.windowDefs[windowGid.windowIndex].windowAppIndex
+	allowed = appIndex != cxoswindow.AppIndexSkychat
+	if appIndex == cxoswindow.AppIndexTerm {
+		contentText = cxosterm.TermContentTextFof(&cxosState.termState, windowState, windowGid)
+	} else if appIndex == cxoswindow.AppIndexVault {
+		contentText = cxosvault.VaultContentTextFof(&cxosState.vaultState, windowGid)
+	} else if appIndex == cxoswindow.AppIndexPulse {
+		contentText = cxospulse.PulseContentTextFof(&cxosState.frameStatisticsState, cxosState.tickTimeSeconds)
+	} else if appIndex == cxoswindow.AppIndexTrace {
+		contentText = cxostrace.TraceRouteTextFof(&cxosState.traceState)
+	} else if appIndex == cxoswindow.AppIndexAbout {
+		contentText = cxosabout.AboutContentTextFof()
+	} else if appIndex == cxoswindow.AppIndexBevelDesk {
+		contentText = "BevelDesk"
+		if windowState.windowMgn.windowDefs[windowState.windowAppGids[cxoswindow.AppIndexJotter].windowIndex].windowOpen {
+			contentText = cxosjotter.JotterContentTextFof(&cxosState.jotterState)
+		}
+	}
+}

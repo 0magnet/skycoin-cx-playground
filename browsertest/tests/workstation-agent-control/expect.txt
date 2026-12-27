@@ -1,0 +1,24 @@
+contains ask.txt The agent wants to write a new file: /home/user/agent-hello.cx
+contains ask.txt Hello from the agent
+contains moved.txt "terminal" at x 120 y 160
+contains scripted.txt true
+contains ask-program.txt cx agent-hello.cx
+contains talk.txt tool window open terminal
+contains talk.txt tool window move terminal 120 160
+contains talk.txt tool file write /home/user/agent-hello.cx
+contains talk.txt tool program run cx agent-hello.cx
+contains talk.txt Hello from the agent
+contains talk.txt tool screen text terminal
+contains talk.txt CX workstation
+contains talk.txt tool window close terminal
+contains talk.txt agent This was an example with fixed steps
+lacks left.txt "terminal"
+contains program.stdout Hello from the agent
+contains ask-replace.txt The agent wants to replace your file: /home/user/mine.txt (7 bytes)
+contains refused.txt result Error: the user refused this
+contains mine.stdout my text
+contains outside.txt Error: the path is not below the home folder /home/user
+contains outside.txt Error: the path goes through a link
+contains outside.txt Error: the applications are
+contains outside.txt Error: browser takes no path
+contains outside.txt Error: there is no operation format_disk

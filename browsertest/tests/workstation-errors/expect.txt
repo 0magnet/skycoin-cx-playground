@@ -5,8 +5,8 @@ exit good 0
 contains good.stdout good
 contains boxes.txt save project: 
 contains boxes.txt no-such-folder
-contains boxes.txt open editor-window: no file to edit
-contains boxes.txt no-such-app
+contains refused.txt true open editor-window: no file to edit
+contains refused.txt no-such-app
 contains alert.txt true
 png load
 png boxes

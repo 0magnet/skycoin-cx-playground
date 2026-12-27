@@ -6,8 +6,12 @@ const (
 	InputEventCodeMousePress
 	InputEventCodeMouseRelease
 	InputEventCodeMouseMove
+	// The agent opens or raises a window, closes it, or moves the top one.
+	InputEventCodeWindowOpen
+	InputEventCodeWindowClose
+	InputEventCodeWindowMove
 	InputEventCodeCount
 )
 
 // The name of each event in the text of a recording.
-var InputEventNames []str = []str{"key", "press", "release", "move"}
+var InputEventNames []str = []str{"key", "press", "release", "move", "windowopen", "windowclose", "windowmove"}

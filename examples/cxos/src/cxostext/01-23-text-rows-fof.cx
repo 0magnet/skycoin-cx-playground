@@ -1,0 +1,28 @@
+package cxostext
+
+import "sys/string"
+
+// TextRowsFof cuts a text into rows of columnCount characters, at a
+// space where there is one.
+func TextRowsFof(text str, columnCount i32) (rowLines []TextLine) {
+	var textLines []TextLine = TextLinesFof(text)
+	for lineIndex := 0; lineIndex < len(textLines); lineIndex++ {
+		var lineBytes []ui8 = string.BytesOfString(textLines[lineIndex].textLineText)
+		var rowStart i32 = 0
+		for len(lineBytes) - rowStart > columnCount {
+			var rowEnd i32 = rowStart + columnCount
+			for rowEnd > rowStart && lineBytes[rowEnd] != 32UB {
+				rowEnd--
+			}
+			if rowEnd == rowStart {
+				rowEnd = rowStart + columnCount
+			}
+			rowLines = append(rowLines, TextLine{textLineText: string.SubstringByByteRange(textLines[lineIndex].textLineText, rowStart, rowEnd)})
+			rowStart = rowEnd
+			if lineBytes[rowStart] == 32UB {
+				rowStart++
+			}
+		}
+		rowLines = append(rowLines, TextLine{textLineText: string.SubstringByByteRange(textLines[lineIndex].textLineText, rowStart, len(lineBytes))})
+	}
+}
