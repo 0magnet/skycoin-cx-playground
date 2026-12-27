@@ -5,26 +5,26 @@ import "cxoswindow"
 
 func VaultPreviewLoadFon(vaultState *VaultState, windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid) {
 	var vaultFolderDef *VaultFolderDef = &vaultState.vaultFolderDefs[windowGid.windowIndex]
-	var previewLineTexts []str
+	var previewLines []cxostext.TextLine
 	if vaultFolderDef.vaultSelectedEntryIndex < len(vaultFolderDef.vaultEntryNames) {
 		var entryName str = vaultFolderDef.vaultEntryNames[vaultFolderDef.vaultSelectedEntryIndex]
 		if cxostext.TextEndsWithFof(entryName, "/") {
-			var folderResult cxostext.FileResult = cxostext.FileFolderListFof(cxostext.FilePathJoinedFof(vaultFolderDef.vaultFolderPathText, entryName))
+			var folderResult cxostext.FileResult = cxostext.FileFolderListFof(cxostext.FilePathJoinedFof(vaultFolderDef.vaultFolderPath, entryName))
 			if folderResult.fileErrorCode == cxostext.FileErrorCodeNone {
-				previewLineTexts = append(previewLineTexts, sprintf("folder, %d entries", len(cxostext.TextLinesFof(folderResult.fileText))))
-				previewLineTexts = append(previewLineTexts, "click again or Enter opens it")
+				previewLines = append(previewLines, cxostext.TextLine{textLineText: sprintf("folder, %d entries", len(cxostext.TextLinesFof(folderResult.fileText)))})
+				previewLines = append(previewLines, cxostext.TextLine{textLineText: "click again or Enter opens it"})
 			} else {
-				previewLineTexts = append(previewLineTexts, folderResult.fileErrorText)
+				previewLines = append(previewLines, cxostext.TextLine{textLineText: folderResult.fileErrorText})
 			}
 		} else {
-			var readResult cxostext.FileResult = cxostext.FileReadFof(cxostext.FilePathJoinedFof(vaultFolderDef.vaultFolderPathText, entryName))
+			var readResult cxostext.FileResult = cxostext.FileReadFof(cxostext.FilePathJoinedFof(vaultFolderDef.vaultFolderPath, entryName))
 			if readResult.fileErrorCode == cxostext.FileErrorCodeNone {
-				previewLineTexts = cxostext.TextLinesFof(readResult.fileText)
+				previewLines = cxostext.TextLinesFof(readResult.fileText)
 			} else {
-				previewLineTexts = append(previewLineTexts, readResult.fileErrorText)
+				previewLines = append(previewLines, cxostext.TextLine{textLineText: readResult.fileErrorText})
 			}
 		}
 	}
-	vaultFolderDef.vaultPreviewLineTexts = previewLineTexts
+	vaultFolderDef.vaultPreviewLines = previewLines
 	cxoswindow.WindowRedrawRequestFon(windowState, windowGid)
 }

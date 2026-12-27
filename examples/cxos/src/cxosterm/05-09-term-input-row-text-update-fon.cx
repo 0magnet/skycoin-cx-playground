@@ -1,0 +1,20 @@
+package cxosterm
+
+import "cxoswindow"
+import "sys/string"
+
+// TermInputRowTextUpdateFon makes the text of the input row again after the
+// folder or the input changed, cut from the left to fit.
+func TermInputRowTextUpdateFon(termState *TermState, windowState *cxoswindow.WindowState) {
+	var termGid cxoswindow.WindowGid = windowState.windowAppGids[cxoswindow.AppIndexTerm]
+	var columnCount i32 = (windowState.windowMgn.windowDefs[termGid.windowIndex].windowWidth - 16) / 12 - 1
+	var inputRowText str = sprintf("%s%s", TermPromptTextFof(termState), termState.termInputText)
+	var inputRowLength i32 = string.ByteLength(inputRowText)
+	if inputRowLength > columnCount {
+		inputRowText = string.SubstringByByteRange(inputRowText, inputRowLength - columnCount, inputRowLength)
+		inputRowLength = columnCount
+	}
+	termState.termInputRowText = inputRowText
+	termState.termInputRowCharacterCount = inputRowLength
+	cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexTerm)
+}

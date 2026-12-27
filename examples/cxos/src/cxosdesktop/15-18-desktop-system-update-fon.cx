@@ -2,6 +2,7 @@ package cxosdesktop
 
 import "cxostext"
 import "cxoswindow"
+import "sys/string"
 
 // DesktopSystemUpdateFon follows the windows with the task bar, and makes the
 // text of the clock when the second changes.
@@ -12,6 +13,6 @@ func DesktopSystemUpdateFon(desktopState *DesktopState, windowState *cxoswindow.
 	}
 	if desktopState.desktopClockUnixSeconds != tickUnixSeconds {
 		desktopState.desktopClockUnixSeconds = tickUnixSeconds
-		desktopState.desktopClockText = cxostext.ClockTimeOfDayTextFof(tickUnixSeconds)
+		desktopState.desktopClockTextBytes = string.BytesOfString(cxostext.ClockTimeOfDayTextFof(tickUnixSeconds))
 	}
 }

@@ -12,7 +12,7 @@ func SketchFileSaveFon(sketchState *SketchState, windowState *cxoswindow.WindowS
 		}
 		pictureText = sprintf("%s%s\n", pictureText, rowText)
 	}
-	var writeResult cxostext.FileResult = cxostext.FileWriteFon(SketchFileName, pictureText)
+	var writeResult cxostext.FileResult = cxostext.FileWriteFon(cxostext.FilePath{filePathText: SketchFileName}, pictureText)
 	if writeResult.fileErrorCode == cxostext.FileErrorCodeNone {
 		sketchState.sketchStatusText = sprintf("saved ~/%s", SketchFileName)
 	} else {

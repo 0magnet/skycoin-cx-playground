@@ -1,0 +1,14 @@
+package cxostext
+
+import "sys/os"
+
+func FileReadFof(filePath FilePath) (fileResult FileResult) {
+	var fileRead bool
+	var fileText str
+	fileText, fileRead = os.ReadAllText(filePath.filePathText)
+	fileResult.fileText = fileText
+	if !fileRead {
+		fileResult.fileErrorCode = FileErrorCodeReadFailed
+		fileResult.fileErrorText = sprintf("cannot read ~/%s", filePath.filePathText)
+	}
+}

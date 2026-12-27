@@ -13,7 +13,7 @@ func TermFileWriteFon(termState *TermState, windowState *cxoswindow.WindowState,
 	}
 	var fileName str = string.SubstringByByteRange(argumentText, 0, firstSpaceIndex)
 	var lineText str = sprintf("%s\n", string.SubstringByByteRange(argumentText, firstSpaceIndex + 1, string.ByteLength(argumentText)))
-	var writeResult cxostext.FileResult = cxostext.FileWriteFon(cxostext.FilePathJoinedFof(termState.termCurrentFolderPathText, fileName), lineText)
+	var writeResult cxostext.FileResult = cxostext.FileWriteFon(cxostext.FilePathJoinedFof(termState.termCurrentFolderPath, fileName), lineText)
 	if writeResult.fileErrorCode != cxostext.FileErrorCodeNone {
 		TermOutputPrintFon(termState, windowState, sprintf("write: %s", writeResult.fileErrorText), TermLineStyleCodeError)
 		return

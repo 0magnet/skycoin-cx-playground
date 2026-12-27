@@ -1,6 +1,8 @@
 package cxosjotter
 
+import "cxostext"
+
 // JotterState is the state of Jotter, a note pad.
 type JotterState struct {
-	jotterLineTexts []str
+	jotterLines []cxostext.TextLine
 }

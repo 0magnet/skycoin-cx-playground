@@ -6,13 +6,13 @@ import "sys/string"
 // SketchFileLoadFon loads the saved picture. The grid stays empty when there is
 // no file yet, and cells that the file does not have stay white.
 func SketchFileLoadFon(sketchState *SketchState) {
-	var readResult cxostext.FileResult = cxostext.FileReadFof(SketchFileName)
+	var readResult cxostext.FileResult = cxostext.FileReadFof(cxostext.FilePath{filePathText: SketchFileName})
 	if readResult.fileErrorCode != cxostext.FileErrorCodeNone {
 		return
 	}
-	var rowTexts []str = cxostext.TextLinesFof(readResult.fileText)
-	for rowIndex := 0; rowIndex < len(rowTexts) && rowIndex < SketchGridRowCount; rowIndex++ {
-		var rowBytes []ui8 = string.BytesOfString(rowTexts[rowIndex])
+	var rowLines []cxostext.TextLine = cxostext.TextLinesFof(readResult.fileText)
+	for rowIndex := 0; rowIndex < len(rowLines) && rowIndex < SketchGridRowCount; rowIndex++ {
+		var rowBytes []ui8 = string.BytesOfString(rowLines[rowIndex].textLineText)
 		for columnIndex := 0; columnIndex < len(rowBytes) && columnIndex < SketchGridColumnCount; columnIndex++ {
 			var paletteIndex i32 = ui8.i32(rowBytes[columnIndex]) - 48
 			if paletteIndex >= 0 && paletteIndex < SketchPaletteColorCount {

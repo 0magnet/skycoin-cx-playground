@@ -1,0 +1,28 @@
+package cxosterm
+
+// The commands of TERM. Each has its name at its number in TermCommandNames.
+const (
+	TermCommandCodeHelp = iota
+	TermCommandCodeClear
+	TermCommandCodeEcho
+	TermCommandCodePwd
+	TermCommandCodeWhoami
+	TermCommandCodeUname
+	TermCommandCodeDate
+	TermCommandCodeUptime
+	TermCommandCodeLs
+	TermCommandCodeCd
+	TermCommandCodeCat
+	TermCommandCodeWrite
+	TermCommandCodeMkdir
+	TermCommandCodeRm
+	TermCommandCodeOpen
+	TermCommandCodeNew
+	TermCommandCodePs
+	TermCommandCodeScan
+	TermCommandCodeExit
+	TermCommandCodeReboot
+	TermCommandCodeUnknown
+)
+
+var TermCommandNames []str = []str{"help", "clear", "echo", "pwd", "whoami", "uname", "date", "uptime", "ls", "cd", "cat", "write", "mkdir", "rm", "open", "new", "ps", "scan", "exit", "reboot"}

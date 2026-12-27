@@ -12,13 +12,13 @@ func TermKeyPressFon(termState *TermState, windowState *cxoswindow.WindowState, 
 		TermOutputPrintFon(termState, windowState, sprintf("%s%s", TermPromptTextFof(termState), commandLineText), TermLineStyleCodeEcho)
 		termState.termInputText = ""
 		TermCommandLineRunFon(termState, windowState, windowGid, frameStatisticsState, tickTimeSeconds, tickUnixSeconds, string.TrimSurroundingWhitespace(commandLineText))
-		cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexTerm)
+		TermInputRowTextUpdateFon(termState, windowState)
 		return
 	}
 	if keyCode == cxostext.KeyCodeBackspace {
 		if inputLength > 0 {
 			termState.termInputText = string.SubstringByByteRange(termState.termInputText, 0, inputLength - 1)
-			cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexTerm)
+			TermInputRowTextUpdateFon(termState, windowState)
 		}
 		return
 	}
@@ -27,13 +27,13 @@ func TermKeyPressFon(termState *TermState, windowState *cxoswindow.WindowState, 
 			TermOutputClearFon(termState, windowState)
 		} else if keyCode == cxostext.KeyCodeLetterU {
 			termState.termInputText = ""
-			cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexTerm)
+			TermInputRowTextUpdateFon(termState, windowState)
 		}
 		return
 	}
 	var characterCode i32 = cxostext.KeyCharacterFof(keyCode, modifierKeyBits)
 	if characterCode > 0 && inputLength < 120 {
 		termState.termInputText = sprintf("%s%s", termState.termInputText, cxostext.CharacterStringFof(characterCode))
-		cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexTerm)
+		TermInputRowTextUpdateFon(termState, windowState)
 	}
 }

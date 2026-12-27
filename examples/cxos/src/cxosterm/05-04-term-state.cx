@@ -1,11 +1,15 @@
 package cxosterm
 
+import "cxostext"
+
 // TermState is the state of TERM, the console.
 type TermState struct {
-	termOutputLineTexts []str
-	termOutputLineStyleCodes []i32
+	termOutputLines []TermLine
 	termInputText str
-	termCurrentFolderPathText str
+	// The prompt and the input as the last row shows them.
+	termInputRowText str
+	termInputRowCharacterCount i32
+	termCurrentFolderPath cxostext.FilePath
 	// True after the command reboot, until main restarts the desktop.
 	termRestartRequested bool
 }

@@ -4,27 +4,27 @@ import "cxostext"
 import "cxoswindow"
 import "sys/string"
 
-func VaultFolderOpenFon(vaultState *VaultState, windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid, folderPathText str) {
+func VaultFolderOpenFon(vaultState *VaultState, windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid, folderPath cxostext.FilePath) {
 	var vaultFolderDef *VaultFolderDef = &vaultState.vaultFolderDefs[windowGid.windowIndex]
-	var folderResult cxostext.FileResult = cxostext.FileFolderListFof(folderPathText)
+	var folderResult cxostext.FileResult = cxostext.FileFolderListFof(folderPath)
 	if folderResult.fileErrorCode != cxostext.FileErrorCodeNone {
-		vaultFolderDef.vaultPreviewLineTexts = []str{folderResult.fileErrorText}
+		vaultFolderDef.vaultPreviewLines = []cxostext.TextLine{cxostext.TextLine{textLineText: folderResult.fileErrorText}}
 		cxoswindow.WindowRedrawRequestFon(windowState, windowGid)
 		cxostext.PageLogLinePrintFon(sprintf("vault %s", folderResult.fileErrorText))
 		return
 	}
 	var entryNames []str
-	if string.ByteLength(folderPathText) > 0 {
+	if string.ByteLength(folderPath.filePathText) > 0 {
 		entryNames = append(entryNames, "../")
 	}
-	var listedEntryNames []str = cxostext.TextLinesFof(folderResult.fileText)
-	for entryIndex := 0; entryIndex < len(listedEntryNames); entryIndex++ {
-		entryNames = append(entryNames, listedEntryNames[entryIndex])
+	var listedEntryLines []cxostext.TextLine = cxostext.TextLinesFof(folderResult.fileText)
+	for entryIndex := 0; entryIndex < len(listedEntryLines); entryIndex++ {
+		entryNames = append(entryNames, listedEntryLines[entryIndex].textLineText)
 	}
-	vaultFolderDef.vaultFolderPathText = folderPathText
+	vaultFolderDef.vaultFolderPath = folderPath
 	vaultFolderDef.vaultEntryNames = entryNames
 	vaultFolderDef.vaultSelectedEntryIndex = 0
 	vaultFolderDef.vaultFirstShownEntryIndex = 0
 	VaultPreviewLoadFon(vaultState, windowState, windowGid)
-	cxostext.PageLogLinePrintFon(sprintf("vault folder ~/%s, %d entries", folderPathText, len(entryNames)))
+	cxostext.PageLogLinePrintFon(sprintf("vault folder ~/%s, %d entries", folderPath.filePathText, len(entryNames)))
 }

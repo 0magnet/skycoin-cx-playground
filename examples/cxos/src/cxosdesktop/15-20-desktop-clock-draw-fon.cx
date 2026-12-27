@@ -5,5 +5,5 @@ import "cxosrender"
 // DesktopClockDrawFon draws the time at the right of the top bar.
 func DesktopClockDrawFon(renderState *cxosrender.RenderState, desktopState *DesktopState, screenState *cxosrender.ScreenState) {
 	cxosrender.RenderColorSetFon(0.5, 0.92, 1.0, 1.0)
-	cxosrender.RenderTextDrawFon(renderState, desktopState.desktopClockText, i32.f32(screenState.screenWidth - cxosrender.RenderTextWidthFof(desktopState.desktopClockText, 2) - 12), 6.0, 2.0)
+	cxosrender.RenderTextBytesDrawFon(renderState, desktopState.desktopClockTextBytes, i32.f32(screenState.screenWidth - len(desktopState.desktopClockTextBytes) * cxosrender.RenderGlyphWidth * 2 - 12), 6.0, 2.0)
 }

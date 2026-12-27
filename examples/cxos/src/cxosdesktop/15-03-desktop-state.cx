@@ -15,6 +15,6 @@ type DesktopState struct {
 	desktopLaunchMenuHoverEntryIndex i32
 	// True after RESTART DEEPLINE, until main restarts the desktop.
 	desktopRestartRequested bool
-	desktopClockText str
+	desktopClockTextBytes []ui8
 	desktopClockUnixSeconds i64
 }

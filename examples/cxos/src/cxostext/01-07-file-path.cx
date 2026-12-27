@@ -1,0 +1,7 @@
+package cxostext
+
+// FilePath is a path from the home folder, the root of what the program sees.
+// The home folder itself is "".
+type FilePath struct {
+	filePathText str
+}

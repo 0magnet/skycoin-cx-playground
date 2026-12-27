@@ -9,6 +9,7 @@ func TraceLinkStartFon(traceState *TraceState, windowState *cxoswindow.WindowSta
 	}
 	traceState.traceLinkPhaseCode = TraceLinkPhaseCodeLinked
 	traceState.traceLinkStartSeconds = tickTimeSeconds
+	traceState.traceTimerTenthsOfSecond = -1
 	traceState.traceLinkDurationSeconds = TraceLinkDurationSecondsFof(len(traceState.traceRouteRelayIndexes) - 1)
 	TraceRouteMeasureFon(traceState)
 	cxostext.PageLogLinePrintFon(sprintf("trace link %s", TraceRouteTextFof(traceState)))

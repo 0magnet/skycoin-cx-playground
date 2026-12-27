@@ -4,9 +4,9 @@ import "sys/os"
 import "sys/string"
 
 // FileWriteFon writes a new file, or replaces the text of an old one.
-func FileWriteFon(filePathText str, fileText str) (fileResult FileResult) {
+func FileWriteFon(filePath FilePath, fileText str) (fileResult FileResult) {
 	var fileWritten bool
-	var fileHandleIdentifier i32 = os.Create(filePathText)
+	var fileHandleIdentifier i32 = os.Create(filePath.filePathText)
 	if fileHandleIdentifier >= 0 {
 		fileWritten = os.WriteUI8Slice(fileHandleIdentifier, string.BytesOfString(fileText))
 		var fileClosed bool = os.Close(fileHandleIdentifier)
@@ -14,6 +14,6 @@ func FileWriteFon(filePathText str, fileText str) (fileResult FileResult) {
 	}
 	if !fileWritten {
 		fileResult.fileErrorCode = FileErrorCodeWriteFailed
-		fileResult.fileErrorText = sprintf("cannot write ~/%s", filePathText)
+		fileResult.fileErrorText = sprintf("cannot write ~/%s", filePath.filePathText)
 	}
 }

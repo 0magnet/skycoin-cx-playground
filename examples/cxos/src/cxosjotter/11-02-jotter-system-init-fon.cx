@@ -1,5 +1,8 @@
 package cxosjotter
 
+import "cxostext"
+
 func JotterSystemInitFon(jotterState *JotterState) {
-	jotterState.jotterLineTexts = []str{"Welcome to BevelDesk.", "Type here, Enter starts", "a new line.", ""}
+	jotterState.jotterLines = cxostext.TextLinesFof("Welcome to BevelDesk.\nType here, Enter starts\na new line.\n")
+	jotterState.jotterLines = append(jotterState.jotterLines, cxostext.TextLine{})
 }

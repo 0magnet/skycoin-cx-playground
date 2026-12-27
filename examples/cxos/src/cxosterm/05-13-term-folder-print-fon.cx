@@ -1,0 +1,23 @@
+package cxosterm
+
+import "cxostext"
+import "cxoswindow"
+
+func TermFolderPrintFon(termState *TermState, windowState *cxoswindow.WindowState, folderPath cxostext.FilePath) {
+	var folderResult cxostext.FileResult = cxostext.FileFolderListFof(folderPath)
+	if folderResult.fileErrorCode != cxostext.FileErrorCodeNone {
+		TermOutputPrintFon(termState, windowState, sprintf("ls: %s", folderResult.fileErrorText), TermLineStyleCodeError)
+		return
+	}
+	var entryLines []cxostext.TextLine = cxostext.TextLinesFof(folderResult.fileText)
+	if len(entryLines) == 0 {
+		TermOutputPrintFon(termState, windowState, "(empty)", TermLineStyleCodeText)
+	}
+	for entryIndex := 0; entryIndex < len(entryLines); entryIndex++ {
+		if cxostext.TextEndsWithFof(entryLines[entryIndex].textLineText, "/") {
+			TermOutputPrintFon(termState, windowState, entryLines[entryIndex].textLineText, TermLineStyleCodeAccent)
+		} else {
+			TermOutputPrintFon(termState, windowState, entryLines[entryIndex].textLineText, TermLineStyleCodeText)
+		}
+	}
+}

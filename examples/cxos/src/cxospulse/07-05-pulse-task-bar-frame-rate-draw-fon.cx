@@ -5,5 +5,5 @@ import "cxosrender"
 // PulseTaskBarFrameRateDrawFon shows the frame rate at the right of the task bar.
 func PulseTaskBarFrameRateDrawFon(renderState *cxosrender.RenderState, pulseState *PulseState, screenState *cxosrender.ScreenState) {
 	cxosrender.RenderColorSetFon(0.4, 1.0, 0.8, 1.0)
-	cxosrender.RenderTextDrawFon(renderState, pulseState.pulseTaskBarFrameRateText, i32.f32(screenState.screenWidth - cxosrender.RenderTextWidthFof(pulseState.pulseTaskBarFrameRateText, 2) - 12), i32.f32(screenState.screenHeight - 24), 2.0)
+	cxosrender.RenderTextBytesDrawFon(renderState, pulseState.pulseTaskBarFrameRateTextBytes, i32.f32(screenState.screenWidth - len(pulseState.pulseTaskBarFrameRateTextBytes) * cxosrender.RenderGlyphWidth * 2 - 12), i32.f32(screenState.screenHeight - 24), 2.0)
 }
