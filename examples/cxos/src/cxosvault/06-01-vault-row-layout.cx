@@ -1,4 +1,8 @@
 package cxosvault
 
+// The list of entries at the left. The preview shows as many rows.
+const VaultRowLeft = 8
+const VaultRowWidth = 248
+const VaultRowHeight = 18
 const VaultFirstRowTop = 54
 const VaultShownRowCount = 19

@@ -1,0 +1,10 @@
+package cxostrace
+
+// The buttons at the bottom right. Each place is counted from the right or
+// bottom edge of the window.
+const TraceButtonFromBottom = 34
+const TraceButtonLinkFromRight = 330
+const TraceButtonDropFromRight = 222
+const TraceButtonClearFromRight = 114
+const TraceButtonWidth = 96
+const TraceButtonHeight = 24

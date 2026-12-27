@@ -7,13 +7,13 @@ func TraceMousePressFon(traceState *TraceState, tickTimeSeconds f64, windowState
 	global cxosrelay.RelayNames
 	var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[windowGid.windowIndex]
 	var windowY i32 = contentY + cxoswindow.WindowTitleBarHeight
-	var buttonTop i32 = windowDef.windowHeight - 34
-	if windowY >= buttonTop && windowY < buttonTop + 24 {
-		if contentX >= windowDef.windowWidth - 330 && contentX < windowDef.windowWidth - 234 {
+	var buttonTop i32 = windowDef.windowHeight - TraceButtonFromBottom
+	if windowY >= buttonTop && windowY < buttonTop + TraceButtonHeight {
+		if contentX >= windowDef.windowWidth - TraceButtonLinkFromRight && contentX < windowDef.windowWidth - TraceButtonLinkFromRight + TraceButtonWidth {
 			TraceLinkStartFon(traceState, windowState, tickTimeSeconds)
-		} else if contentX >= windowDef.windowWidth - 222 && contentX < windowDef.windowWidth - 126 {
+		} else if contentX >= windowDef.windowWidth - TraceButtonDropFromRight && contentX < windowDef.windowWidth - TraceButtonDropFromRight + TraceButtonWidth {
 			TraceLinkDropFon(traceState, windowState, tickTimeSeconds)
-		} else if contentX >= windowDef.windowWidth - 114 && contentX < windowDef.windowWidth - 18 {
+		} else if contentX >= windowDef.windowWidth - TraceButtonClearFromRight && contentX < windowDef.windowWidth - TraceButtonClearFromRight + TraceButtonWidth {
 			TraceRouteClearFon(traceState, windowState)
 		}
 		return

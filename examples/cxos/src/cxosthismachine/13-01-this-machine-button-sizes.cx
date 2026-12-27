@@ -1,0 +1,7 @@
+package cxosthismachine
+
+// The OK button, its place counted from the right and bottom edges of the window.
+const ThisMachineButtonFromRight = 84
+const ThisMachineButtonFromBottom = 34
+const ThisMachineButtonWidth = 72
+const ThisMachineButtonHeight = 24

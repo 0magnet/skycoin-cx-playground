@@ -7,8 +7,8 @@ import "cxosrender"
 func DesktopLaunchMenuAtPointEntryIndexFof(desktopState *DesktopState, screenState *cxosrender.ScreenState, screenX i32, screenY i32) (entryIndex i32) {
 	global DesktopLaunchMenuEntryTexts
 	entryIndex = -1
-	var firstEntryTop i32 = DesktopLaunchMenuTopFof(desktopState, screenState) + 24
-	if screenX < 6 || screenX >= 6 + DesktopLaunchMenuWidth || screenY < firstEntryTop {
+	var firstEntryTop i32 = DesktopLaunchMenuTopFof(desktopState, screenState) + DesktopLaunchMenuTitleHeight
+	if screenX < DesktopLaunchMenuLeft || screenX >= DesktopLaunchMenuLeft + DesktopLaunchMenuWidth || screenY < firstEntryTop {
 		return
 	}
 	var candidateEntryIndex i32 = (screenY - firstEntryTop) / DesktopLaunchMenuEntryHeight

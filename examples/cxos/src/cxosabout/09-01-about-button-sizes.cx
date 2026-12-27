@@ -1,0 +1,7 @@
+package cxosabout
+
+// The OPEN TERM button, from the top left of the window.
+const AboutButtonLeft = 20
+const AboutButtonTop = 240
+const AboutButtonWidth = 150
+const AboutButtonHeight = 26

@@ -4,7 +4,9 @@ import "cxoswindow"
 
 func ThisMachineMousePressFon(windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid, windowX i32, windowY i32) {
 	var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[windowGid.windowIndex]
-	if windowX >= windowDef.windowWidth - 84 && windowX < windowDef.windowWidth - 12 && windowY >= windowDef.windowHeight - 34 && windowY < windowDef.windowHeight - 10 {
+	var buttonLeft i32 = windowDef.windowWidth - ThisMachineButtonFromRight
+	var buttonTop i32 = windowDef.windowHeight - ThisMachineButtonFromBottom
+	if windowX >= buttonLeft && windowX < buttonLeft + ThisMachineButtonWidth && windowY >= buttonTop && windowY < buttonTop + ThisMachineButtonHeight {
 		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeClose, windowGid, 0, 0)
 	}
 }

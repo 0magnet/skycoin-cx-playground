@@ -4,3 +4,6 @@ const DeskBevelDeskTaskBarHeight = 30
 const WindowTitleBarHeight = 24
 const DeskDeeplineTopBarHeight = 28
 const DeskDeeplineTaskBarHeight = 32
+
+// WindowCloseButtonWidth is the right end of a title bar that closes the window.
+const WindowCloseButtonWidth = 24
