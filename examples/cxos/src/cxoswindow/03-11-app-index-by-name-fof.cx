@@ -8,7 +8,7 @@ func AppIndexByNameFof(windowState *WindowState, appName str) (appIndex i32) {
 	if string.ByteLength(appName) == 0 {
 		return
 	}
-	for candidateAppIndex := 0; candidateAppIndex < AppIndexJotter; candidateAppIndex++ {
+	for candidateAppIndex := 0; candidateAppIndex < AppIndexSketch; candidateAppIndex++ {
 		var candidateGid WindowGid = windowState.windowAppGids[candidateAppIndex]
 		if string.ByteIndexOfFirstSubstring(windowState.windowMgn.windowDefs[candidateGid.windowIndex].windowAppName, appName) == 0 {
 			appIndex = candidateAppIndex

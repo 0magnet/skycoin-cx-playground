@@ -1,0 +1,39 @@
+package cxoseditor
+
+import "cxostext"
+import "sys/string"
+
+// EditorCursorKeyPressFon moves the cursor. It returns false for another key.
+func EditorCursorKeyPressFon(editorFileDef *EditorFileDef, rowCount i32, keyCode i32) (cursorKey bool) {
+	var lineLength i32 = string.ByteLength(editorFileDef.editorLines[editorFileDef.editorCursorLineIndex].textLineText)
+	cursorKey = true
+	if keyCode == cxostext.KeyCodeArrowLeft {
+		if editorFileDef.editorCursorColumn > 0 {
+			editorFileDef.editorCursorColumn--
+		} else if editorFileDef.editorCursorLineIndex > 0 {
+			editorFileDef.editorCursorLineIndex--
+			editorFileDef.editorCursorColumn = string.ByteLength(editorFileDef.editorLines[editorFileDef.editorCursorLineIndex].textLineText)
+		}
+	} else if keyCode == cxostext.KeyCodeArrowRight {
+		if editorFileDef.editorCursorColumn < lineLength {
+			editorFileDef.editorCursorColumn++
+		} else if editorFileDef.editorCursorLineIndex + 1 < len(editorFileDef.editorLines) {
+			editorFileDef.editorCursorLineIndex++
+			editorFileDef.editorCursorColumn = 0
+		}
+	} else if keyCode == cxostext.KeyCodeArrowUp {
+		editorFileDef.editorCursorLineIndex--
+	} else if keyCode == cxostext.KeyCodeArrowDown {
+		editorFileDef.editorCursorLineIndex++
+	} else if keyCode == cxostext.KeyCodePageUp {
+		editorFileDef.editorCursorLineIndex = editorFileDef.editorCursorLineIndex - rowCount
+	} else if keyCode == cxostext.KeyCodePageDown {
+		editorFileDef.editorCursorLineIndex = editorFileDef.editorCursorLineIndex + rowCount
+	} else if keyCode == cxostext.KeyCodeHome {
+		editorFileDef.editorCursorColumn = 0
+	} else if keyCode == cxostext.KeyCodeEnd {
+		editorFileDef.editorCursorColumn = lineLength
+	} else {
+		cursorKey = false
+	}
+}

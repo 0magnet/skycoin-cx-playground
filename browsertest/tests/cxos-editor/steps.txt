@@ -1,0 +1,71 @@
+# VAULT opens two files in two windows of EDITOR. The first is changed, saved
+# and closed. The second is changed and closed without a save, which takes two
+# tries and leaves the file as it was.
+open /os.html
+wait-text #log boot
+eval jsfs.writeFile("/home/cx/1.txt", Array.from({length: 60}, (_, index) => "line " + (index + 1)).join("\n") + "\n"); jsfs.writeFile("/home/cx/2.txt", "\tsecond file\n")
+key Enter
+wait 500
+eval window.control = (command) => window.osControl(command).then((text) => { window.answer = text; }, (error) => { window.answer = "Error: " + error.message; })
+click-at #cxfx-canvas 64 150
+wait-text #log vault folder ~/,
+key Enter
+wait-text #log editor open ~/1.txt
+wait 500
+# The cursor goes to line 60 with the keys, and the text scrolls.
+key PageDown PageDown PageDown ArrowUp ArrowDown End
+type , the last
+key Home Delete
+type L
+eval control({operation: "screen_text", window: "editor"})
+eval-save scrolled window.answer
+# A new line at the top, then one letter less at a clicked place.
+key PageUp PageUp PageUp Home
+type first
+key Enter
+wait 300
+click-at #cxfx-canvas 334 134
+key Backspace
+wait 500
+screenshot unsaved
+key ctrl+s
+wait-text #log editor save ~/1.txt
+eval-save saved new TextDecoder().decode(jsfs.readFile("/home/cx/1.txt"))
+eval control({operation: "window_focus", window: "files"})
+key ArrowDown Enter
+wait-text #log editor open ~/2.txt
+wait 500
+type changed
+wait 500
+eval control({operation: "window_list"})
+eval-save windows window.answer
+eval control({operation: "window_close", window: "editor"})
+eval-save held window.answer
+screenshot two
+key Escape
+wait-text #log editor not saved
+eval control({operation: "screen_text", window: "editor"})
+eval-save second window.answer
+key Escape
+wait-text #log close editor 2
+eval-save discarded new TextDecoder().decode(jsfs.readFile("/home/cx/2.txt"))
+eval control({operation: "window_focus", window: "editor"})
+key Escape
+wait 500
+eval-save log document.getElementById("log").textContent
+# A new text gets its path at the first save, and ctrl+O opens another file.
+eval control({operation: "window_open", application: "editor"})
+type new text
+key ctrl+s
+type notes/new.txt
+key Enter
+wait-text #log editor save ~/notes/new.txt
+eval-save new new TextDecoder().decode(jsfs.readFile("/home/cx/notes/new.txt"))
+key ctrl+o
+type 2.txt
+wait 300
+screenshot path
+key Enter
+wait 500
+eval control({operation: "screen_text", window: "editor"})
+eval-save opened window.answer

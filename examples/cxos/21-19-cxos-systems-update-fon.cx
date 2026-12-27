@@ -3,6 +3,7 @@ package main
 import "cxostext"
 import "cxoswindow"
 import "cxosvault"
+import "cxoseditor"
 import "cxospulse"
 import "cxostrace"
 import "cxosbeveldesk"
@@ -24,7 +25,12 @@ func CxosSystemsUpdateFon(cxosState *CxosState) {
 		cxostext.PageLogLinePrintFon("boot restart")
 		return
 	}
+	cxoseditor.EditorSystemUpdateFon(&cxosState.editorState, windowState)
 	cxosvault.VaultSystemUpdateFon(&cxosState.vaultState, windowState)
+	if cxosState.vaultState.vaultFileOpenRequested {
+		cxosState.vaultState.vaultFileOpenRequested = false
+		cxoseditor.EditorFileOpenRequestFon(&cxosState.editorState, windowState, cxosState.vaultState.vaultFileOpenPath)
+	}
 	cxospulse.PulseSystemUpdateFon(&cxosState.pulseState, &cxosState.frameStatisticsState, windowState, cxosState.tickTimeSeconds)
 	cxostrace.TraceSystemUpdateFon(&cxosState.traceState, windowState, cxosState.tickTimeSeconds)
 	cxosbeveldesk.BevelDeskSystemUpdateFon(&cxosState.bevelDeskState, windowState, cxosState.tickUnixSeconds)

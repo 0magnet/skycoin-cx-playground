@@ -1,0 +1,16 @@
+package cxoseditor
+
+import "sys/string"
+
+// EditorTextFof is the text of the file. Each line ends with a new line.
+func EditorTextFof(editorFileDef *EditorFileDef) (fileText str) {
+	var textBytes []ui8
+	for lineIndex := 0; lineIndex < len(editorFileDef.editorLines); lineIndex++ {
+		var lineBytes []ui8 = string.BytesOfString(editorFileDef.editorLines[lineIndex].textLineText)
+		for byteIndex := 0; byteIndex < len(lineBytes); byteIndex++ {
+			textBytes = append(textBytes, lineBytes[byteIndex])
+		}
+		textBytes = append(textBytes, 10UB)
+	}
+	fileText = string.StringOfBytes(textBytes)
+}

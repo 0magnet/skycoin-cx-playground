@@ -1,7 +1,12 @@
 package cxosvault
 
+import "cxostext"
+
 // VaultState is the state of VAULT, the file browser. The folder of a window
 // has the index of the window.
 type VaultState struct {
 	vaultFolderDefs [32]VaultFolderDef
+	// The file that the user opened, until main gives it to EDITOR.
+	vaultFileOpenRequested bool
+	vaultFileOpenPath cxostext.FilePath
 }

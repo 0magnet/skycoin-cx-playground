@@ -5,3 +5,4 @@ file-equals one.stdout expected/stdout.txt
 file-equals two.stdout expected/stdout.txt
 contains broken.stdout replay error: line 1
 contains one/note.txt Typed in a replay.
+file-equals one/e.t expected/e.t

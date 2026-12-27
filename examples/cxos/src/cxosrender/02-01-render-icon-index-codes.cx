@@ -10,4 +10,5 @@ const RenderIconIndexBevelDesk = 4
 const RenderIconIndexAbout = 5
 const RenderIconIndexSkychat = 6
 const RenderIconIndexAgent = 7
-const RenderIconIndexRelay = 8
+const RenderIconIndexEditor = 8
+const RenderIconIndexRelay = 9

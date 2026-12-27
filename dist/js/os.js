@@ -14,6 +14,13 @@ dmsgBridge.serversServe(dmsgBridge.serversPublic);
 skychatService.serve();
 const env = {PATH: "/bin", HOME: "/home/cx", USER: "cx", CXPATH: "/home/cx/deepline"};
 
+// EDITOR saves with ctrl+S and opens with ctrl+O, which the browser also uses.
+$("cxfx-canvas").addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && ["KeyS", "KeyO"].includes(event.code)) {
+        event.preventDefault();
+    }
+});
+
 // The canvas is the size of the page, kept within what the program draws
 // at a good frame rate.
 const width = Math.max(800, Math.min(1600, window.innerWidth));

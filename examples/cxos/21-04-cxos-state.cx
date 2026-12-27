@@ -6,7 +6,7 @@ import "cxosterm"
 import "cxosvault"
 import "cxospulse"
 import "cxostrace"
-import "cxosjotter"
+import "cxoseditor"
 import "cxossketch"
 import "cxosbeveldesk"
 import "cxosskychat"
@@ -35,7 +35,7 @@ type CxosState struct {
 	pulseState cxospulse.PulseState
 	traceState cxostrace.TraceState
 	bevelDeskState cxosbeveldesk.BevelDeskState
-	jotterState cxosjotter.JotterState
+	editorState cxoseditor.EditorState
 	sketchState cxossketch.SketchState
 	skychatState cxosskychat.SkychatState
 	controlState cxoscontrol.ControlState

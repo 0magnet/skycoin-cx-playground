@@ -1,0 +1,19 @@
+contains scrolled.txt EDITOR // * ~/1.txt
+contains scrolled.txt Line 60, the last
+contains scrolled.txt line 50
+contains saved.txt first
+contains saved.txt Line 60, the last
+contains windows.txt editor 2 at
+contains held.txt Error: the window has unsaved text, only the user can close it
+contains second.txt EDITOR // * ~/2.txt
+contains second.txt changed
+contains discarded.txt second file
+lacks discarded.txt changed
+contains log.txt close editor
+lacks log.txt error
+contains new.txt new text
+contains opened.txt EDITOR // ~/2.txt
+contains opened.txt second file
+png unsaved
+png two
+png path

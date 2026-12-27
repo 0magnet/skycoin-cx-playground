@@ -1,0 +1,11 @@
+package cxoseditor
+
+// The places of the window, in pixels from its top left corner.
+const EditorTextLeft = 12
+const EditorTextTop = 32
+const EditorRowHeight = 17
+const EditorColumnWidth = 12
+const EditorStatusHeight = 24
+
+// EditorFileSizeMax is the largest file that the editor opens, in bytes.
+const EditorFileSizeMax = 100000

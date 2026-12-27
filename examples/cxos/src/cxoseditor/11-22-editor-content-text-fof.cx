@@ -1,0 +1,14 @@
+package cxoseditor
+
+import "cxoswindow"
+
+// EditorContentTextFof is the title and the lines that the window shows.
+func EditorContentTextFof(editorState *EditorState, windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid) (contentText str) {
+	var editorFileDef *EditorFileDef = &editorState.editorFileDefs[windowGid.windowIndex]
+	var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[windowGid.windowIndex]
+	contentText = windowDef.windowTitle.windowTitleText
+	var rowCount i32 = EditorRowCountFof(windowDef)
+	for rowIndex := 0; rowIndex < rowCount && editorFileDef.editorFirstLineIndex + rowIndex < len(editorFileDef.editorLines); rowIndex++ {
+		contentText = sprintf("%s\n%s", contentText, editorFileDef.editorLines[editorFileDef.editorFirstLineIndex + rowIndex].textLineText)
+	}
+}

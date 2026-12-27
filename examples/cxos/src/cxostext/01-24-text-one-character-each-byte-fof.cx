@@ -1,0 +1,17 @@
+package cxostext
+
+import "sys/string"
+
+// TextOneCharacterEachByteFof makes a text that the font can draw with one
+// character for each byte. A tab becomes a space, and other bytes a "?".
+func TextOneCharacterEachByteFof(text str) (drawnText str) {
+	var textBytes []ui8 = string.BytesOfString(text)
+	for byteIndex := 0; byteIndex < len(textBytes); byteIndex++ {
+		if textBytes[byteIndex] == 9UB {
+			textBytes[byteIndex] = 32UB
+		} else if textBytes[byteIndex] < 32UB || textBytes[byteIndex] > 126UB {
+			textBytes[byteIndex] = 63UB
+		}
+	}
+	drawnText = string.StringOfBytes(textBytes)
+}

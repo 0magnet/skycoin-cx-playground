@@ -1,5 +1,5 @@
-# TRACE links through four relays and runs its trace, BevelDesk opens
-# Jotter from its Open App menu and takes typing, Sketch paints with a drag,
+# TRACE links through four relays and runs its trace, BevelDesk opens This
+# Machine from its Open App menu and Sketch from its icon, Sketch paints with a drag,
 # and PULSE shows the frame rate, which the log also prints.
 open /os.html
 wait-text #log desktop ready
@@ -19,10 +19,9 @@ click-at #cxfx-canvas 150 548
 wait-text #log bevel launch menu
 wait 1000
 screenshot bevel-menu
-click-at #cxfx-canvas 160 422
-wait-text #log open jotter
-type Hello from BevelDesk!
-click-at #cxfx-canvas 150 268
+click-at #cxfx-canvas 160 470
+wait-text #log open this machine
+click-at #cxfx-canvas 150 184
 wait-text #log open sketch
 drag #cxfx-canvas 370 220 560 300
 drag #cxfx-canvas 380 300 540 210

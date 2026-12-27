@@ -24,6 +24,10 @@ func CxosControlCommandRunFon(cxosState *CxosState) {
 		return
 	}
 	if controlCommand.controlOperationCode == cxoscontrol.ControlOperationCodeWindowClose {
+		// Only the user may close unsaved text.
+		if windowState.windowMgn.windowDefs[windowGid.windowIndex].windowCloseHeld {
+			return
+		}
 		InputEventAddFon(&cxosState.inputState, InputEvent{inputEventCode: InputEventCodeWindowClose, inputEventWindowGid: windowGid})
 	} else if controlCommand.controlOperationCode == cxoscontrol.ControlOperationCodeWindowFocus {
 		InputEventAddFon(&cxosState.inputState, InputEvent{inputEventCode: InputEventCodeWindowOpen, inputEventWindowGid: windowGid})

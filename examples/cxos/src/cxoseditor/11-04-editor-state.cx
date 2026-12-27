@@ -1,0 +1,12 @@
+package cxoseditor
+
+import "cxostext"
+
+// EditorState is the state of EDITOR. The file of a window has the index of
+// the window.
+type EditorState struct {
+	editorFileDefs [32]EditorFileDef
+	// The file for the next window that opens.
+	editorOpenRequested bool
+	editorOpenRequestPath cxostext.FilePath
+}

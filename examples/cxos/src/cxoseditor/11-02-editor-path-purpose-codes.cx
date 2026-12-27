@@ -1,0 +1,8 @@
+package cxoseditor
+
+// What the path typed in the status row is for.
+const (
+	EditorPathPurposeCodeNone = iota
+	EditorPathPurposeCodeOpen
+	EditorPathPurposeCodeSave
+)

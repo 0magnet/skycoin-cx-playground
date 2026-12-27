@@ -7,7 +7,7 @@ import "cxosvault"
 import "cxospulse"
 import "cxostrace"
 import "cxosabout"
-import "cxosjotter"
+import "cxoseditor"
 import "cxossketch"
 import "cxosthismachine"
 import "cxosbeveldesk"
@@ -36,8 +36,8 @@ func AppContentDrawFon(cxosState *CxosState, windowGid cxoswindow.WindowGid) {
 		cxosskychat.SkychatContentDrawFon(renderState, &cxosState.skychatState, windowState, windowGid)
 	} else if appIndex == cxoswindow.AppIndexAgent {
 		cxosagent.AgentContentDrawFon(renderState, &cxosState.agentState, windowState, windowGid)
-	} else if appIndex == cxoswindow.AppIndexJotter {
-		cxosjotter.JotterContentDrawFon(renderState, &cxosState.jotterState, windowState, windowGid)
+	} else if appIndex == cxoswindow.AppIndexEditor {
+		cxoseditor.EditorContentDrawFon(renderState, &cxosState.editorState, windowState, windowGid)
 	} else if appIndex == cxoswindow.AppIndexSketch {
 		cxossketch.SketchContentDrawFon(renderState, &cxosState.sketchState)
 	} else if appIndex == cxoswindow.AppIndexThisMachine {

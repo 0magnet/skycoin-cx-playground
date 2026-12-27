@@ -16,10 +16,10 @@ func BevelDeskContentDrawFon(renderState *cxosrender.RenderState, bevelDeskState
 	cxosrender.RenderSurfaceDrawFon(renderState, bevelDeskState.bevelDeskBackgroundSurfaceGid, 0, contentTop, 1.0)
 	if bevelDeskState.bevelDeskBinEmptyNoteShown {
 		cxosrender.RenderColorSetFon(1.0, 1.0, 0.85, 1.0)
-		cxosrender.RenderRectangleWholePixelsFillFon(renderState, 100, contentTop + 270, 190, 24)
+		cxosrender.RenderRectangleWholePixelsFillFon(renderState, 100, contentTop + 186, 190, 24)
 		cxosrender.RenderColorSetFon(0.1, 0.1, 0.1, 1.0)
-		cxosrender.RenderRectangleOutlineDrawFon(renderState, 100.0, i32.f32(contentTop + 270), 190.0, 24.0, 1.0)
-		cxosrender.RenderTextWholePixelsDrawFon(renderState, "The bin is empty.", 106, contentTop + 274, 2)
+		cxosrender.RenderRectangleOutlineDrawFon(renderState, 100.0, i32.f32(contentTop + 186), 190.0, 24.0, 1.0)
+		cxosrender.RenderTextWholePixelsDrawFon(renderState, "The bin is empty.", 106, contentTop + 190, 2)
 	}
 	for stackIndex := 0; stackIndex < windowState.windowStackCount; stackIndex++ {
 		var stackGid cxoswindow.WindowGid = windowState.windowStackGids[stackIndex]
