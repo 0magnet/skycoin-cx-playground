@@ -99,16 +99,22 @@ content into its own framebuffer texture only when they change, and a frame
 draws the textures as quads, with the few things that move each frame drawn on
 top.
 
+The program is in packages under `examples/cxos/src`, and only `main`, in
+`examples/cxos`, calls all of them. The first number of a file name is its
+package and the second its place in the package. A package imports only packages
+with a lower number. An app adds a command, such as open or close, to an array
+of `cxoswindow`, which runs the commands in its next update.
+
 | App | Does |
 | --- | --- |
 | TERM | a console: `ls`, `cd`, `cat`, `write`, `mkdir`, `rm` over the files of the page, `open`, `ps`, `scan`, `date`, `uptime` and `help` |
 | VAULT | a file browser with a preview of the selected file |
 | PULSE | the frame rate, the work of each frame as a graph, surfaces and quads drawn, and the open apps |
 | TRACE | a world map of relays: click relays to bounce a link through them, LINK, then DROP before the trace runs back to HOME |
-| BEVELDESK | a demo of a grey bevelled 1990s style desktop with its own icons, task bar, Launch menu and windows: Jotter, a note pad, Sketch, a paint grid, and This Machine |
+| BEVELDESK | a demo of a grey bevelled 1990s style desktop with its own icons, task bar, Open App menu and windows: Jotter, a note pad, Sketch, a paint grid, and This Machine |
 | ABOUT | what DEEPLINE is and its keys |
 
-The keys are `` ` `` for the deck, the launch menu, Tab to focus the next window,
+The keys are `` ` `` for the APPS menu, Tab to focus the next window,
 Escape to close the focused window and Ctrl with an arrow to move it. The
 program prints a line for each window it opens, moves and closes, for each
 command of TERM and the frame rate every 5 seconds, which the browser tests
@@ -171,7 +177,7 @@ folder and the skycoin-cx-playground-android files.
 | `games-<game>` | each game of the Games group loads, draws at least two colours and changes its picture when keys reach the canvas, or for a terminal game prints its result from typed input, and exits 0 |
 | `opengl-input-events` | keys and a click on the canvas reach the GLFW key and mouse button callbacks with the GLFW codes and the cursor position |
 | `cxos-boot` | DEEPLINE compiles in the page, shows its boot screen and reaches the desktop |
-| `cxos-window` | a click on an icon opens a window, a drag of its title bar moves it, its close box closes it, and the deck and escape open and close another from the keyboard |
+| `cxos-window` | a click on an icon opens a window, a drag of its title bar moves it, its close box closes it, and the APPS menu and escape open and close another from the keyboard |
 | `cxos-console` | commands typed into TERM run, and a file it writes is in bottle's filesystem |
 | `cxos-apps` | TRACE links through four relays, BevelDesk opens Jotter from its menu, Sketch paints with a drag, and PULSE shows the frame rate |
 | `cx-stdin-typed-lines` | lines typed into the input box reach CX `read()` of a running program, in order |
