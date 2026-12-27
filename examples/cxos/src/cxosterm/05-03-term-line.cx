@@ -1,0 +1,7 @@
+package cxosterm
+
+// TermLine is one line of the output, in the color of its style.
+type TermLine struct {
+	termLineText str
+	termLineStyleCode i32
+}

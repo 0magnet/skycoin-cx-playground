@@ -20,7 +20,7 @@ func WindowDecorationDrawFon(renderState *cxosrender.RenderState, windowState *W
 	cxosrender.RenderRectangleFillFon(renderState, windowWidth - 10.0, windowHeight - 2.0, 10.0, 2.0)
 	cxosrender.RenderRectangleFillFon(renderState, windowWidth - 2.0, windowHeight - 10.0, 2.0, 10.0)
 	cxosrender.RenderColorSetFon(0.7, 0.95, 1.0, 1.0)
-	cxosrender.RenderTextDrawFon(renderState, windowDef.windowTitleText, 10.0, 4.0, 2.0)
+	cxosrender.RenderTextDrawFon(renderState, windowDef.windowTitle.windowTitleText, 10.0, 4.0, 2.0)
 	cxosrender.RenderColorSetFon(1.0, 0.35, 0.5, 1.0)
 	cxosrender.RenderRectangleOutlineDrawFon(renderState, windowWidth - 22.0, 4.0, 16.0, 16.0, 1.0)
 	cxosrender.RenderLineDrawFon(renderState, windowWidth - 18.0, 8.0, windowWidth - 10.0, 16.0, 2.0)

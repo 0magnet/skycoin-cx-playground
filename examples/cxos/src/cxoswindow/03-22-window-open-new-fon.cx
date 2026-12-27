@@ -30,6 +30,12 @@ func WindowOpenNewFon(renderState *cxosrender.RenderState, windowState *WindowSt
 			windowNumber++
 		}
 	}
-	var newGid WindowGid = WindowCreateFon(renderState, windowState, appIndex, windowNumber, firstDef.windowDeskCode, sprintf("%s %d", firstDef.windowAppName, windowNumber), sprintf("%s %d", firstDef.windowTitleText, windowNumber), firstDef.windowPositionX + 24 * (windowNumber - 1), firstDef.windowPositionY + 24 * (windowNumber - 1), firstDef.windowWidth, firstDef.windowHeight)
-	WindowOpenFon(windowState, newGid)
+	var newDef WindowDef = firstDef
+	newDef.windowNumber = windowNumber
+	newDef.windowAppName = sprintf("%s %d", firstDef.windowAppName, windowNumber)
+	newDef.windowTitle.windowTitleText = sprintf("%s %d", firstDef.windowTitle.windowTitleText, windowNumber)
+	newDef.windowTitle.windowTaskBarText = sprintf("%s %d", firstDef.windowTitle.windowTaskBarText, windowNumber)
+	newDef.windowPositionX = firstDef.windowPositionX + 24 * (windowNumber - 1)
+	newDef.windowPositionY = firstDef.windowPositionY + 24 * (windowNumber - 1)
+	WindowOpenFon(windowState, WindowCreateFon(renderState, windowState, newDef))
 }

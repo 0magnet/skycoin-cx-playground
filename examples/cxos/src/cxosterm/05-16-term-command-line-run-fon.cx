@@ -38,7 +38,7 @@ func TermCommandLineRunFon(termState *TermState, windowState *cxoswindow.WindowS
 	} else if commandCode == TermCommandCodeEcho {
 		TermOutputPrintFon(termState, windowState, argumentText, TermLineStyleCodeText)
 	} else if commandCode == TermCommandCodePwd {
-		TermOutputPrintFon(termState, windowState, sprintf("~/%s", termState.termCurrentFolderPathText), TermLineStyleCodeText)
+		TermOutputPrintFon(termState, windowState, sprintf("~/%s", termState.termCurrentFolderPath.filePathText), TermLineStyleCodeText)
 	} else if commandCode == TermCommandCodeWhoami {
 		TermOutputPrintFon(termState, windowState, "cx", TermLineStyleCodeText)
 	} else if commandCode == TermCommandCodeUname {
@@ -48,21 +48,21 @@ func TermCommandLineRunFon(termState *TermState, windowState *cxoswindow.WindowS
 	} else if commandCode == TermCommandCodeUptime {
 		TermOutputPrintFon(termState, windowState, sprintf("up %s, %d fps", cxostext.ClockUptimeTextFof(tickTimeSeconds), frameStatisticsState.frameRatePerSecond), TermLineStyleCodeText)
 	} else if commandCode == TermCommandCodeLs {
-		TermFolderPrintFon(termState, windowState, cxostext.FilePathJoinedFof(termState.termCurrentFolderPathText, argumentText))
+		TermFolderPrintFon(termState, windowState, cxostext.FilePathJoinedFof(termState.termCurrentFolderPath, argumentText))
 	} else if commandCode == TermCommandCodeCd {
-		var targetFolderPathText str = cxostext.FilePathJoinedFof(termState.termCurrentFolderPathText, argumentText)
-		var folderResult cxostext.FileResult = cxostext.FileFolderListFof(targetFolderPathText)
+		var targetFolderPath cxostext.FilePath = cxostext.FilePathJoinedFof(termState.termCurrentFolderPath, argumentText)
+		var folderResult cxostext.FileResult = cxostext.FileFolderListFof(targetFolderPath)
 		if folderResult.fileErrorCode == cxostext.FileErrorCodeNone {
-			termState.termCurrentFolderPathText = targetFolderPathText
+			termState.termCurrentFolderPath = targetFolderPath
 		} else {
 			TermOutputPrintFon(termState, windowState, sprintf("cd: %s", folderResult.fileErrorText), TermLineStyleCodeError)
 		}
 	} else if commandCode == TermCommandCodeCat {
-		var readResult cxostext.FileResult = cxostext.FileReadFof(cxostext.FilePathJoinedFof(termState.termCurrentFolderPathText, argumentText))
+		var readResult cxostext.FileResult = cxostext.FileReadFof(cxostext.FilePathJoinedFof(termState.termCurrentFolderPath, argumentText))
 		if readResult.fileErrorCode == cxostext.FileErrorCodeNone {
-			var lineTexts []str = cxostext.TextLinesFof(readResult.fileText)
-			for lineIndex := 0; lineIndex < len(lineTexts); lineIndex++ {
-				TermOutputPrintFon(termState, windowState, lineTexts[lineIndex], TermLineStyleCodeText)
+			var textLines []cxostext.TextLine = cxostext.TextLinesFof(readResult.fileText)
+			for lineIndex := 0; lineIndex < len(textLines); lineIndex++ {
+				TermOutputPrintFon(termState, windowState, textLines[lineIndex].textLineText, TermLineStyleCodeText)
 			}
 		} else {
 			TermOutputPrintFon(termState, windowState, sprintf("cat: %s", readResult.fileErrorText), TermLineStyleCodeError)
@@ -70,7 +70,7 @@ func TermCommandLineRunFon(termState *TermState, windowState *cxoswindow.WindowS
 	} else if commandCode == TermCommandCodeWrite {
 		TermFileWriteFon(termState, windowState, argumentText)
 	} else if commandCode == TermCommandCodeMkdir {
-		var createResult cxostext.FileResult = cxostext.FileFolderCreateFon(cxostext.FilePathJoinedFof(termState.termCurrentFolderPathText, argumentText))
+		var createResult cxostext.FileResult = cxostext.FileFolderCreateFon(cxostext.FilePathJoinedFof(termState.termCurrentFolderPath, argumentText))
 		if createResult.fileErrorCode == cxostext.FileErrorCodeNone {
 			TermOutputPrintFon(termState, windowState, sprintf("made %s", argumentText), TermLineStyleCodeText)
 		} else {
@@ -81,7 +81,7 @@ func TermCommandLineRunFon(termState *TermState, windowState *cxoswindow.WindowS
 			TermOutputPrintFon(termState, windowState, "rm: rm FILE", TermLineStyleCodeError)
 			return
 		}
-		var removeResult cxostext.FileResult = cxostext.FileRemoveFon(cxostext.FilePathJoinedFof(termState.termCurrentFolderPathText, argumentText))
+		var removeResult cxostext.FileResult = cxostext.FileRemoveFon(cxostext.FilePathJoinedFof(termState.termCurrentFolderPath, argumentText))
 		if removeResult.fileErrorCode == cxostext.FileErrorCodeNone {
 			TermOutputPrintFon(termState, windowState, sprintf("removed %s", argumentText), TermLineStyleCodeText)
 		} else {

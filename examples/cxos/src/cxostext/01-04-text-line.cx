@@ -1,0 +1,6 @@
+package cxostext
+
+// TextLine is one line of a text, without its new line.
+type TextLine struct {
+	textLineText str
+}

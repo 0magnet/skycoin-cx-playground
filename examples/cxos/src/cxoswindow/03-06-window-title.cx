@@ -1,0 +1,8 @@
+package cxoswindow
+
+// WindowTitle is the name of a window as its title bar and as the task bar of
+// its desk show it.
+type WindowTitle struct {
+	windowTitleText str
+	windowTaskBarText str
+}

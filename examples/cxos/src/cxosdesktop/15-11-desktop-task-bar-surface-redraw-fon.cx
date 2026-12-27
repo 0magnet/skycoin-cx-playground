@@ -2,7 +2,6 @@ package cxosdesktop
 
 import "cxosrender"
 import "cxoswindow"
-import "sys/string"
 
 // DesktopTaskBarSurfaceRedrawFon draws the APPS button and a tab for each open
 // window.
@@ -31,11 +30,7 @@ func DesktopTaskBarSurfaceRedrawFon(renderState *cxosrender.RenderState, desktop
 			cxosrender.RenderColorSetFon(0.2, 0.6, 0.85, 1.0)
 			cxosrender.RenderRectangleOutlineDrawFon(renderState, tabLeft, 5.0, i32.f32(DesktopTaskBarTabWidth), 22.0, 1.0)
 			cxosrender.RenderColorSetFon(0.6, 0.92, 1.0, 1.0)
-			var tabText str = string.SubstringByByteRange(windowDef.windowTitleText, 0, string.ByteIndexOfFirstSubstring(windowDef.windowTitleText, " "))
-			if windowDef.windowNumber > 1 {
-				tabText = sprintf("%s %d", tabText, windowDef.windowNumber)
-			}
-			cxosrender.RenderTextDrawFon(renderState, cxosrender.RenderTextCutToColumnsFof(tabText, 10), tabLeft + 8.0, 8.0, 2.0)
+			cxosrender.RenderTextDrawFon(renderState, windowDef.windowTitle.windowTaskBarText, tabLeft + 8.0, 8.0, 2.0)
 			tabLeft = tabLeft + i32.f32(DesktopTaskBarTabSpacing)
 		}
 	}

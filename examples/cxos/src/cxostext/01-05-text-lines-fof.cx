@@ -3,15 +3,15 @@ package cxostext
 import "sys/string"
 
 // TextLinesFof splits text at its new lines.
-func TextLinesFof(text str) (lineTexts []str) {
+func TextLinesFof(text str) (textLines []TextLine) {
 	var remainingText str = text
 	var lineEndIndex i32 = string.ByteIndexOfFirstSubstring(remainingText, "\n")
 	for lineEndIndex >= 0 {
-		lineTexts = append(lineTexts, string.SubstringByByteRange(remainingText, 0, lineEndIndex))
+		textLines = append(textLines, TextLine{textLineText: string.SubstringByByteRange(remainingText, 0, lineEndIndex)})
 		remainingText = string.SubstringByByteRange(remainingText, lineEndIndex + 1, string.ByteLength(remainingText))
 		lineEndIndex = string.ByteIndexOfFirstSubstring(remainingText, "\n")
 	}
 	if string.ByteLength(remainingText) > 0 {
-		lineTexts = append(lineTexts, remainingText)
+		textLines = append(textLines, TextLine{textLineText: remainingText})
 	}
 }

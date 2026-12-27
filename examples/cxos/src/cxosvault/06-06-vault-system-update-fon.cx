@@ -16,7 +16,7 @@ func VaultSystemUpdateFon(vaultState *VaultState, windowState *cxoswindow.Window
 		}
 		if vaultState.vaultFolderDefs[stackGid.windowIndex].vaultWindowOpenCount != windowDef.windowOpenCount {
 			vaultState.vaultFolderDefs[stackGid.windowIndex].vaultWindowOpenCount = windowDef.windowOpenCount
-			VaultFolderOpenFon(vaultState, windowState, stackGid, vaultState.vaultFolderDefs[stackGid.windowIndex].vaultFolderPathText)
+			VaultFolderOpenFon(vaultState, windowState, stackGid, vaultState.vaultFolderDefs[stackGid.windowIndex].vaultFolderPath)
 		}
 	}
 }

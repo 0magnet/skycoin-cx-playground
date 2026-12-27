@@ -1,0 +1,25 @@
+package cxoswindow
+
+import "cxosrender"
+
+// WindowSystemInitFon makes the first window of each app, placed for a screen
+// of the given size.
+func WindowSystemInitFon(renderState *cxosrender.RenderState, windowState *WindowState, screenWidth i32, screenHeight i32) {
+	var layoutOffsetX i32 = (screenWidth - 1024) / 2
+	var layoutOffsetY i32 = (screenHeight - 768) / 2
+	if layoutOffsetX < 0 {
+		layoutOffsetX = 0
+	}
+	if layoutOffsetY < 0 {
+		layoutOffsetY = 0
+	}
+	windowState.windowAppGids[AppIndexTerm] = WindowCreateFon(renderState, windowState, WindowDef{windowAppIndex: AppIndexTerm, windowNumber: 1, windowDeskCode: DeskCodeDeepline, windowAppName: "term", windowTitle: WindowTitle{windowTitleText: "TERM // console", windowTaskBarText: "TERM"}, windowPositionX: 150 + layoutOffsetX, windowPositionY: 64 + layoutOffsetY, windowWidth: 612, windowHeight: 372})
+	windowState.windowAppGids[AppIndexVault] = WindowCreateFon(renderState, windowState, WindowDef{windowAppIndex: AppIndexVault, windowNumber: 1, windowDeskCode: DeskCodeDeepline, windowAppName: "vault", windowTitle: WindowTitle{windowTitleText: "VAULT // files", windowTaskBarText: "VAULT"}, windowPositionX: 230 + layoutOffsetX, windowPositionY: 110 + layoutOffsetY, windowWidth: 640, windowHeight: 400})
+	windowState.windowAppGids[AppIndexPulse] = WindowCreateFon(renderState, windowState, WindowDef{windowAppIndex: AppIndexPulse, windowNumber: 1, windowDeskCode: DeskCodeDeepline, windowAppName: "pulse", windowTitle: WindowTitle{windowTitleText: "PULSE // frame rate", windowTaskBarText: "PULSE"}, windowPositionX: 590 + layoutOffsetX, windowPositionY: 52 + layoutOffsetY, windowWidth: 408, windowHeight: 324})
+	windowState.windowAppGids[AppIndexTrace] = WindowCreateFon(renderState, windowState, WindowDef{windowAppIndex: AppIndexTrace, windowNumber: 1, windowDeskCode: DeskCodeDeepline, windowAppName: "trace", windowTitle: WindowTitle{windowTitleText: "TRACE // relay map", windowTaskBarText: "TRACE"}, windowPositionX: 140 + layoutOffsetX, windowPositionY: 96 + layoutOffsetY, windowWidth: 612, windowHeight: 414})
+	windowState.windowAppGids[AppIndexBevelDesk] = WindowCreateFon(renderState, windowState, WindowDef{windowAppIndex: AppIndexBevelDesk, windowNumber: 1, windowDeskCode: DeskCodeDeepline, windowAppName: "beveldesk", windowTitle: WindowTitle{windowTitleText: "BEVELDESK // retro demo", windowTaskBarText: "BEVELDESK"}, windowPositionX: 110 + layoutOffsetX, windowPositionY: 44 + layoutOffsetY, windowWidth: 720, windowHeight: 520})
+	windowState.windowAppGids[AppIndexAbout] = WindowCreateFon(renderState, windowState, WindowDef{windowAppIndex: AppIndexAbout, windowNumber: 1, windowDeskCode: DeskCodeDeepline, windowAppName: "about", windowTitle: WindowTitle{windowTitleText: "ABOUT // DEEPLINE", windowTaskBarText: "ABOUT"}, windowPositionX: 300 + layoutOffsetX, windowPositionY: 170 + layoutOffsetY, windowWidth: 456, windowHeight: 300})
+	windowState.windowAppGids[AppIndexJotter] = WindowCreateFon(renderState, windowState, WindowDef{windowAppIndex: AppIndexJotter, windowNumber: 1, windowDeskCode: DeskCodeBevelDesk, windowAppName: "jotter", windowTitle: WindowTitle{windowTitleText: "Jotter", windowTaskBarText: "Jotter"}, windowPositionX: 140, windowPositionY: 36, windowWidth: 372, windowHeight: 236})
+	windowState.windowAppGids[AppIndexSketch] = WindowCreateFon(renderState, windowState, WindowDef{windowAppIndex: AppIndexSketch, windowNumber: 1, windowDeskCode: DeskCodeBevelDesk, windowAppName: "sketch", windowTitle: WindowTitle{windowTitleText: "Sketch", windowTaskBarText: "Sketch"}, windowPositionX: 230, windowPositionY: 96, windowWidth: 360, windowHeight: 276})
+	windowState.windowAppGids[AppIndexThisMachine] = WindowCreateFon(renderState, windowState, WindowDef{windowAppIndex: AppIndexThisMachine, windowNumber: 1, windowDeskCode: DeskCodeBevelDesk, windowAppName: "this machine", windowTitle: WindowTitle{windowTitleText: "This Machine", windowTaskBarText: "This Mach"}, windowPositionX: 170, windowPositionY: 150, windowWidth: 348, windowHeight: 188})
+}

@@ -12,6 +12,6 @@ func VaultKeyPressFon(vaultState *VaultState, windowState *cxoswindow.WindowStat
 	} else if keyCode == cxostext.KeyCodeEnter {
 		VaultSelectedFolderOpenFon(vaultState, windowState, windowGid)
 	} else if keyCode == cxostext.KeyCodeBackspace {
-		VaultFolderOpenFon(vaultState, windowState, windowGid, cxostext.FilePathJoinedFof(vaultFolderDef.vaultFolderPathText, ".."))
+		VaultFolderOpenFon(vaultState, windowState, windowGid, cxostext.FilePathJoinedFof(vaultFolderDef.vaultFolderPath, ".."))
 	}
 }

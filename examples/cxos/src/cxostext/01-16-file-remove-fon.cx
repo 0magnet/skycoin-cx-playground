@@ -1,0 +1,12 @@
+package cxostext
+
+import "sys/os"
+import "sys/string"
+
+// FileRemoveFon removes a file. It never removes the home folder.
+func FileRemoveFon(filePath FilePath) (fileResult FileResult) {
+	if string.ByteLength(filePath.filePathText) == 0 || !os.Remove(filePath.filePathText) {
+		fileResult.fileErrorCode = FileErrorCodeRemoveFailed
+		fileResult.fileErrorText = sprintf("cannot remove ~/%s", filePath.filePathText)
+	}
+}

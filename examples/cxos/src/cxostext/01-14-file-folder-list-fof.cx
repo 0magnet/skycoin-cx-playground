@@ -1,0 +1,14 @@
+package cxostext
+
+import "sys/os"
+
+func FileFolderListFof(folderPath FilePath) (fileResult FileResult) {
+	var folderListed bool
+	var entryNamesText str
+	entryNamesText, folderListed = os.DirectoryList(FilePathForOperatingSystemFof(folderPath))
+	fileResult.fileText = entryNamesText
+	if !folderListed {
+		fileResult.fileErrorCode = FileErrorCodeFolderListFailed
+		fileResult.fileErrorText = sprintf("cannot open folder ~/%s", folderPath.filePathText)
+	}
+}

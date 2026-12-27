@@ -10,7 +10,7 @@ func VaultContentDrawFon(renderState *cxosrender.RenderState, vaultState *VaultS
 	var windowWidth f32 = i32.f32(windowDef.windowWidth)
 	var windowHeight f32 = i32.f32(windowDef.windowHeight)
 	cxosrender.RenderColorSetFon(0.3, 0.7, 0.95, 1.0)
-	cxosrender.RenderTextDrawFon(renderState, sprintf("~/%s", vaultFolderDef.vaultFolderPathText), 10.0, 31.0, 2.0)
+	cxosrender.RenderTextDrawFon(renderState, sprintf("~/%s", vaultFolderDef.vaultFolderPath.filePathText), 10.0, 31.0, 2.0)
 	cxosrender.RenderColorSetFon(0.1, 0.35, 0.55, 1.0)
 	cxosrender.RenderRectangleFillFon(renderState, 8.0, 50.0, windowWidth - 16.0, 1.0)
 	cxosrender.RenderRectangleFillFon(renderState, 262.0, 54.0, 1.0, windowHeight - 62.0)
@@ -33,7 +33,7 @@ func VaultContentDrawFon(renderState *cxosrender.RenderState, vaultState *VaultS
 	}
 	var previewColumnCount i32 = (windowDef.windowWidth - 280) / 12
 	cxosrender.RenderColorSetFon(0.55, 0.8, 0.95, 1.0)
-	for previewLineIndex := 0; previewLineIndex < len(vaultFolderDef.vaultPreviewLineTexts) && previewLineIndex < VaultShownRowCount; previewLineIndex++ {
-		cxosrender.RenderTextDrawFon(renderState, cxosrender.RenderTextCutToColumnsFof(vaultFolderDef.vaultPreviewLineTexts[previewLineIndex], previewColumnCount), 272.0, i32.f32(VaultFirstRowTop + previewLineIndex * 18 + 1), 2.0)
+	for previewLineIndex := 0; previewLineIndex < len(vaultFolderDef.vaultPreviewLines) && previewLineIndex < VaultShownRowCount; previewLineIndex++ {
+		cxosrender.RenderTextDrawFon(renderState, cxosrender.RenderTextCutToColumnsFof(vaultFolderDef.vaultPreviewLines[previewLineIndex].textLineText, previewColumnCount), 272.0, i32.f32(VaultFirstRowTop + previewLineIndex * 18 + 1), 2.0)
 	}
 }

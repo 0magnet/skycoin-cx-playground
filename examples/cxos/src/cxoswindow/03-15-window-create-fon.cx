@@ -1,0 +1,25 @@
+package cxoswindow
+
+import "cxosrender"
+
+// WindowCreateFon takes a free place for a window like newWindowDef and puts it,
+// still closed, on top of the window stack.
+func WindowCreateFon(renderState *cxosrender.RenderState, windowState *WindowState, newWindowDef WindowDef) (windowGid WindowGid) {
+	for windowIndex := 0; windowIndex < len(windowState.windowMgn.windowDefs); windowIndex++ {
+		if !windowState.windowMgn.windowLive[windowIndex] {
+			windowState.windowMgn.windowLive[windowIndex] = true
+			windowState.windowMgn.windowGenerations[windowIndex]++
+			windowGid.windowIndex = windowIndex
+			windowGid.windowGeneration = windowState.windowMgn.windowGenerations[windowIndex]
+			newWindowDef.windowGid = windowGid
+			newWindowDef.windowOpen = false
+			newWindowDef.windowOpenCount = 0
+			newWindowDef.windowSurfaceGid = cxosrender.RenderSurfaceCreateFon(renderState, newWindowDef.windowWidth, newWindowDef.windowHeight)
+			windowState.windowMgn.windowDefs[windowIndex] = newWindowDef
+			windowState.windowStackGids[windowState.windowStackCount] = windowGid
+			windowState.windowStackCount++
+			return
+		}
+	}
+	panic(true, false, "no free place for a window")
+}

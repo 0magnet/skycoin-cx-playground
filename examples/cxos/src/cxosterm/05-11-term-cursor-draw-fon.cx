@@ -10,7 +10,7 @@ func TermCursorDrawFon(renderState *cxosrender.RenderState, termState *TermState
 		return
 	}
 	var rowCount i32 = TermRowCountFof(windowState, windowGid)
-	var cursorRowIndex i32 = len(termState.termOutputLineTexts)
+	var cursorRowIndex i32 = len(termState.termOutputLines)
 	if cursorRowIndex > rowCount - 1 {
 		cursorRowIndex = rowCount - 1
 	}
