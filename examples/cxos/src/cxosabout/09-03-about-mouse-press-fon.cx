@@ -3,7 +3,8 @@ package cxosabout
 import "cxoswindow"
 
 func AboutMousePressFon(windowState *cxoswindow.WindowState, contentX i32, contentY i32) {
-	if contentX >= 20 && contentX < 170 && contentY >= 240 - cxoswindow.WindowTitleBarHeight && contentY < 266 - cxoswindow.WindowTitleBarHeight {
+	var windowY i32 = contentY + cxoswindow.WindowTitleBarHeight
+	if contentX >= AboutButtonLeft && contentX < AboutButtonLeft + AboutButtonWidth && windowY >= AboutButtonTop && windowY < AboutButtonTop + AboutButtonHeight {
 		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeOpen, windowState.windowAppGids[cxoswindow.AppIndexTerm], 0, 0)
 	}
 }

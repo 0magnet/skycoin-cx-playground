@@ -17,13 +17,13 @@ func BevelDeskBackgroundSurfaceRedrawFon(renderState *cxosrender.RenderState, be
 	cxosrender.RenderRectangleWholePixelsFillFon(renderState, 0, 0, contentWidth, contentHeight)
 	cxosrender.RenderTextureRepeatedDrawFon(renderState, bevelDeskState.bevelDeskDitherTextureIdentifier, 0.0, 0.0, i32.f32(contentWidth), i32.f32(contentHeight), 2.0, 0.45, 0.58, 0.5, 0.5)
 	for iconIndex := 0; iconIndex < len(BevelDeskIconLabelTexts); iconIndex++ {
-		var iconTop f32 = 16.0 + i32.f32(iconIndex * 84)
-		cxosbeveldeskstyle.BevelDeskIconDrawFon(renderState, iconIndex, 26.0, iconTop)
+		var iconTop f32 = i32.f32(BevelDeskIconFirstTop + iconIndex * BevelDeskIconSpacing)
+		cxosbeveldeskstyle.BevelDeskIconDrawFon(renderState, iconIndex, i32.f32(BevelDeskIconLeft + BevelDeskIconWidth / 2 - 20), iconTop)
 		var labelLines []cxostext.TextLine = cxostext.TextLinesFof(BevelDeskIconLabelTexts[iconIndex])
 		for lineIndex := 0; lineIndex < len(labelLines); lineIndex++ {
 			var labelText str = labelLines[lineIndex].textLineText
 			var labelTop f32 = iconTop + 44.0 + i32.f32(lineIndex * 16)
-			var labelLeft f32 = 46.0 - i32.f32(cxosrender.RenderTextWidthFof(labelText, 2)) / 2.0
+			var labelLeft f32 = i32.f32(BevelDeskIconLeft + BevelDeskIconWidth / 2) - i32.f32(cxosrender.RenderTextWidthFof(labelText, 2)) / 2.0
 			cxosrender.RenderColorSetFon(0.05, 0.1, 0.08, 1.0)
 			cxosrender.RenderTextDrawFon(renderState, labelText, labelLeft + 1.0, labelTop + 1.0, 2.0)
 			cxosrender.RenderColorSetFon(1.0, 1.0, 1.0, 1.0)

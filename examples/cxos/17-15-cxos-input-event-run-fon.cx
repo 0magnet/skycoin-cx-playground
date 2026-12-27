@@ -34,8 +34,8 @@ func CxosInputEventRunFon(cxosState *CxosState, inputEvent InputEvent) {
 			AppMousePressFon(cxosState, contentGid, contentX, contentY)
 		}
 	} else if inputEvent.inputEventCode == InputEventCodeMouseRelease {
-		cxosdesktop.DesktopMouseReleaseFon(windowState)
-		cxossketch.SketchMouseReleaseFon(&cxosState.sketchState)
+		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeDragStop, windowState.windowDragGid, 0, 0)
+		cxosState.sketchState.sketchPainting = false
 	} else {
 		cxosdesktop.DesktopMouseMoveFon(&cxosState.desktopState, windowState, screenState, screenState.screenMouseX, screenState.screenMouseY)
 		cxossketch.SketchMouseMoveFon(&cxosState.sketchState, windowState, screenState.screenMouseX, screenState.screenMouseY)

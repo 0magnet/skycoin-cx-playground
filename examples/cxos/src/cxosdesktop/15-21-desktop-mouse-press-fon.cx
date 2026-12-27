@@ -38,7 +38,7 @@ func DesktopMousePressFon(desktopState *DesktopState, windowState *cxoswindow.Wi
 			contentGid = windowGid
 			contentX = windowX
 			contentY = windowY - cxoswindow.WindowTitleBarHeight
-		} else if windowX >= windowDef.windowWidth - 24 {
+		} else if windowX >= windowDef.windowWidth - cxoswindow.WindowCloseButtonWidth {
 			cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeClose, windowGid, 0, 0)
 		} else {
 			cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeDragStart, windowGid, windowX, windowY)

@@ -2,7 +2,6 @@ package main
 
 import "cxosrender"
 import "cxoswindow"
-import "cxosdesktop"
 import "cxosbootscreen"
 
 // CxosTickUpdateFon makes all changes of the state in a tick. The systems update
@@ -11,7 +10,9 @@ func CxosTickUpdateFon(cxosState *CxosState) {
 	cxosrender.FrameStatisticsAddFon(&cxosState.frameStatisticsState, cxosState.tickTimeSeconds, cxosState.frameWorkMilliseconds)
 	if !cxosState.bootScreenState.bootScreenActive {
 		cxoswindow.WindowRedrawRequestsClearFon(&cxosState.windowState)
-		cxosdesktop.DesktopRedrawRequestsClearFon(&cxosState.desktopState)
+		cxosState.desktopState.desktopBackgroundRedrawNeeded = false
+		cxosState.desktopState.desktopTaskBarRedrawNeeded = false
+		cxosState.desktopState.desktopLaunchMenuRedrawNeeded = false
 	}
 	for eventIndex := 0; eventIndex < cxosState.inputState.inputEventCount; eventIndex++ {
 		CxosInputEventRunFon(cxosState, cxosState.inputState.inputEvents[eventIndex])

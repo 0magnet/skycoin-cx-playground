@@ -1,0 +1,6 @@
+package cxosbeveldesk
+
+const BevelDeskIconLeft = 14
+const BevelDeskIconFirstTop = 16
+const BevelDeskIconWidth = 64
+const BevelDeskIconSpacing = 84

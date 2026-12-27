@@ -20,20 +20,20 @@ func BevelDeskMousePressFon(bevelDeskState *BevelDeskState, windowState *cxoswin
 		}
 	}
 	if contentY >= contentHeight - cxoswindow.DeskBevelDeskTaskBarHeight {
-		if contentX >= 4 && contentX < 4 + BevelDeskLaunchMenuButtonWidth {
+		if contentX >= BevelDeskLaunchMenuLeft && contentX < BevelDeskLaunchMenuLeft + BevelDeskLaunchMenuButtonWidth {
 			bevelDeskState.bevelDeskLaunchMenuOpen = true
 			cxostext.PageLogLinePrintFon("bevel launch menu")
 			return
 		}
-		var tabLeft i32 = BevelDeskLaunchMenuButtonWidth + 10
+		var tabLeft i32 = BevelDeskTaskBarFirstTabLeft
 		for windowIndex := 0; windowIndex < len(windowState.windowMgn.windowDefs); windowIndex++ {
 			var tabDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[windowIndex]
 			if tabDef.windowOpen && tabDef.windowDeskCode == cxoswindow.DeskCodeBevelDesk {
-				if contentX >= tabLeft && contentX < tabLeft + 128 {
+				if contentX >= tabLeft && contentX < tabLeft + BevelDeskTaskBarTabWidth {
 					cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeOpen, tabDef.windowGid, 0, 0)
 					return
 				}
-				tabLeft = tabLeft + 132
+				tabLeft = tabLeft + BevelDeskTaskBarTabSpacing
 			}
 		}
 		return
@@ -45,8 +45,8 @@ func BevelDeskMousePressFon(bevelDeskState *BevelDeskState, windowState *cxoswin
 		BevelDeskWindowsRedrawRequestFon(windowState)
 		innerWindowX = contentX - innerDef.windowPositionX
 		innerWindowY = contentY - innerDef.windowPositionY
-		if innerWindowY < 24 {
-			if innerWindowX >= innerDef.windowWidth - 24 {
+		if innerWindowY < cxoswindow.WindowTitleBarHeight {
+			if innerWindowX >= innerDef.windowWidth - cxoswindow.WindowCloseButtonWidth {
 				cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeClose, windowGid, 0, 0)
 				return
 			}
@@ -56,8 +56,8 @@ func BevelDeskMousePressFon(bevelDeskState *BevelDeskState, windowState *cxoswin
 		innerGid = windowGid
 		return
 	}
-	if contentX >= 14 && contentX < 80 && contentY >= 16 {
-		var iconIndex i32 = (contentY - 16) / 84
+	if contentX >= BevelDeskIconLeft && contentX < BevelDeskIconLeft + BevelDeskIconWidth && contentY >= BevelDeskIconFirstTop {
+		var iconIndex i32 = (contentY - BevelDeskIconFirstTop) / BevelDeskIconSpacing
 		if iconIndex == 0 {
 			cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeOpen, windowState.windowAppGids[cxoswindow.AppIndexThisMachine], 0, 0)
 		} else if iconIndex == 1 {

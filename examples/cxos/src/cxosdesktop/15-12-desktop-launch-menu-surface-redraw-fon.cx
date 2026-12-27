@@ -13,7 +13,7 @@ func DesktopLaunchMenuSurfaceRedrawFon(renderState *cxosrender.RenderState, desk
 	cxosrender.RenderColorSetFon(0.2, 0.55, 0.8, 1.0)
 	cxosrender.RenderTextDrawFon(renderState, "APPS // open", 10.0, 8.0, 1.0)
 	for entryIndex := 0; entryIndex < len(DesktopLaunchMenuEntryTexts); entryIndex++ {
-		var entryTop f32 = 24.0 + i32.f32(entryIndex * DesktopLaunchMenuEntryHeight)
+		var entryTop f32 = i32.f32(DesktopLaunchMenuTitleHeight + entryIndex * DesktopLaunchMenuEntryHeight)
 		if entryIndex == desktopState.desktopLaunchMenuHoverEntryIndex {
 			cxosrender.RenderRectangleHorizontalGradientFillFon(renderState, 2.0, entryTop, i32.f32(DesktopLaunchMenuWidth - 4), 24.0, 0.1, 0.45, 0.7, 1.0, 0.02, 0.1, 0.2, 1.0)
 		}

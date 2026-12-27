@@ -1,5 +1,6 @@
 package cxoswindow
 
+import "cxostext"
 import "cxosrender"
 
 // WindowSystemUpdateFon runs the commands that the other systems added. It
@@ -15,7 +16,9 @@ func WindowSystemUpdateFon(renderState *cxosrender.RenderState, windowState *Win
 			}
 		} else if windowCommand.windowCommandCode == WindowCommandCodeDragStop {
 			if WindowGidLiveFof(windowState, windowState.windowDragGid) {
-				WindowDragStopFon(windowState)
+				var dragDef *WindowDef = &windowState.windowMgn.windowDefs[windowState.windowDragGid.windowIndex]
+				cxostext.PageLogLinePrintFon(sprintf("move %s %d %d", dragDef.windowAppName, dragDef.windowPositionX, dragDef.windowPositionY))
+				windowState.windowDragGid = WindowGid{}
 			}
 		} else if !WindowGidLiveFof(windowState, windowCommand.windowCommandGid) {
 			continue
@@ -28,7 +31,9 @@ func WindowSystemUpdateFon(renderState *cxosrender.RenderState, windowState *Win
 		} else if windowCommand.windowCommandCode == WindowCommandCodeRaise {
 			WindowRaiseFon(windowState, windowCommand.windowCommandGid)
 		} else if windowCommand.windowCommandCode == WindowCommandCodeMoveBy {
-			WindowMoveByFon(windowState, screenState, windowCommand.windowCommandGid, windowCommand.windowCommandX, windowCommand.windowCommandY)
+			var movedDef *WindowDef = &windowState.windowMgn.windowDefs[windowCommand.windowCommandGid.windowIndex]
+			WindowMoveFon(windowState, screenState, windowCommand.windowCommandGid, movedDef.windowPositionX + windowCommand.windowCommandX, movedDef.windowPositionY + windowCommand.windowCommandY)
+			cxostext.PageLogLinePrintFon(sprintf("move %s %d %d", movedDef.windowAppName, movedDef.windowPositionX, movedDef.windowPositionY))
 		} else if windowCommand.windowCommandCode == WindowCommandCodeDragStart {
 			windowState.windowDragGid = windowCommand.windowCommandGid
 			windowState.windowDragOffsetX = windowCommand.windowCommandX

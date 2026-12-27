@@ -5,10 +5,10 @@ import "cxoswindow"
 func VaultMousePressFon(vaultState *VaultState, windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid, contentX i32, contentY i32) {
 	var vaultFolderDef *VaultFolderDef = &vaultState.vaultFolderDefs[windowGid.windowIndex]
 	var firstRowTop i32 = VaultFirstRowTop - cxoswindow.WindowTitleBarHeight
-	if contentX < 8 || contentX > 256 || contentY < firstRowTop {
+	if contentX < VaultRowLeft || contentX >= VaultRowLeft + VaultRowWidth || contentY < firstRowTop {
 		return
 	}
-	var entryIndex i32 = vaultFolderDef.vaultFirstShownEntryIndex + (contentY - firstRowTop) / 18
+	var entryIndex i32 = vaultFolderDef.vaultFirstShownEntryIndex + (contentY - firstRowTop) / VaultRowHeight
 	if entryIndex == vaultFolderDef.vaultSelectedEntryIndex {
 		VaultSelectedFolderOpenFon(vaultState, windowState, windowGid)
 	} else {

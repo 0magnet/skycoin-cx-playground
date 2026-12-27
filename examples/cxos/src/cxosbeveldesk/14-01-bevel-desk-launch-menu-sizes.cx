@@ -1,8 +1,9 @@
 package cxosbeveldesk
 
+const BevelDeskLaunchMenuLeft = 4
 const BevelDeskLaunchMenuWidth = 200
+const BevelDeskLaunchMenuEntryHeight = 24
+const BevelDeskLaunchMenuBorder = 4
 
 // BevelDeskLaunchMenuButtonWidth is the width of the button that opens the menu.
 const BevelDeskLaunchMenuButtonWidth = 128
-
-const BevelDeskLaunchMenuEntryHeight = 24

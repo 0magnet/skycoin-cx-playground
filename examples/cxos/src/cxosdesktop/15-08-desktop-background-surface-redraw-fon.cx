@@ -1,7 +1,6 @@
 package cxosdesktop
 
 import "cxosrender"
-import "cxoswindow"
 
 // DesktopBackgroundSurfaceRedrawFon draws the wallpaper, the icons and the top
 // bar of DEEPLINE.
@@ -40,16 +39,16 @@ func DesktopBackgroundSurfaceRedrawFon(renderState *cxosrender.RenderState, desk
 	cxosrender.RenderTextDrawFon(renderState, "a desktop written in CX, running on WebAssembly", screenWidth - 400.0, horizonTop - 30.0, 1.0)
 	// The icons down the left side.
 	for iconIndex := 0; iconIndex < len(DesktopIconLabelTexts); iconIndex++ {
-		var iconTop f32 = i32.f32(cxoswindow.DeskDeeplineTopBarHeight + 16 + iconIndex * 76)
+		var iconTop f32 = i32.f32(DesktopIconFirstTop + iconIndex * DesktopIconSpacing)
 		cxosrender.RenderColorSetFon(0.03, 0.12, 0.2, 0.7)
-		cxosrender.RenderRectangleFillFon(renderState, 18.0, iconTop, 92.0, 66.0)
+		cxosrender.RenderRectangleFillFon(renderState, i32.f32(DesktopIconLeft), iconTop, i32.f32(DesktopIconWidth), i32.f32(DesktopIconHeight))
 		cxosrender.RenderColorSetFon(0.15, 0.5, 0.75, 0.6)
-		cxosrender.RenderRectangleOutlineDrawFon(renderState, 18.0, iconTop, 92.0, 66.0, 1.0)
+		cxosrender.RenderRectangleOutlineDrawFon(renderState, i32.f32(DesktopIconLeft), iconTop, i32.f32(DesktopIconWidth), i32.f32(DesktopIconHeight), 1.0)
 		cxosrender.RenderColorSetFon(0.4, 0.9, 1.0, 1.0)
-		cxosrender.RenderIconDrawFon(renderState, iconIndex, 48.0, iconTop + 6.0, 2.0)
+		cxosrender.RenderIconDrawFon(renderState, iconIndex, i32.f32(DesktopIconLeft + DesktopIconWidth / 2 - 16), iconTop + 6.0, 2.0)
 		cxosrender.RenderColorSetFon(0.6, 0.9, 1.0, 1.0)
 		var labelText str = DesktopIconLabelTexts[iconIndex]
-		cxosrender.RenderTextDrawFon(renderState, labelText, 64.0 - i32.f32(cxosrender.RenderTextWidthFof(labelText, 1)) / 2.0, iconTop + 48.0, 1.0)
+		cxosrender.RenderTextDrawFon(renderState, labelText, i32.f32(DesktopIconLeft + DesktopIconWidth / 2) - i32.f32(cxosrender.RenderTextWidthFof(labelText, 1)) / 2.0, iconTop + 48.0, 1.0)
 	}
 	// The top bar.
 	cxosrender.RenderRectangleVerticalGradientFillFon(renderState, 0.0, 0.0, screenWidth, 28.0, 0.03, 0.12, 0.22, 0.97, 0.01, 0.05, 0.1, 0.97)

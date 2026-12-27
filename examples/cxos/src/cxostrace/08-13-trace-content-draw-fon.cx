@@ -7,7 +7,6 @@ import "cxosrelay"
 func TraceContentDrawFon(renderState *cxosrender.RenderState, traceState *TraceState, windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid) {
 	global cxosrelay.RelayNames
 	var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[windowGid.windowIndex]
-	var windowWidth f32 = i32.f32(windowDef.windowWidth)
 	cxosrender.RenderColorSetFon(0.01, 0.05, 0.1, 1.0)
 	cxosrender.RenderRectangleFillFon(renderState, i32.f32(TraceWorldMapLeft), i32.f32(TraceWorldMapTop), i32.f32(TraceWorldMapWidth), i32.f32(TraceWorldMapHeight))
 	cxosrender.RenderColorSetFon(0.08, 0.3, 0.45, 0.5)
@@ -68,8 +67,8 @@ func TraceContentDrawFon(renderState *cxosrender.RenderState, traceState *TraceS
 		cxosrender.RenderColorSetFon(0.4, 1.0, 0.7, 1.0)
 		cxosrender.RenderTextDrawFon(renderState, sprintf("CLEAN EXIT with %d s to spare", f64.i32(traceState.traceLinkStartSeconds + TraceLinkDurationSecondsFof(len(traceState.traceRouteRelayIndexes) - 1) - traceState.traceLinkDropSeconds)), 18.0, panelTop + 36.0, 2.0)
 	}
-	var buttonTop f32 = i32.f32(windowDef.windowHeight) - 34.0
-	TraceButtonDrawFon(renderState, "LINK", windowWidth - 330.0, buttonTop, traceState.traceLinkPhaseCode == TraceLinkPhaseCodeLinked)
-	TraceButtonDrawFon(renderState, "DROP", windowWidth - 222.0, buttonTop, false)
-	TraceButtonDrawFon(renderState, "CLEAR", windowWidth - 114.0, buttonTop, false)
+	var buttonTop f32 = i32.f32(windowDef.windowHeight - TraceButtonFromBottom)
+	TraceButtonDrawFon(renderState, "LINK", i32.f32(windowDef.windowWidth - TraceButtonLinkFromRight), buttonTop, traceState.traceLinkPhaseCode == TraceLinkPhaseCodeLinked)
+	TraceButtonDrawFon(renderState, "DROP", i32.f32(windowDef.windowWidth - TraceButtonDropFromRight), buttonTop, false)
+	TraceButtonDrawFon(renderState, "CLEAR", i32.f32(windowDef.windowWidth - TraceButtonClearFromRight), buttonTop, false)
 }

@@ -1,0 +1,6 @@
+package cxosbeveldesk
+
+// The tabs of the open windows, to the right of the button of the menu.
+const BevelDeskTaskBarFirstTabLeft = BevelDeskLaunchMenuLeft + BevelDeskLaunchMenuButtonWidth + 6
+const BevelDeskTaskBarTabWidth = 128
+const BevelDeskTaskBarTabSpacing = 132

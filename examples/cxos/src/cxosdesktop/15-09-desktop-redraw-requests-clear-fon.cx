@@ -1,8 +1,0 @@
-package cxosdesktop
-
-// DesktopRedrawRequestsClearFon clears the marks of what the last frame drew.
-func DesktopRedrawRequestsClearFon(desktopState *DesktopState) {
-	desktopState.desktopBackgroundRedrawNeeded = false
-	desktopState.desktopTaskBarRedrawNeeded = false
-	desktopState.desktopLaunchMenuRedrawNeeded = false
-}
