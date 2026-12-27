@@ -8,30 +8,35 @@ import "sys/string"
 // window.
 func DesktopTaskBarSurfaceRedrawFon(renderState *cxosrender.RenderState, desktopState *DesktopState, windowState *cxoswindow.WindowState, screenState *cxosrender.ScreenState) {
 	var screenWidth f32 = i32.f32(screenState.screenWidth)
-	var focusedAppIndex i32 = cxoswindow.WindowFocusedAppIndexFof(windowState, cxoswindow.DeskCodeDeepline)
-	cxosrender.RenderSurfaceTargetBeginFon(renderState, desktopState.desktopTaskBarSurface)
+	var focusedGid cxoswindow.WindowGid = cxoswindow.WindowFocusedGidFof(windowState, cxoswindow.DeskCodeDeepline)
+	cxosrender.RenderSurfaceTargetBeginFon(renderState, desktopState.desktopTaskBarSurfaceGid)
 	cxosrender.RenderRectangleVerticalGradientFillFon(renderState, 0.0, 0.0, screenWidth, 32.0, 0.02, 0.09, 0.17, 0.97, 0.01, 0.03, 0.07, 0.97)
 	cxosrender.RenderColorSetFon(0.2, 0.7, 1.0, 0.8)
 	cxosrender.RenderRectangleFillFon(renderState, 0.0, 0.0, screenWidth, 1.0)
 	cxosrender.RenderColorSetFon(0.05, 0.3, 0.5, 1.0)
-	cxosrender.RenderRectangleFillFon(renderState, 6.0, 5.0, 84.0, 22.0)
+	cxosrender.RenderRectangleFillFon(renderState, i32.f32(DesktopTaskBarAppsButtonLeft), 5.0, i32.f32(DesktopTaskBarAppsButtonWidth), 22.0)
 	cxosrender.RenderColorSetFon(0.4, 0.9, 1.0, 1.0)
-	cxosrender.RenderRectangleOutlineDrawFon(renderState, 6.0, 5.0, 84.0, 22.0, 1.0)
+	cxosrender.RenderRectangleOutlineDrawFon(renderState, i32.f32(DesktopTaskBarAppsButtonLeft), 5.0, i32.f32(DesktopTaskBarAppsButtonWidth), 22.0, 1.0)
 	cxosrender.RenderTextDrawFon(renderState, "APPS", 24.0, 8.0, 2.0)
-	var tabLeft f32 = 100.0
-	for tabAppIndex := 0; tabAppIndex < cxoswindow.AppIndexJotter; tabAppIndex++ {
-		if windowState.windows[tabAppIndex].windowOpen && windowState.windows[tabAppIndex].windowDeskCode == cxoswindow.DeskCodeDeepline {
-			if tabAppIndex == focusedAppIndex {
+	var tabLeft f32 = i32.f32(DesktopTaskBarFirstTabLeft)
+	for windowIndex := 0; windowIndex < len(windowState.windowMgn.windowDefs); windowIndex++ {
+		var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[windowIndex]
+		if windowDef.windowOpen && windowDef.windowDeskCode == cxoswindow.DeskCodeDeepline {
+			if cxoswindow.WindowGidEqualFof(windowDef.windowGid, focusedGid) {
 				cxosrender.RenderColorSetFon(0.06, 0.28, 0.45, 1.0)
 			} else {
 				cxosrender.RenderColorSetFon(0.03, 0.12, 0.2, 1.0)
 			}
-			cxosrender.RenderRectangleFillFon(renderState, tabLeft, 5.0, 136.0, 22.0)
+			cxosrender.RenderRectangleFillFon(renderState, tabLeft, 5.0, i32.f32(DesktopTaskBarTabWidth), 22.0)
 			cxosrender.RenderColorSetFon(0.2, 0.6, 0.85, 1.0)
-			cxosrender.RenderRectangleOutlineDrawFon(renderState, tabLeft, 5.0, 136.0, 22.0, 1.0)
+			cxosrender.RenderRectangleOutlineDrawFon(renderState, tabLeft, 5.0, i32.f32(DesktopTaskBarTabWidth), 22.0, 1.0)
 			cxosrender.RenderColorSetFon(0.6, 0.92, 1.0, 1.0)
-			cxosrender.RenderTextDrawFon(renderState, cxosrender.RenderTextCutToColumnsFof(string.SubstringByByteRange(windowState.windows[tabAppIndex].windowTitleText, 0, string.ByteIndexOfFirstSubstring(windowState.windows[tabAppIndex].windowTitleText, " ")), 10), tabLeft + 8.0, 8.0, 2.0)
-			tabLeft = tabLeft + 142.0
+			var tabText str = string.SubstringByByteRange(windowDef.windowTitleText, 0, string.ByteIndexOfFirstSubstring(windowDef.windowTitleText, " "))
+			if windowDef.windowNumber > 1 {
+				tabText = sprintf("%s %d", tabText, windowDef.windowNumber)
+			}
+			cxosrender.RenderTextDrawFon(renderState, cxosrender.RenderTextCutToColumnsFof(tabText, 10), tabLeft + 8.0, 8.0, 2.0)
+			tabLeft = tabLeft + i32.f32(DesktopTaskBarTabSpacing)
 		}
 	}
 	cxosrender.RenderSurfaceTargetEndFon()

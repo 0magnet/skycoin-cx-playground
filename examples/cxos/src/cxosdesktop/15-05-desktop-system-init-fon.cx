@@ -1,0 +1,15 @@
+package cxosdesktop
+
+import "cxosrender"
+import "cxoswindow"
+
+func DesktopSystemInitFon(renderState *cxosrender.RenderState, desktopState *DesktopState, screenWidth i32, screenHeight i32) {
+	desktopState.desktopBackgroundSurfaceGid = cxosrender.RenderSurfaceCreateFon(renderState, screenWidth, screenHeight)
+	desktopState.desktopTaskBarSurfaceGid = cxosrender.RenderSurfaceCreateFon(renderState, screenWidth, cxoswindow.DeskDeeplineTaskBarHeight)
+	desktopState.desktopLaunchMenuSurfaceGid = cxosrender.RenderSurfaceCreateFon(renderState, DesktopLaunchMenuWidth, DesktopLaunchMenuHeight)
+	desktopState.desktopBackgroundRedrawNeeded = true
+	desktopState.desktopTaskBarWindowStackChangeCount = -1
+	desktopState.desktopLaunchMenuRedrawNeeded = true
+	desktopState.desktopLaunchMenuHoverEntryIndex = -1
+	desktopState.desktopClockUnixSeconds = -1L
+}

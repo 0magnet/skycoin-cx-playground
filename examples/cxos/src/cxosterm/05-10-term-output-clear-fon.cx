@@ -7,5 +7,5 @@ func TermOutputClearFon(termState *TermState, windowState *cxoswindow.WindowStat
 	var emptyLineStyleCodes []i32
 	termState.termOutputLineTexts = emptyLineTexts
 	termState.termOutputLineStyleCodes = emptyLineStyleCodes
-	cxoswindow.WindowRedrawRequestFon(windowState, cxoswindow.AppIndexTerm)
+	cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexTerm)
 }

@@ -2,6 +2,7 @@ package cxosterm
 
 import "cxoswindow"
 
-func TermRowCountFof(appWindow cxoswindow.Window) (rowCount i32) {
-	rowCount = (appWindow.windowHeight - cxoswindow.WindowTitleBarHeight - 12) / 16
+func TermRowCountFof(windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid) (rowCount i32) {
+	var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[windowGid.windowIndex]
+	rowCount = (windowDef.windowHeight - cxoswindow.WindowTitleBarHeight - 12) / 16
 }

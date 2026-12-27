@@ -1,0 +1,16 @@
+package cxoswindow
+
+import "cxosrender"
+
+// WindowAllCloseFon leaves only the first window of each app, closed.
+func WindowAllCloseFon(renderState *cxosrender.RenderState, windowState *WindowState) {
+	for windowIndex := 0; windowIndex < len(windowState.windowMgn.windowDefs); windowIndex++ {
+		if windowState.windowMgn.windowLive[windowIndex] {
+			windowState.windowMgn.windowDefs[windowIndex].windowOpen = false
+			if windowState.windowMgn.windowDefs[windowIndex].windowNumber > 1 {
+				WindowRemoveFon(renderState, windowState, windowState.windowMgn.windowDefs[windowIndex].windowGid)
+			}
+		}
+	}
+	windowState.windowStackChangeCount++
+}

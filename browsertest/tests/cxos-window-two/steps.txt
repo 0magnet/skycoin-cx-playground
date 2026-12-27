@@ -1,0 +1,23 @@
+# The command "new vault" typed twice into TERM opens two windows of VAULT. Each
+# shows a folder of its own, and escape closes only the second one.
+open /os.html
+wait-text #log desktop ready
+click-at #cxfx-canvas 64 74
+wait-text #log open term
+type new vault
+key Enter
+wait-text #log focus vault
+click-at #cxfx-canvas 170 300
+wait-text #log vault folder ~/,
+type new vault
+key Enter
+wait-text #log open vault 2
+key Enter
+wait-text #log vault folder ~/deepline,
+wait 1000
+screenshot two
+key Escape
+wait-text #log close vault 2
+wait 500
+screenshot one
+eval-save log document.getElementById("log").textContent

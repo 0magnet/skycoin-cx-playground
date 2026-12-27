@@ -7,5 +7,5 @@ type BootScreenState struct {
 	bootScreenStartSeconds f64
 	bootScreenShownLineCount i32
 	bootScreenRedrawNeeded bool
-	bootScreenSurface cxosrender.RenderSurface
+	bootScreenSurfaceGid cxosrender.RenderSurfaceGid
 }

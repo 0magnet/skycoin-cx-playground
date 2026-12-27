@@ -1,0 +1,8 @@
+package cxosdesktop
+
+// The APPS button, and the tabs of the open windows to its right.
+const DesktopTaskBarAppsButtonLeft = 6
+const DesktopTaskBarAppsButtonWidth = 84
+const DesktopTaskBarFirstTabLeft = 100
+const DesktopTaskBarTabWidth = 136
+const DesktopTaskBarTabSpacing = 142

@@ -27,5 +27,5 @@ func JotterKeyPressFon(jotterState *JotterState, windowState *cxoswindow.WindowS
 		}
 		jotterState.jotterLineTexts[lastLineIndex] = sprintf("%s%s", lineText, cxostext.CharacterStringFof(characterCode))
 	}
-	cxoswindow.WindowRedrawRequestFon(windowState, cxoswindow.AppIndexJotter)
+	cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexJotter)
 }

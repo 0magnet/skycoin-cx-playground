@@ -3,5 +3,5 @@ package cxosdesktop
 import "cxoswindow"
 
 func DesktopMouseReleaseFon(windowState *cxoswindow.WindowState) {
-	cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeDragStop, -1, 0, 0)
+	cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeDragStop, windowState.windowDragGid, 0, 0)
 }

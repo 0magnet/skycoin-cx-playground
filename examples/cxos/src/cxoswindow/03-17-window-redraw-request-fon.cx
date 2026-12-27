@@ -1,0 +1,10 @@
+package cxoswindow
+
+// WindowRedrawRequestFon marks a window, and BevelDesk when it shows the window.
+func WindowRedrawRequestFon(windowState *WindowState, windowGid WindowGid) {
+	windowState.windowMgn.windowDefs[windowGid.windowIndex].windowRedrawNeeded = true
+	if windowState.windowMgn.windowDefs[windowGid.windowIndex].windowDeskCode == DeskCodeBevelDesk {
+		var bevelDeskGid WindowGid = windowState.windowAppGids[AppIndexBevelDesk]
+		windowState.windowMgn.windowDefs[bevelDeskGid.windowIndex].windowRedrawNeeded = true
+	}
+}

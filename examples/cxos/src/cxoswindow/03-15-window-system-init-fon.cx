@@ -1,0 +1,25 @@
+package cxoswindow
+
+import "cxosrender"
+
+// WindowSystemInitFon makes the first window of each app, placed for a screen
+// of the given size.
+func WindowSystemInitFon(renderState *cxosrender.RenderState, windowState *WindowState, screenWidth i32, screenHeight i32) {
+	var layoutOffsetX i32 = (screenWidth - 1024) / 2
+	var layoutOffsetY i32 = (screenHeight - 768) / 2
+	if layoutOffsetX < 0 {
+		layoutOffsetX = 0
+	}
+	if layoutOffsetY < 0 {
+		layoutOffsetY = 0
+	}
+	windowState.windowAppGids[AppIndexTerm] = WindowCreateFon(renderState, windowState, AppIndexTerm, 1, DeskCodeDeepline, "term", "TERM // console", 150 + layoutOffsetX, 64 + layoutOffsetY, 612, 372)
+	windowState.windowAppGids[AppIndexVault] = WindowCreateFon(renderState, windowState, AppIndexVault, 1, DeskCodeDeepline, "vault", "VAULT // files", 230 + layoutOffsetX, 110 + layoutOffsetY, 640, 400)
+	windowState.windowAppGids[AppIndexPulse] = WindowCreateFon(renderState, windowState, AppIndexPulse, 1, DeskCodeDeepline, "pulse", "PULSE // frame rate", 590 + layoutOffsetX, 52 + layoutOffsetY, 408, 324)
+	windowState.windowAppGids[AppIndexTrace] = WindowCreateFon(renderState, windowState, AppIndexTrace, 1, DeskCodeDeepline, "trace", "TRACE // relay map", 140 + layoutOffsetX, 96 + layoutOffsetY, 612, 414)
+	windowState.windowAppGids[AppIndexBevelDesk] = WindowCreateFon(renderState, windowState, AppIndexBevelDesk, 1, DeskCodeDeepline, "beveldesk", "BEVELDESK // retro demo", 110 + layoutOffsetX, 44 + layoutOffsetY, 720, 520)
+	windowState.windowAppGids[AppIndexAbout] = WindowCreateFon(renderState, windowState, AppIndexAbout, 1, DeskCodeDeepline, "about", "ABOUT // DEEPLINE", 300 + layoutOffsetX, 170 + layoutOffsetY, 456, 300)
+	windowState.windowAppGids[AppIndexJotter] = WindowCreateFon(renderState, windowState, AppIndexJotter, 1, DeskCodeBevelDesk, "jotter", "Jotter", 140, 36, 372, 236)
+	windowState.windowAppGids[AppIndexSketch] = WindowCreateFon(renderState, windowState, AppIndexSketch, 1, DeskCodeBevelDesk, "sketch", "Sketch", 230, 96, 360, 276)
+	windowState.windowAppGids[AppIndexThisMachine] = WindowCreateFon(renderState, windowState, AppIndexThisMachine, 1, DeskCodeBevelDesk, "this machine", "This Machine", 170, 150, 348, 188)
+}

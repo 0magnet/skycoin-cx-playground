@@ -4,8 +4,8 @@ import "cxosrender"
 import "cxoswindow"
 
 func DesktopMouseMoveFon(desktopState *DesktopState, windowState *cxoswindow.WindowState, screenState *cxosrender.ScreenState, screenX i32, screenY i32) {
-	if windowState.windowDragAppIndex >= 0 {
-		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeDragMove, -1, screenX, screenY)
+	if cxoswindow.WindowGidLiveFof(windowState, windowState.windowDragGid) {
+		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeDragMove, windowState.windowDragGid, screenX, screenY)
 		return
 	}
 	if desktopState.desktopLaunchMenuOpen {

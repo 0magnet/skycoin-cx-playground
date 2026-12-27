@@ -107,7 +107,7 @@ of `cxoswindow`, which runs the commands in its next update.
 
 | App | Does |
 | --- | --- |
-| TERM | a console: `ls`, `cd`, `cat`, `write`, `mkdir`, `rm` over the files of the page, `open`, `ps`, `scan`, `date`, `uptime` and `help` |
+| TERM | a console: `ls`, `cd`, `cat`, `write`, `mkdir`, `rm` over the files of the page, `open`, `new` for one more window of an app, `ps`, `scan`, `date`, `uptime` and `help` |
 | VAULT | a file browser with a preview of the selected file |
 | PULSE | the frame rate, the work of each frame as a graph, surfaces and quads drawn, and the open apps |
 | TRACE | a world map of relays: click relays to bounce a link through them, LINK, then DROP before the trace runs back to HOME |
@@ -178,6 +178,7 @@ folder and the skycoin-cx-playground-android files.
 | `opengl-input-events` | keys and a click on the canvas reach the GLFW key and mouse button callbacks with the GLFW codes and the cursor position |
 | `cxos-boot` | DEEPLINE compiles in the page, shows its boot screen and reaches the desktop |
 | `cxos-window` | a click on an icon opens a window, a drag of its title bar moves it, its close box closes it, and the APPS menu and escape open and close another from the keyboard |
+| `cxos-window-two` | `new vault` in TERM opens a second VAULT window, which shows another folder and closes alone |
 | `cxos-console` | commands typed into TERM run, and a file it writes is in bottle's filesystem |
 | `cxos-apps` | TRACE links through four relays, BevelDesk opens Jotter from its menu, Sketch paints with a drag, and PULSE shows the frame rate |
 | `cx-stdin-typed-lines` | lines typed into the input box reach CX `read()` of a running program, in order |

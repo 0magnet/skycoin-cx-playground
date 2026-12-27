@@ -1,0 +1,14 @@
+package cxosrender
+
+import "sys/gl"
+
+// RenderSystemTeardownFon deletes the textures, with those of all surfaces.
+func RenderSystemTeardownFon(renderState *RenderState) {
+	for surfaceIndex := 0; surfaceIndex < len(renderState.renderSurfaceMgn.renderSurfaceLive); surfaceIndex++ {
+		renderState.renderSurfaceMgn.renderSurfaceLive[surfaceIndex] = false
+	}
+	renderState.renderSurfaceMgn.renderSurfacesChanged = true
+	RenderSurfaceTexturesUpdateFon(renderState)
+	gl.DeleteTextures(1, renderState.renderScanlineTextureIdentifier)
+	gl.DeleteTextures(1, renderState.renderAtlasTextureIdentifier)
+}

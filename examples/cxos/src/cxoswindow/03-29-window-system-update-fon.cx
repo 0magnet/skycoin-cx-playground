@@ -1,0 +1,39 @@
+package cxoswindow
+
+import "cxosrender"
+
+// WindowSystemUpdateFon runs the commands that the other systems added. It
+// skips a command for a window that is gone.
+func WindowSystemUpdateFon(renderState *cxosrender.RenderState, windowState *WindowState, screenState *cxosrender.ScreenState) {
+	for commandIndex := 0; commandIndex < windowState.windowCommandCount; commandIndex++ {
+		var windowCommand WindowCommand = windowState.windowCommands[commandIndex]
+		if windowCommand.windowCommandCode == WindowCommandCodeFocusCycle {
+			WindowFocusCycleFon(windowState)
+		} else if windowCommand.windowCommandCode == WindowCommandCodeDragMove {
+			if WindowGidLiveFof(windowState, windowState.windowDragGid) {
+				WindowDragMoveFon(windowState, screenState, windowCommand.windowCommandX, windowCommand.windowCommandY)
+			}
+		} else if windowCommand.windowCommandCode == WindowCommandCodeDragStop {
+			if WindowGidLiveFof(windowState, windowState.windowDragGid) {
+				WindowDragStopFon(windowState)
+			}
+		} else if !WindowGidLiveFof(windowState, windowCommand.windowCommandGid) {
+			continue
+		} else if windowCommand.windowCommandCode == WindowCommandCodeOpen {
+			WindowOpenFon(windowState, windowCommand.windowCommandGid)
+		} else if windowCommand.windowCommandCode == WindowCommandCodeOpenNew {
+			WindowOpenNewFon(renderState, windowState, windowCommand.windowCommandGid)
+		} else if windowCommand.windowCommandCode == WindowCommandCodeClose {
+			WindowCloseFon(renderState, windowState, windowCommand.windowCommandGid)
+		} else if windowCommand.windowCommandCode == WindowCommandCodeRaise {
+			WindowRaiseFon(windowState, windowCommand.windowCommandGid)
+		} else if windowCommand.windowCommandCode == WindowCommandCodeMoveBy {
+			WindowMoveByFon(windowState, screenState, windowCommand.windowCommandGid, windowCommand.windowCommandX, windowCommand.windowCommandY)
+		} else if windowCommand.windowCommandCode == WindowCommandCodeDragStart {
+			windowState.windowDragGid = windowCommand.windowCommandGid
+			windowState.windowDragOffsetX = windowCommand.windowCommandX
+			windowState.windowDragOffsetY = windowCommand.windowCommandY
+		}
+	}
+	windowState.windowCommandCount = 0
+}

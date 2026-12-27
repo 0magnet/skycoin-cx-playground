@@ -8,7 +8,7 @@ import "cxoswindow"
 func DesktopBackgroundSurfaceRedrawFon(renderState *cxosrender.RenderState, desktopState *DesktopState, screenState *cxosrender.ScreenState) {
 	var screenWidth f32 = i32.f32(screenState.screenWidth)
 	var screenHeight f32 = i32.f32(screenState.screenHeight)
-	cxosrender.RenderSurfaceTargetBeginFon(renderState, desktopState.desktopBackgroundSurface)
+	cxosrender.RenderSurfaceTargetBeginFon(renderState, desktopState.desktopBackgroundSurfaceGid)
 	cxosrender.RenderRectangleVerticalGradientFillFon(renderState, 0.0, 0.0, screenWidth, screenHeight, 0.0, 0.04, 0.1, 1.0, 0.01, 0.02, 0.05, 1.0)
 	// A perspective floor of lines toward a horizon, faint.
 	var horizonTop f32 = screenHeight * 0.62

@@ -1,9 +1,0 @@
-package cxoswindow
-
-// WindowRedrawRequestsClearFon clears the marks of the windows that the last
-// frame drew.
-func WindowRedrawRequestsClearFon(windowState *WindowState) {
-	for windowIndex := 0; windowIndex < len(windowState.windows); windowIndex++ {
-		windowState.windows[windowIndex].windowRedrawNeeded = false
-	}
-}

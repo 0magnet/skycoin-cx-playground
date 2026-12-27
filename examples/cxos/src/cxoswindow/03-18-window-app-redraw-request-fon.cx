@@ -1,0 +1,11 @@
+package cxoswindow
+
+// WindowAppRedrawRequestFon marks all windows of an app.
+func WindowAppRedrawRequestFon(windowState *WindowState, appIndex i32) {
+	for stackIndex := 0; stackIndex < windowState.windowStackCount; stackIndex++ {
+		var stackGid WindowGid = windowState.windowStackGids[stackIndex]
+		if windowState.windowMgn.windowDefs[stackGid.windowIndex].windowAppIndex == appIndex {
+			WindowRedrawRequestFon(windowState, stackGid)
+		}
+	}
+}

@@ -1,0 +1,29 @@
+package cxosrender
+
+import "sys/gl"
+
+// RenderSurfaceTexturesUpdateFon makes the textures of new surfaces and deletes
+// those of deleted ones.
+func RenderSurfaceTexturesUpdateFon(renderState *RenderState) {
+	if !renderState.renderSurfaceMgn.renderSurfacesChanged {
+		return
+	}
+	renderState.renderSurfaceMgn.renderSurfacesChanged = false
+	for surfaceIndex := 0; surfaceIndex < len(renderState.renderSurfaceMgn.renderSurfaceDefs); surfaceIndex++ {
+		var surfaceDef RenderSurfaceDef = renderState.renderSurfaceMgn.renderSurfaceDefs[surfaceIndex]
+		if renderState.renderSurfaceMgn.renderSurfaceLive[surfaceIndex] && surfaceDef.surfaceTextureIdentifier == 0 {
+			var emptyPixelColors []ui32
+			surfaceDef.surfaceTextureIdentifier = RenderTextureCreateFon(surfaceDef.surfaceWidth, surfaceDef.surfaceHeight, emptyPixelColors, gl.CLAMP_TO_EDGE)
+			surfaceDef.surfaceFramebufferIdentifier = gl.GenFramebuffers(1, 0)
+			gl.BindFramebuffer(gl.FRAMEBUFFER, surfaceDef.surfaceFramebufferIdentifier)
+			gl.FramebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, surfaceDef.surfaceTextureIdentifier, 0)
+			gl.BindFramebuffer(gl.FRAMEBUFFER, 0)
+		} else if !renderState.renderSurfaceMgn.renderSurfaceLive[surfaceIndex] && surfaceDef.surfaceTextureIdentifier != 0 {
+			gl.DeleteFramebuffers(1, surfaceDef.surfaceFramebufferIdentifier)
+			gl.DeleteTextures(1, surfaceDef.surfaceTextureIdentifier)
+			surfaceDef.surfaceFramebufferIdentifier = 0
+			surfaceDef.surfaceTextureIdentifier = 0
+		}
+		renderState.renderSurfaceMgn.renderSurfaceDefs[surfaceIndex] = surfaceDef
+	}
+}

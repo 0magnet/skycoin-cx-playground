@@ -2,3 +2,6 @@ package cxosdesktop
 
 const DesktopLaunchMenuWidth = 264
 const DesktopLaunchMenuEntryHeight = 26
+
+// The title of the menu takes 24 pixels, and 6 are free below its 7 entries.
+const DesktopLaunchMenuHeight = 30 + 7 * DesktopLaunchMenuEntryHeight

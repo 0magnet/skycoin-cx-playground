@@ -4,8 +4,8 @@ import "cxosrender"
 
 func DesktopLaunchMenuSurfaceRedrawFon(renderState *cxosrender.RenderState, desktopState *DesktopState) {
 	global DesktopLaunchMenuEntryTexts
-	var launchMenuHeight f32 = i32.f32(desktopState.desktopLaunchMenuSurface.surfaceHeight)
-	cxosrender.RenderSurfaceTargetBeginFon(renderState, desktopState.desktopLaunchMenuSurface)
+	var launchMenuHeight f32 = i32.f32(DesktopLaunchMenuHeight)
+	cxosrender.RenderSurfaceTargetBeginFon(renderState, desktopState.desktopLaunchMenuSurfaceGid)
 	cxosrender.RenderColorSetFon(0.02, 0.07, 0.14, 0.97)
 	cxosrender.RenderRectangleFillFon(renderState, 0.0, 0.0, i32.f32(DesktopLaunchMenuWidth), launchMenuHeight)
 	cxosrender.RenderColorSetFon(0.3, 0.85, 1.0, 1.0)

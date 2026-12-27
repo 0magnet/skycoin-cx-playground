@@ -9,9 +9,10 @@ import "cxosbeveldeskstyle"
 // icons once.
 func BevelDeskBackgroundSurfaceRedrawFon(renderState *cxosrender.RenderState, bevelDeskState *BevelDeskState, windowState *cxoswindow.WindowState) {
 	global BevelDeskIconLabelTexts
-	var contentWidth i32 = windowState.windows[cxoswindow.AppIndexBevelDesk].windowWidth
+	var bevelDeskGid cxoswindow.WindowGid = windowState.windowAppGids[cxoswindow.AppIndexBevelDesk]
+	var contentWidth i32 = windowState.windowMgn.windowDefs[bevelDeskGid.windowIndex].windowWidth
 	var contentHeight i32 = BevelDeskContentHeightFof(windowState)
-	cxosrender.RenderSurfaceTargetBeginFon(renderState, bevelDeskState.bevelDeskBackgroundSurface)
+	cxosrender.RenderSurfaceTargetBeginFon(renderState, bevelDeskState.bevelDeskBackgroundSurfaceGid)
 	cxosrender.RenderColorSetFon(0.36, 0.48, 0.42, 1.0)
 	cxosrender.RenderRectangleWholePixelsFillFon(renderState, 0, 0, contentWidth, contentHeight)
 	cxosrender.RenderTextureRepeatedDrawFon(renderState, bevelDeskState.bevelDeskDitherTextureIdentifier, 0.0, 0.0, i32.f32(contentWidth), i32.f32(contentHeight), 2.0, 0.45, 0.58, 0.5, 0.5)

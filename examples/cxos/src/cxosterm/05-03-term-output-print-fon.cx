@@ -4,7 +4,8 @@ import "cxoswindow"
 import "sys/string"
 
 func TermOutputPrintFon(termState *TermState, windowState *cxoswindow.WindowState, text str, lineStyleCode i32) {
-	var columnCount i32 = (windowState.windows[cxoswindow.AppIndexTerm].windowWidth - 16) / 12
+	var termGid cxoswindow.WindowGid = windowState.windowAppGids[cxoswindow.AppIndexTerm]
+	var columnCount i32 = (windowState.windowMgn.windowDefs[termGid.windowIndex].windowWidth - 16) / 12
 	var remainingText str = text
 	for string.ByteLength(remainingText) > columnCount {
 		termState.termOutputLineTexts = append(termState.termOutputLineTexts, string.SubstringByByteRange(remainingText, 0, columnCount))
@@ -23,5 +24,5 @@ func TermOutputPrintFon(termState *TermState, windowState *cxoswindow.WindowStat
 		termState.termOutputLineTexts = keptLineTexts
 		termState.termOutputLineStyleCodes = keptLineStyleCodes
 	}
-	cxoswindow.WindowRedrawRequestFon(windowState, cxoswindow.AppIndexTerm)
+	cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexTerm)
 }

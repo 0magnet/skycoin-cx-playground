@@ -1,0 +1,7 @@
+package cxosrender
+
+func RenderSurfaceDrawFon(renderState *RenderState, surfaceGid RenderSurfaceGid, left i32, top i32, alpha f32) {
+	RenderSurfaceLiveCheckFof(renderState, surfaceGid)
+	var surfaceDef RenderSurfaceDef = renderState.renderSurfaceMgn.renderSurfaceDefs[surfaceGid.renderSurfaceIndex]
+	RenderTextureDrawFon(renderState, surfaceDef.surfaceTextureIdentifier, i32.f32(left), i32.f32(top), i32.f32(surfaceDef.surfaceWidth), i32.f32(surfaceDef.surfaceHeight), alpha)
+}

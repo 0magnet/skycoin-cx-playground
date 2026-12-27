@@ -1,0 +1,8 @@
+package cxosrender
+
+// RenderSurfaceLiveCheckFof stops the program when a surface is used after it
+// was deleted.
+func RenderSurfaceLiveCheckFof(renderState *RenderState, surfaceGid RenderSurfaceGid) {
+	var surfaceLive bool = renderState.renderSurfaceMgn.renderSurfaceLive[surfaceGid.renderSurfaceIndex] && renderState.renderSurfaceMgn.renderSurfaceGenerations[surfaceGid.renderSurfaceIndex] == surfaceGid.renderSurfaceGeneration
+	panic(surfaceLive, true, "surface used after it was deleted")
+}

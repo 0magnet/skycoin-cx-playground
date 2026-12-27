@@ -8,6 +8,6 @@ func TraceLinkDropFon(traceState *TraceState, windowState *cxoswindow.WindowStat
 		traceState.traceLinkPhaseCode = TraceLinkPhaseCodeCleanExit
 		traceState.traceLinkDropSeconds = tickTimeSeconds
 		cxostext.PageLogLinePrintFon("trace drop clean")
-		cxoswindow.WindowRedrawRequestFon(windowState, cxoswindow.AppIndexTrace)
+		cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexTrace)
 	}
 }

@@ -1,0 +1,7 @@
+package cxosrender
+
+// RenderSurfaceGid names a surface. Generation 0 names none.
+type RenderSurfaceGid struct {
+	renderSurfaceIndex i32
+	renderSurfaceGeneration i32
+}

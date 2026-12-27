@@ -1,0 +1,19 @@
+package cxosdesktop
+
+import "cxoswindow"
+
+// DesktopTaskBarAtPointGidFof returns the window of the tab under screenX, or
+// none.
+func DesktopTaskBarAtPointGidFof(windowState *cxoswindow.WindowState, screenX i32) (tabGid cxoswindow.WindowGid) {
+	var tabLeft i32 = DesktopTaskBarFirstTabLeft
+	for windowIndex := 0; windowIndex < len(windowState.windowMgn.windowDefs); windowIndex++ {
+		var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[windowIndex]
+		if windowDef.windowOpen && windowDef.windowDeskCode == cxoswindow.DeskCodeDeepline {
+			if screenX >= tabLeft && screenX < tabLeft + DesktopTaskBarTabWidth {
+				tabGid = windowDef.windowGid
+				return
+			}
+			tabLeft = tabLeft + DesktopTaskBarTabSpacing
+		}
+	}
+}

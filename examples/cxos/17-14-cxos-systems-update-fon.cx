@@ -11,11 +11,11 @@ import "cxosbootscreen"
 // CxosSystemsUpdateFon updates each system once, the windows first.
 func CxosSystemsUpdateFon(cxosState *CxosState) {
 	var windowState *cxoswindow.WindowState = &cxosState.windowState
-	cxoswindow.WindowSystemUpdateFon(windowState, &cxosState.screenState)
+	cxoswindow.WindowSystemUpdateFon(&cxosState.renderState, windowState, &cxosState.screenState)
 	if cxosState.termState.termRestartRequested || cxosState.desktopState.desktopRestartRequested {
 		cxosState.termState.termRestartRequested = false
 		cxosState.desktopState.desktopRestartRequested = false
-		cxoswindow.WindowAllCloseFon(windowState)
+		cxoswindow.WindowAllCloseFon(&cxosState.renderState, windowState)
 		cxosbootscreen.BootScreenRestartFon(&cxosState.bootScreenState, cxosState.tickTimeSeconds)
 		return
 	}

@@ -1,0 +1,22 @@
+package cxosrender
+
+// RenderSurfaceCreateFon takes a free place for a surface. Its texture is made
+// by the next RenderSurfaceTexturesUpdateFon.
+func RenderSurfaceCreateFon(renderState *RenderState, surfaceWidth i32, surfaceHeight i32) (surfaceGid RenderSurfaceGid) {
+	for surfaceIndex := 0; surfaceIndex < len(renderState.renderSurfaceMgn.renderSurfaceDefs); surfaceIndex++ {
+		// A deleted surface keeps its place until its texture is gone.
+		if !renderState.renderSurfaceMgn.renderSurfaceLive[surfaceIndex] && renderState.renderSurfaceMgn.renderSurfaceDefs[surfaceIndex].surfaceTextureIdentifier == 0 {
+			var surfaceDef RenderSurfaceDef
+			surfaceDef.surfaceWidth = surfaceWidth
+			surfaceDef.surfaceHeight = surfaceHeight
+			renderState.renderSurfaceMgn.renderSurfaceDefs[surfaceIndex] = surfaceDef
+			renderState.renderSurfaceMgn.renderSurfaceLive[surfaceIndex] = true
+			renderState.renderSurfaceMgn.renderSurfaceGenerations[surfaceIndex]++
+			renderState.renderSurfaceMgn.renderSurfacesChanged = true
+			surfaceGid.renderSurfaceIndex = surfaceIndex
+			surfaceGid.renderSurfaceGeneration = renderState.renderSurfaceMgn.renderSurfaceGenerations[surfaceIndex]
+			return
+		}
+	}
+	panic(true, false, "no free place for a surface")
+}

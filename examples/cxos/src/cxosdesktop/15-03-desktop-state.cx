@@ -1,0 +1,20 @@
+package cxosdesktop
+
+import "cxosrender"
+
+type DesktopState struct {
+	desktopBackgroundSurfaceGid cxosrender.RenderSurfaceGid
+	desktopBackgroundRedrawNeeded bool
+	desktopTaskBarSurfaceGid cxosrender.RenderSurfaceGid
+	// The windowStackChangeCount that the task bar shows.
+	desktopTaskBarWindowStackChangeCount i32
+	desktopTaskBarRedrawNeeded bool
+	desktopLaunchMenuSurfaceGid cxosrender.RenderSurfaceGid
+	desktopLaunchMenuOpen bool
+	desktopLaunchMenuRedrawNeeded bool
+	desktopLaunchMenuHoverEntryIndex i32
+	// True after RESTART DEEPLINE, until main restarts the desktop.
+	desktopRestartRequested bool
+	desktopClockText str
+	desktopClockUnixSeconds i64
+}

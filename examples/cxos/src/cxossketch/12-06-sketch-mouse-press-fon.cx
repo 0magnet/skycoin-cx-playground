@@ -6,7 +6,7 @@ func SketchMousePressFon(sketchState *SketchState, windowState *cxoswindow.Windo
 	var paletteTop i32 = SketchGridTop + SketchGridRowCount * SketchGridCellSize + 8
 	if windowY >= paletteTop && windowY < paletteTop + 24 && windowX >= SketchGridLeft && windowX < SketchGridLeft + 8 * 30 {
 		sketchState.sketchSelectedPaletteIndex = (windowX - SketchGridLeft) / 30
-		cxoswindow.WindowRedrawRequestFon(windowState, cxoswindow.AppIndexSketch)
+		cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexSketch)
 		return
 	}
 	sketchState.sketchPainting = true

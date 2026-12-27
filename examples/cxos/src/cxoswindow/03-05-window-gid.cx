@@ -1,0 +1,7 @@
+package cxoswindow
+
+// WindowGid names a window. Generation 0 names none.
+type WindowGid struct {
+	windowIndex i32
+	windowGeneration i32
+}

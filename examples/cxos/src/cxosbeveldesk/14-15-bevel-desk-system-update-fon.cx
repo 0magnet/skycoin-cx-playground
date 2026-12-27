@@ -10,6 +10,6 @@ func BevelDeskSystemUpdateFon(bevelDeskState *BevelDeskState, windowState *cxosw
 	if clockUnixMinutes != bevelDeskState.bevelDeskClockUnixMinutes {
 		bevelDeskState.bevelDeskClockUnixMinutes = clockUnixMinutes
 		bevelDeskState.bevelDeskClockText = string.SubstringByByteRange(cxostext.ClockTimeOfDayTextFof(tickUnixSeconds), 0, 5)
-		cxoswindow.WindowRedrawRequestFon(windowState, cxoswindow.AppIndexBevelDesk)
+		cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexBevelDesk)
 	}
 }

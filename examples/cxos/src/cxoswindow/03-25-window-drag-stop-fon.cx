@@ -1,0 +1,10 @@
+package cxoswindow
+
+import "cxostext"
+
+func WindowDragStopFon(windowState *WindowState) {
+	var dragGid WindowGid = windowState.windowDragGid
+	var noGid WindowGid
+	cxostext.PageLogLinePrintFon(sprintf("move %s %d %d", windowState.windowMgn.windowDefs[dragGid.windowIndex].windowAppName, windowState.windowMgn.windowDefs[dragGid.windowIndex].windowPositionX, windowState.windowMgn.windowDefs[dragGid.windowIndex].windowPositionY))
+	windowState.windowDragGid = noGid
+}

@@ -9,22 +9,26 @@ import "cxosthismachine"
 import "cxosbeveldesk"
 
 // AppMousePressFon gets a press at a point of the content of a window.
-func AppMousePressFon(cxosState *CxosState, appIndex i32, contentX i32, contentY i32) {
+func AppMousePressFon(cxosState *CxosState, windowGid cxoswindow.WindowGid, contentX i32, contentY i32) {
 	var windowState *cxoswindow.WindowState = &cxosState.windowState
-	var appWindow cxoswindow.Window = windowState.windows[appIndex]
+	var appIndex i32 = windowState.windowMgn.windowDefs[windowGid.windowIndex].windowAppIndex
 	if appIndex == cxoswindow.AppIndexVault {
-		cxosvault.VaultMousePressFon(&cxosState.vaultState, windowState, contentX, contentY)
+		cxosvault.VaultMousePressFon(&cxosState.vaultState, windowState, windowGid, contentX, contentY)
 	} else if appIndex == cxoswindow.AppIndexTrace {
-		cxostrace.TraceMousePressFon(&cxosState.traceState, windowState, cxosState.tickTimeSeconds, appWindow, contentX, contentY)
+		cxostrace.TraceMousePressFon(&cxosState.traceState, cxosState.tickTimeSeconds, windowState, windowGid, contentX, contentY)
 	} else if appIndex == cxoswindow.AppIndexBevelDesk {
-		var innerAppIndex i32
+		var innerGid cxoswindow.WindowGid
 		var innerWindowX i32
 		var innerWindowY i32
-		innerAppIndex, innerWindowX, innerWindowY = cxosbeveldesk.BevelDeskMousePressFon(&cxosState.bevelDeskState, windowState, contentX, contentY)
+		innerGid, innerWindowX, innerWindowY = cxosbeveldesk.BevelDeskMousePressFon(&cxosState.bevelDeskState, windowState, contentX, contentY)
+		if !cxoswindow.WindowGidLiveFof(windowState, innerGid) {
+			return
+		}
+		var innerAppIndex i32 = windowState.windowMgn.windowDefs[innerGid.windowIndex].windowAppIndex
 		if innerAppIndex == cxoswindow.AppIndexSketch {
 			cxossketch.SketchMousePressFon(&cxosState.sketchState, windowState, innerWindowX, innerWindowY)
 		} else if innerAppIndex == cxoswindow.AppIndexThisMachine {
-			cxosthismachine.ThisMachineMousePressFon(windowState, windowState.windows[innerAppIndex], innerWindowX, innerWindowY)
+			cxosthismachine.ThisMachineMousePressFon(windowState, innerGid, innerWindowX, innerWindowY)
 		}
 	} else if appIndex == cxoswindow.AppIndexAbout {
 		cxosabout.AboutMousePressFon(windowState, contentX, contentY)

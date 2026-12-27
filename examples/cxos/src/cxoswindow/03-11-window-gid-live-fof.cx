@@ -1,0 +1,6 @@
+package cxoswindow
+
+// WindowGidLiveFof is false for no window and for a window that was removed.
+func WindowGidLiveFof(windowState *WindowState, windowGid WindowGid) (windowLive bool) {
+	windowLive = windowGid.windowGeneration > 0 && windowState.windowMgn.windowLive[windowGid.windowIndex] && windowState.windowMgn.windowGenerations[windowGid.windowIndex] == windowGid.windowGeneration
+}

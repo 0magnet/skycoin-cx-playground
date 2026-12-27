@@ -5,14 +5,15 @@ import "cxoswindow"
 import "cxosbeveldeskstyle"
 import "sys/string"
 
-func JotterContentDrawFon(renderState *cxosrender.RenderState, jotterState *JotterState, appWindow cxoswindow.Window) {
-	var windowWidth f32 = i32.f32(appWindow.windowWidth)
-	var windowHeight f32 = i32.f32(appWindow.windowHeight)
+func JotterContentDrawFon(renderState *cxosrender.RenderState, jotterState *JotterState, windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid) {
+	var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[windowGid.windowIndex]
+	var windowWidth f32 = i32.f32(windowDef.windowWidth)
+	var windowHeight f32 = i32.f32(windowDef.windowHeight)
 	cxosrender.RenderColorSetFon(1.0, 1.0, 1.0, 1.0)
 	cxosrender.RenderRectangleFillFon(renderState, 5.0, 26.0, windowWidth - 10.0, windowHeight - 31.0)
 	cxosbeveldeskstyle.BevelDeskBeveledEdgeDrawFon(renderState, 4.0, 25.0, windowWidth - 8.0, windowHeight - 29.0, false)
-	var columnCount i32 = (appWindow.windowWidth - 20) / 12
-	var rowCount i32 = (appWindow.windowHeight - 36) / 16
+	var columnCount i32 = (windowDef.windowWidth - 20) / 12
+	var rowCount i32 = (windowDef.windowHeight - 36) / 16
 	var firstLineIndex i32 = len(jotterState.jotterLineTexts) - rowCount
 	if firstLineIndex < 0 {
 		firstLineIndex = 0

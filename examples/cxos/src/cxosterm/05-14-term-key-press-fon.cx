@@ -5,20 +5,20 @@ import "cxosrender"
 import "cxoswindow"
 import "sys/string"
 
-func TermKeyPressFon(termState *TermState, windowState *cxoswindow.WindowState, frameStatisticsState *cxosrender.FrameStatisticsState, tickTimeSeconds f64, tickUnixSeconds i64, keyCode i32, modifierKeyBits i32) {
+func TermKeyPressFon(termState *TermState, windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid, frameStatisticsState *cxosrender.FrameStatisticsState, tickTimeSeconds f64, tickUnixSeconds i64, keyCode i32, modifierKeyBits i32) {
 	var inputLength i32 = string.ByteLength(termState.termInputText)
 	if keyCode == cxostext.KeyCodeEnter {
 		var commandLineText str = termState.termInputText
 		TermOutputPrintFon(termState, windowState, sprintf("%s%s", TermPromptTextFof(termState), commandLineText), TermLineStyleCodeEcho)
 		termState.termInputText = ""
-		TermCommandLineRunFon(termState, windowState, frameStatisticsState, tickTimeSeconds, tickUnixSeconds, string.TrimSurroundingWhitespace(commandLineText))
-		cxoswindow.WindowRedrawRequestFon(windowState, cxoswindow.AppIndexTerm)
+		TermCommandLineRunFon(termState, windowState, windowGid, frameStatisticsState, tickTimeSeconds, tickUnixSeconds, string.TrimSurroundingWhitespace(commandLineText))
+		cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexTerm)
 		return
 	}
 	if keyCode == cxostext.KeyCodeBackspace {
 		if inputLength > 0 {
 			termState.termInputText = string.SubstringByByteRange(termState.termInputText, 0, inputLength - 1)
-			cxoswindow.WindowRedrawRequestFon(windowState, cxoswindow.AppIndexTerm)
+			cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexTerm)
 		}
 		return
 	}
@@ -27,13 +27,13 @@ func TermKeyPressFon(termState *TermState, windowState *cxoswindow.WindowState, 
 			TermOutputClearFon(termState, windowState)
 		} else if keyCode == cxostext.KeyCodeLetterU {
 			termState.termInputText = ""
-			cxoswindow.WindowRedrawRequestFon(windowState, cxoswindow.AppIndexTerm)
+			cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexTerm)
 		}
 		return
 	}
 	var characterCode i32 = cxostext.KeyCharacterFof(keyCode, modifierKeyBits)
 	if characterCode > 0 && inputLength < 120 {
 		termState.termInputText = sprintf("%s%s", termState.termInputText, cxostext.CharacterStringFof(characterCode))
-		cxoswindow.WindowRedrawRequestFon(windowState, cxoswindow.AppIndexTerm)
+		cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexTerm)
 	}
 }
