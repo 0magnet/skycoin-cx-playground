@@ -7,6 +7,6 @@ with sys/gl, which runs on WebGL2 in this tab.
 Its source is in ~/deepline. Open it in VAULT, or in TERM with
   cd deepline
   ls
-  cat 17-17-cxos-main.cx
+The last file, the one that ends in cxos-main.cx, starts the rest.
 
 Files you write in TERM stay until the page is closed.
