@@ -1,0 +1,16 @@
+package cxoscontrol
+
+import "cxoswindow"
+
+// ControlState is the state of the commands that the agent sends.
+type ControlState struct {
+	// False in a replay, which reads no request.
+	controlAllowed bool
+	controlNextReadSeconds f64
+	controlLastCommandNumber i32
+	// The command of this tick, until main has written its answer.
+	controlCommand ControlCommand
+	controlCommandWaiting bool
+	// The window that the command names, or none.
+	controlWindowGid cxoswindow.WindowGid
+}

@@ -12,6 +12,7 @@ import "cxosbeveldesk"
 import "cxosskychat"
 import "cxosdesktop"
 import "cxosbootscreen"
+import "cxoscontrol"
 
 // CxosState is all state of the program, one struct per system.
 type CxosState struct {
@@ -36,4 +37,5 @@ type CxosState struct {
 	jotterState cxosjotter.JotterState
 	sketchState cxossketch.SketchState
 	skychatState cxosskychat.SkychatState
+	controlState cxoscontrol.ControlState
 }

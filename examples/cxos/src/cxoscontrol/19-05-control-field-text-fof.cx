@@ -1,0 +1,17 @@
+package cxoscontrol
+
+import "cxostext"
+import "sys/string"
+
+// ControlFieldTextFof returns the text after "NAME " on the first line with
+// that name, or an empty text.
+func ControlFieldTextFof(textLines []cxostext.TextLine, fieldName str) (fieldText str) {
+	var lineStart str = sprintf("%s ", fieldName)
+	for lineIndex := 0; lineIndex < len(textLines); lineIndex++ {
+		var lineText str = textLines[lineIndex].textLineText
+		if string.ByteIndexOfFirstSubstring(lineText, lineStart) == 0 {
+			fieldText = string.SubstringByByteRange(lineText, string.ByteLength(lineStart), string.ByteLength(lineText))
+			return
+		}
+	}
+}

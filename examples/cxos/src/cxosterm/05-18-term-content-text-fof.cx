@@ -1,0 +1,15 @@
+package cxosterm
+
+import "cxoswindow"
+
+// TermContentTextFof is what the window shows, one line for each row.
+func TermContentTextFof(termState *TermState, windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid) (contentText str) {
+	var firstLineIndex i32 = len(termState.termOutputLines) - (TermRowCountFof(windowState, windowGid) - 1)
+	if firstLineIndex < 0 {
+		firstLineIndex = 0
+	}
+	for lineIndex := firstLineIndex; lineIndex < len(termState.termOutputLines); lineIndex++ {
+		contentText = sprintf("%s%s\n", contentText, termState.termOutputLines[lineIndex].termLineText)
+	}
+	contentText = sprintf("%s%s", contentText, termState.termInputRowText)
+}

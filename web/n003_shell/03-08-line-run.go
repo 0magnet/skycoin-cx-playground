@@ -15,8 +15,8 @@ import (
 
 // LineRun runs one command line in a new shell with no terminal, in
 // directory, with stdin as its input. A job it starts with & keeps running,
-// as it would in a terminal.
-func LineRun(directory, line, stdin string) *LineResult {
+// as it would in a terminal. The end of runContext stops the line.
+func LineRun(runContext context.Context, directory, line, stdin string) *LineResult {
 	result := &LineResult{}
 	headless, err := webshshell.New(filesystem.FileSystemOpen(), strings.NewReader(stdin), &result.Stdout, &result.Stderr, environmentVariables()...)
 	if err != nil {
@@ -28,7 +28,7 @@ func LineRun(directory, line, stdin string) *LineResult {
 	if directory != "" {
 		line = "cd " + WordQuote(directory) + " && " + line
 	}
-	_, err = headless.Run(context.Background(), line)
+	_, err = headless.Run(runContext, line)
 	var status interp.ExitStatus
 	switch {
 	case err == nil:

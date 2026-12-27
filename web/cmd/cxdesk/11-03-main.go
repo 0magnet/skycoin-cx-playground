@@ -43,7 +43,7 @@ func main() {
 		return
 	}
 
-	controlFunctionsExport(state)
+	controlFunctionExport(state)
 	page.FunctionCall("__cxdeskReady")
 	select {}
 }

@@ -13,7 +13,7 @@ screenshot new-tab
 eval [...document.querySelectorAll("span")].filter((s) => s.textContent === "×")[2].click()
 wait-eval [...document.querySelectorAll("span")].filter((s) => s.textContent === "×").length === 2
 # The editor without a file is refused, and the desk goes on working.
-eval __cxdeskOpen("editor-window")
+eval deskControl({operation: "window_open", application: "editor-window"})
 shell editor-no-file /home/user echo the desk still works
 shell project /home/user/demo cx project
 shell project-files /home/user/demo cx project/main.cx project/greeting/hello.cx project/greeting/count.cx
@@ -24,17 +24,17 @@ shell status /home/user/demo cx bad.cx; echo "status $?"
 shell files /home/user/demo cx --enable=file files.cx && cat notes.txt
 shell image /home/user/examples cx build --target=image -o /tmp/fib.cximage fibonacci-recursive.cx && cx-core-image /tmp/fib.cximage
 shell example /home/user/examples cx fibonacci-recursive.cx
-eval __cxdeskSubmit("cd ~/demo && cx --enable=net http-server.cx &")
+eval deskControl({operation: "terminal_type", command: "cd ~/demo && cx --enable=net http-server.cx &"})
 wait-eval vnet.listening(8080)
 shell client /home/user/demo cx --enable=net http-client.cx
 eval vnet.httpFetch(8080, "GET", "/", null, {}).then((r) => { window.pageFetch = new TextDecoder().decode(r.body); })
 wait-eval (window.pageFetch || "").includes("Hello from CX")
-eval __cxdeskOpen("browser", "http://127.0.0.1:8080/")
+eval deskControl({operation: "window_open", application: "browser", argument: "http://127.0.0.1:8080/"})
 wait-eval [...document.querySelectorAll("iframe")].some((f) => (f.srcdoc || "").includes("Hello from CX"))
 screenshot browser
 shell zip /home/user cx --version > /dev/null; zip /tmp/demo.zip demo && rm -rf /tmp/unz && unzip /tmp/demo.zip -d /tmp/unz && cx /tmp/unz/demo/project
 # A file opened from the file manager opens in websh's editor in a window.
-eval __cxdeskOpen("viewer", "/home/user/demo/echo.cx")
+eval deskControl({operation: "window_open", application: "viewer", argument: "/home/user/demo/echo.cx"})
 wait-eval document.body.innerText.includes("number++")
 screenshot editor
 # Typed keys edit the file, Ctrl+S saves it and Ctrl+Q closes the window.

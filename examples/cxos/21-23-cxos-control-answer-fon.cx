@@ -1,0 +1,42 @@
+package main
+
+import "cxoscontrol"
+import "cxoswindow"
+
+// CxosControlAnswerFon answers the command of the agent after the tick that ran
+// it, with the windows as they are then.
+func CxosControlAnswerFon(cxosState *CxosState) {
+	var controlState *cxoscontrol.ControlState = &cxosState.controlState
+	if !controlState.controlCommandWaiting || cxosState.bootScreenState.bootScreenActive {
+		return
+	}
+	var windowState *cxoswindow.WindowState = &cxosState.windowState
+	var operationCode i32 = controlState.controlCommand.controlOperationCode
+	if operationCode == cxoscontrol.ControlOperationCodeUnknown {
+		cxoscontrol.ControlAnswerWriteFon(controlState, true, "DEEPLINE does not know this operation")
+	} else if operationCode == cxoscontrol.ControlOperationCodeWindowList {
+		cxoscontrol.ControlAnswerWriteFon(controlState, false, cxoscontrol.ControlWindowListTextFof(windowState))
+	} else if operationCode == cxoscontrol.ControlOperationCodeWindowOpen {
+		var openedGid cxoswindow.WindowGid = cxoscontrol.ControlWindowGidFof(windowState, controlState.controlCommand.controlApplicationText)
+		if cxoswindow.WindowGidLiveFof(windowState, openedGid) {
+			cxoscontrol.ControlAnswerWriteFon(controlState, false, sprintf("opened %s", cxoscontrol.ControlWindowRowTextFof(windowState, openedGid)))
+		} else {
+			cxoscontrol.ControlAnswerWriteFon(controlState, true, "no app has this name")
+		}
+	} else if controlState.controlWindowGid.windowGeneration == 0 {
+		cxoscontrol.ControlAnswerWriteFon(controlState, true, "no such window is open")
+	} else if operationCode == cxoscontrol.ControlOperationCodeWindowClose {
+		cxoscontrol.ControlAnswerWriteFon(controlState, false, "closed")
+	} else if operationCode == cxoscontrol.ControlOperationCodeScreenText {
+		var contentText str
+		var contentAllowed bool
+		contentText, contentAllowed = AppContentTextFof(cxosState, controlState.controlWindowGid)
+		if contentAllowed {
+			cxoscontrol.ControlAnswerWriteFon(controlState, false, contentText)
+		} else {
+			cxoscontrol.ControlAnswerWriteFon(controlState, true, "the messages of SKYCHAT are private")
+		}
+	} else {
+		cxoscontrol.ControlAnswerWriteFon(controlState, false, cxoscontrol.ControlWindowRowTextFof(windowState, controlState.controlWindowGid))
+	}
+}

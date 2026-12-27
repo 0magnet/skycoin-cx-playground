@@ -6,7 +6,7 @@ import "syscall/js"
 
 // FunctionPromiseExport gives the page the function name, which returns a
 // promise of what run returns for the texts of its arguments.
-func FunctionPromiseExport(name string, run func(arguments []string) map[string]any) {
+func FunctionPromiseExport(name string, run func(arguments []string) any) {
 	js.Global().Set(name, js.FuncOf(func(_ js.Value, arguments []js.Value) any {
 		texts := argumentTexts(arguments)
 		var executor js.Func

@@ -1,0 +1,34 @@
+# The agent runs in DEEPLINE with recorded steps and no window of its own. It
+# opens TERM, moves it, writes and runs a program, reads TERM and closes it. A
+# person allows the write and the program.
+open /os.html
+wait-eval document.querySelector("#log").textContent.includes("boot ")
+key Enter
+wait 500
+eval window.control = (command) => window.osControl(command).then((text) => { window.answer = text; }, (error) => { window.answer = "Error: " + error.message; })
+eval agentService.exampleStart(); 0
+wait-eval document.querySelector("#agent-permission") !== null
+eval-save ask document.querySelector("#agent-permission").innerText
+eval control({operation: "window_list"})
+eval-save moved window.answer
+click #agent-permission button[data-answer="yes"]
+wait-eval (document.querySelector("#agent-permission")?.innerText || "").includes("run a program")
+eval-save ask-program document.querySelector("#agent-permission").innerText
+click #agent-permission button[data-answer="yes"]
+wait-eval !agentService.view().running
+eval-save talk agentService.view().talk.map((entry) => entry.kind + " " + entry.text).join("\n")
+eval control({operation: "window_list"})
+eval-save left window.answer
+eval control({operation: "window_focus", window: "trace"})
+eval-save closed window.answer
+# SKYCHAT and its key stay away from the agent, and cx takes no flags.
+eval jsfs.mkdirp("/home/cx/skychat"); jsfs.writeFile("/home/cx/skychat/secret-key.txt", "00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"); jsfs.writeFile("/home/cx/copy.txt", "key 00112233445566778899aabbccddeeff\n00112233445566778899aabbccddeeff")
+eval agentService.start('[[tool desktop {"operation":"file_read","path":"skychat/secret-key.txt"}]] [[tool desktop {"operation":"file_read","path":"copy.txt"}]] [[tool desktop {"operation":"window_open","application":"skychat"}]] [[tool desktop {"operation":"screen_text","window":"skychat"}]] [[tool desktop {"operation":"window_close","window":"skychat"}]]'); 0
+wait-eval !agentService.view().running
+eval-save secret agentService.view().talk.slice(-12).map((entry) => entry.kind + " " + entry.text).join("\n")
+eval agentService.start('[[tool desktop {"operation":"program_run","command":"cx --enable=file agent-hello.cx"}]]'); 0
+wait-eval document.querySelector("#agent-permission") !== null
+click #agent-permission button[data-answer="yes"]
+wait-eval !agentService.view().running
+eval-save flags agentService.view().talk.slice(-3).map((entry) => entry.kind + " " + entry.text).join("\n")
+eval-save log document.querySelector("#log").textContent

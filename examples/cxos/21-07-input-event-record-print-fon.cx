@@ -3,16 +3,20 @@ package main
 import "cxostext"
 
 // InputEventRecordPrintFon prints an event as a line of a recording: the tick of a
-// replay at the same time, the name, and the key and modifiers or the point.
+// replay at the same time, the name, and the key and modifiers, the point, or
+// the index and generation of the window.
 func InputEventRecordPrintFon(secondsSinceStart f64, inputEvent InputEvent) {
 	global InputEventNames
 	// Rounded up, so that an event does not come before what the user reacted to.
 	var replayTickNumber i32 = f64.i32(secondsSinceStart * i32.f64(ReplayTicksPerSecond)) + 1
 	var firstNumber i32 = inputEvent.inputEventKeyCode
 	var secondNumber i32 = inputEvent.inputEventModifierKeyBits
-	if inputEvent.inputEventCode == InputEventCodeMouseMove {
+	if inputEvent.inputEventCode == InputEventCodeMouseMove || inputEvent.inputEventCode == InputEventCodeWindowMove {
 		firstNumber = inputEvent.inputEventX
 		secondNumber = inputEvent.inputEventY
+	} else if inputEvent.inputEventCode == InputEventCodeWindowOpen || inputEvent.inputEventCode == InputEventCodeWindowClose {
+		firstNumber = inputEvent.inputEventWindowGid.windowIndex
+		secondNumber = inputEvent.inputEventWindowGid.windowGeneration
 	}
 	cxostext.PageLogLinePrintFon(sprintf("input %d %s %d %d", replayTickNumber, InputEventNames[inputEvent.inputEventCode], firstNumber, secondNumber))
 }

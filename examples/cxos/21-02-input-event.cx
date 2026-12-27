@@ -1,0 +1,14 @@
+package main
+
+import "cxoswindow"
+
+// InputEvent is one key press, one press, release or move of the mouse, or one
+// change of a window. X and Y are the point of the screen of a move.
+type InputEvent struct {
+	inputEventCode i32
+	inputEventKeyCode i32
+	inputEventModifierKeyBits i32
+	inputEventX i32
+	inputEventY i32
+	inputEventWindowGid cxoswindow.WindowGid
+}

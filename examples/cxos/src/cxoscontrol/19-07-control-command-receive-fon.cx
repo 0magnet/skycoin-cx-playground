@@ -1,0 +1,23 @@
+package cxoscontrol
+
+import "cxostext"
+
+// ControlCommandReceiveFon looks for a new request, 20 times in a second.
+func ControlCommandReceiveFon(controlState *ControlState, tickTimeSeconds f64) {
+	if !controlState.controlAllowed || controlState.controlCommandWaiting || tickTimeSeconds < controlState.controlNextReadSeconds {
+		return
+	}
+	controlState.controlNextReadSeconds = tickTimeSeconds + 0.05D
+	var readResult cxostext.FileResult = cxostext.FileReadFof(cxostext.FilePath{filePathText: ControlRequestFilePathText})
+	if readResult.fileErrorCode != cxostext.FileErrorCodeNone {
+		return
+	}
+	var controlCommand ControlCommand
+	var valid bool
+	controlCommand, valid = ControlCommandOfTextFof(readResult.fileText)
+	if valid && controlCommand.controlCommandNumber != controlState.controlLastCommandNumber {
+		controlState.controlLastCommandNumber = controlCommand.controlCommandNumber
+		controlState.controlCommand = controlCommand
+		controlState.controlCommandWaiting = true
+	}
+}

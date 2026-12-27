@@ -1,0 +1,27 @@
+package cxoscontrol
+
+import "cxostext"
+import "sys/string"
+
+// ControlCommandOfTextFof reads a request, one "NAME VALUE" a line. The last
+// line is end, so a request that is still being written is not valid.
+func ControlCommandOfTextFof(requestText str) (controlCommand ControlCommand, valid bool) {
+	global ControlOperationNames
+	var requestLines []cxostext.TextLine = cxostext.TextLinesFof(requestText)
+	if len(requestLines) == 0 || !string.EqualityByByteValue(requestLines[len(requestLines) - 1].textLineText, "end") {
+		return
+	}
+	var numberValid bool
+	controlCommand.controlCommandNumber, valid = cxostext.DecimalNumberFof(ControlFieldTextFof(requestLines, "number"))
+	controlCommand.controlOperationCode = ControlOperationCodeUnknown
+	var operationText str = ControlFieldTextFof(requestLines, "operation")
+	for operationIndex := 0; operationIndex < len(ControlOperationNames); operationIndex++ {
+		if string.EqualityByByteValue(ControlOperationNames[operationIndex], operationText) {
+			controlCommand.controlOperationCode = operationIndex
+		}
+	}
+	controlCommand.controlWindowText = ControlFieldTextFof(requestLines, "window")
+	controlCommand.controlApplicationText = ControlFieldTextFof(requestLines, "application")
+	controlCommand.controlPositionX, numberValid = cxostext.DecimalNumberFof(ControlFieldTextFof(requestLines, "x"))
+	controlCommand.controlPositionY, numberValid = cxostext.DecimalNumberFof(ControlFieldTextFof(requestLines, "y"))
+}

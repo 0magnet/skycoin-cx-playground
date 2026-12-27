@@ -1,6 +1,6 @@
-// agentService runs cx-agent, a program of its own in a Worker, for a
-// desktop. The agent calls its desktop tool through two files. The page
-// sees only the talk.
+// agentService runs cx-agent, a program of its own in a Worker, for the agent
+// window of a desktop. The agent calls its desktop tool through two files,
+// and agentControl answers them. The page sees only the talk.
 (function () {
     "use strict";
 
@@ -12,10 +12,24 @@
     // What a new task tells the model of the talk so far, in characters.
     const talkSizeMax = 8000;
     const standInText = "No model backend is set, so a stand-in answered, which understands no text. " +
-        "Set a backend to talk with a model.";
+        "Start the example task, or set a backend to talk with a model.";
+
+    const exampleRequest = "Open a terminal and move it. Write a small CX program and run it. Then close the terminal.";
+    const exampleProgram = 'package main\n\nimport "sys/string"\n\nfunc main() {\n\tstring.PrintLine("Hello from the agent")\n}\n';
+    // The inputs of the desktop tool in each step of the stand-in model.
+    const exampleSteps = [
+        [{operation: "window_open", application: "terminal"}],
+        [{operation: "window_move", window: "terminal", x: 120, y: 160}, {operation: "window_list"}],
+        [{operation: "file_write", path: "agent-hello.cx", content: exampleProgram}],
+        [{operation: "program_run", command: "cx agent-hello.cx"}],
+        [{operation: "screen_text", window: "terminal"}],
+        [{operation: "window_close", window: "terminal"}],
+    ];
+    const exampleAnswer = "This was an example with fixed steps, no model was asked. The lines above show what each step gave.";
     // How much of an answer of the desktop the talk shows, in characters.
     const resultSizeMax = 300;
 
+    let desktop = null;
     let process = null;
     let task = null;
     const talk = []; // {kind: "user", "agent", "tool", "result", "note" or "error", text}
@@ -28,6 +42,15 @@
 
     function changed() {
         listeners.slice().forEach((listener) => listener());
+    }
+
+    // desktopSet names the desktop of this page: home, foldersRefused,
+    // applications, applicationsWithPath and control(command), which resolves
+    // the text of the answer. stop() ends its programs, and secretsHide(text)
+    // takes secrets out of an answer.
+    function desktopSet(newDesktop) {
+        desktop = newDesktop;
+        proc.registerURL(programPath, "cx-agent.wasm");
     }
 
     // taskText is what the model gets: the task after the talk so far. The
@@ -62,7 +85,10 @@
                 await new Promise((resolve) => setTimeout(resolve, requestPollMilliseconds));
                 continue;
             }
-            const text = "Error: the agent cannot control this desktop";
+            const text = await agentControl.run(desktop, running, request.input, (title) => talkAdd("tool", title));
+            if (task !== running) {
+                return;
+            }
             talkAdd("result", text.length > resultSizeMax ? text.slice(0, resultSizeMax) + " ..." : text);
             answered++;
             jsfs.writeFile(answerPath, JSON.stringify({number: answered, text}));
@@ -91,7 +117,7 @@
         if (task || text.trim() === "") {
             return;
         }
-        const running = {stopped: false};
+        const running = {allowAll: false, stopped: false};
         const backend = agentSetting.backendRead();
         const modelText = taskText(text, backend);
         task = running;
@@ -110,7 +136,6 @@
                     throw new Error("stopped");
                 }
             }
-            proc.registerURL(programPath, "cx-agent.wasm");
             jsfs.mkdirp(folder + "/work");
             jsfs.writeFile(requestPath, "");
             const outputDecoder = new TextDecoder();
@@ -130,6 +155,7 @@
             startError = error.message;
         }
         process = null;
+        agentPermission.cancel();
         // The last output arrives after the exit.
         await new Promise((resolve) => setTimeout(resolve, 0));
         const failure = startError || (code !== 0 ? failureText(code, errorText) : "");
@@ -143,12 +169,22 @@
         }
     }
 
-    // stop ends the agent.
+    // exampleStart runs the example of the desktop. A model gets it in words,
+    // and the stand-in model also gets the steps.
+    function exampleStart() {
+        const steps = [...exampleSteps.map((inputs) => inputs.map((input) => "[[tool desktop " + JSON.stringify(input) + "]]").join(" ")),
+            "[[say " + exampleAnswer + "]]"].join("[[then]]");
+        return start(agentSetting.backendRead() === "" ? exampleRequest + "\n" + steps : exampleRequest, exampleRequest);
+    }
+
+    // stop ends the agent and the program that it runs.
     function stop() {
         if (!task) {
             return;
         }
         task.stopped = true;
+        agentPermission.cancel();
+        desktop.stop();
         if (process) {
             process.kill();
         }
@@ -160,7 +196,7 @@
     }
 
     globalThis.agentService = {
-        start, stop, view,
+        desktopSet, start, exampleStart, stop, view,
         changeListen: (listener) => { listeners.push(listener); },
         changeUnlisten: (listener) => { listeners.splice(listeners.indexOf(listener), 1); },
     };

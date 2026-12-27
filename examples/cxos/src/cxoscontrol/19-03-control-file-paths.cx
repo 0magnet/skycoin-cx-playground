@@ -1,0 +1,6 @@
+package cxoscontrol
+
+// The page writes a request, see dist/js/os-agent.js. DEEPLINE writes the
+// answer. The page keeps no file of deepline after a reload.
+const ControlRequestFilePathText = "deepline/agent-link/request.txt"
+const ControlAnswerFilePathText = "deepline/agent-link/answer.txt"

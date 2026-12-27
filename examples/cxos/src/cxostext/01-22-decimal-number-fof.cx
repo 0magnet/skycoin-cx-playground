@@ -1,4 +1,4 @@
-package main
+package cxostext
 
 import "sys/string"
 

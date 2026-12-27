@@ -1,0 +1,20 @@
+package cxosvault
+
+import "cxoswindow"
+
+// VaultContentTextFof is the folder with a > at the selected entry, and the
+// preview of a file.
+func VaultContentTextFof(vaultState *VaultState, windowGid cxoswindow.WindowGid) (contentText str) {
+	var vaultFolderDef *VaultFolderDef = &vaultState.vaultFolderDefs[windowGid.windowIndex]
+	contentText = sprintf("~/%s", vaultFolderDef.vaultFolderPath.filePathText)
+	for entryIndex := 0; entryIndex < len(vaultFolderDef.vaultEntryNames); entryIndex++ {
+		if entryIndex == vaultFolderDef.vaultSelectedEntryIndex {
+			contentText = sprintf("%s\n> %s", contentText, vaultFolderDef.vaultEntryNames[entryIndex])
+		} else {
+			contentText = sprintf("%s\n  %s", contentText, vaultFolderDef.vaultEntryNames[entryIndex])
+		}
+	}
+	for lineIndex := 0; lineIndex < len(vaultFolderDef.vaultPreviewLines) && lineIndex < VaultShownRowCount; lineIndex++ {
+		contentText = sprintf("%s\n| %s", contentText, vaultFolderDef.vaultPreviewLines[lineIndex].textLineText)
+	}
+}

@@ -1,0 +1,5 @@
+package cxosabout
+
+func AboutContentTextFof() (contentText str) {
+	contentText = "DEEPLINE\nversion 1.0, a desktop written in CX"
+}

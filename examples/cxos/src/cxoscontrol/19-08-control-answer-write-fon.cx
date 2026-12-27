@@ -1,0 +1,13 @@
+package cxoscontrol
+
+import "cxostext"
+
+// ControlAnswerWriteFon writes the answer to the command of this tick. For a
+// command that failed, answerText is the reason.
+func ControlAnswerWriteFon(controlState *ControlState, commandFailed bool, answerText str) {
+	controlState.controlCommandWaiting = false
+	var writeResult cxostext.FileResult = cxostext.FileWriteFon(cxostext.FilePath{filePathText: ControlAnswerFilePathText}, sprintf("number %d\nfailed %s\n%s\nend\n", controlState.controlCommand.controlCommandNumber, cxostext.YesNoTextFof(commandFailed), answerText))
+	if writeResult.fileErrorCode != cxostext.FileErrorCodeNone {
+		cxostext.PageLogLinePrintFon(sprintf("agent error: %s", writeResult.fileErrorText))
+	}
+}

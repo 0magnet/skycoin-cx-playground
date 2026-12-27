@@ -131,10 +131,11 @@ program prints a line for each window it opens, moves and closes, for each
 command of TERM and the frame rate every 5 seconds, which the browser tests
 read from `#log`.
 
-`os.html?record` prints each key and mouse event to `#log` as a line `input TICK
-EVENT NUMBER NUMBER`. These lines without `input ` are a recording. The program
-arguments `++replay ++FILE` after the width and height run a recording with a
-fixed time for each tick, draw nothing and print the state at the end.
+`os.html?record` prints each key and mouse event, and each window that the agent
+opens, closes or moves, to `#log` as a line `input TICK EVENT NUMBER NUMBER`.
+These lines without `input ` are a recording. The program arguments
+`++replay ++FILE` after the width and height run a recording with a fixed time
+for each tick, draw nothing and print the state at the end.
 
 # Browser tests
 
@@ -199,9 +200,11 @@ folder and the skycoin-cx-playground-android files.
 | `cxos-console` | commands typed into TERM run, and a file it writes is in bottle's filesystem |
 | `cxos-files-kept` | a file written in TERM and a picture saved in Sketch are there after a reload |
 | `cxos-skychat` | SKYCHAT makes a key, exchanges messages with the Go code of skywire through a local dmsg server, answers wrong and unknown keys in words, starts its program again when it ends, and has the same key after a reload. No frame takes a second |
-| `cxos-replay` | DEEPLINE runs recorded events in a Worker without drawing, twice with the same state at the end, and a file that is no recording ends it with status 1. It needs no graphics card and runs in CI |
+| `cxos-replay` | DEEPLINE runs recorded events, also of windows that the agent moved, in a Worker without drawing, twice with the same state at the end, and a file that is no recording ends it with status 1. It needs no graphics card and runs in CI |
 | `cxos-apps` | TRACE links through four relays, BevelDesk opens Jotter from its menu, Sketch paints with a drag, and PULSE shows the frame rate |
+| `cxos-agent-control` | the agent, with recorded steps, opens, moves, reads and closes TERM, writes a file and runs a program after a person allows it, and the key and messages of SKYCHAT stay out of its reach |
 | `agent-backend` | the setting refuses an address that is not on this computer, and the agent on both pages gets answers from a local `backendstore serve`, whose key no page has. The key and the model are not real |
+| `workstation-agent-control` | the agent, with recorded steps, opens, moves, reads and closes a terminal, writes a file and runs a program after a person allows it, and paths out of the home folder are refused |
 | `cx-stdin-typed-lines` | lines typed into the input box reach CX `read()` of a running program, in order |
 | `cx-ir-build-and-run` | `cx build` in the browser and on the host, and `cxcorefile` runs both IR files in the browser |
 | `cx-net-tcp-loopback`, `cx-net-udp-loopback` | the TCP and UDP tests of skycoin-cx run live on loopback and from their replay records |
@@ -243,6 +246,7 @@ and starts them.
 | `n004_window` | the desk and its windows, on desk and winbox |
 | `n005_terminal`, `n006_editor`, `n007_browser` | the windows of these names |
 | `n008_project` | zip files, and folders to and from the computer of the person |
+| `n009_control` | the typed commands of the agent and of the browser tests, which the page sends with `deskControl` |
 
 - `cx`, `cx-core`, `cx-core-image` and `cxcorefile` are programs in `/bin`,
   fetched the first time they run. `cx main.cx lib.cx`, `cx folder`, `cx
@@ -268,10 +272,29 @@ where vnet is, and a net program that never waits there holds the page.
 
 # Agent
 
-An agent, `cx-agent` of [skycoin-cx-agents](https://github.com/skycoin/skycoin-cx-agents),
-runs in the page of `desk.html` and `os.html`. It is a CX program. `make site`
-builds it into `cx-agent.wasm`, which runs in a Worker, and
-`dist/js/agent-service.js` starts it.
+An agent can control both desktops, `desk.html` and `os.html`.
+
+The agent can list, open, close, focus and move windows, read the text of a
+window, list, read and write files in the home folder, and run a program. It
+asks before it writes a file or runs a program, and shows the whole text or
+command. "Allow all in this task" turns the questions off until the task ends.
+Its file operations cannot leave the home folder. In DEEPLINE it cannot read the
+messages or the key of SKYCHAT, and it runs only `cx` with files and no flags.
+
+The agent is `cx-agent` of [skycoin-cx-agents](https://github.com/skycoin/skycoin-cx-agents),
+a CX program. `make site` builds it into `cx-agent.wasm`, which runs in a
+Worker. The desktops hold none of its code. The two sides pass each request and
+its answer as files that are not kept, below `/tmp/cx-agent` and, for DEEPLINE,
+`/home/cx/deepline/agent-link`.
+
+| File in `dist/js` | Does |
+| --- | --- |
+| `agent-setting.js`, `agent-setting-form.js` | keep the address of the model backend, one for both desktops |
+| `agent-service.js` | starts and stops the agent and keeps the talk |
+| `agent-control.js` | checks each thing the agent asks for and does the file operations |
+| `agent-permission.js` | asks the user |
+| `desk-agent.js` | the commands of the workstation |
+| `os-agent.js` | the commands of DEEPLINE |
 
 ## A model
 

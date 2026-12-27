@@ -18,7 +18,7 @@ func SkychatMessageListDrawFon(renderState *cxosrender.RenderState, skychatState
 		var message SkychatMessage = skychatState.skychatMessages[messageNumber % len(skychatState.skychatMessages)]
 		if string.EqualityByByteValue(message.skychatMessagePeerPublicKeyText, skychatState.skychatPeerPublicKeyText) {
 			var messageArrived bool = message.skychatMessageStatusCode == cxosskychatlink.SkychatMessageStatusCodeArrived
-			var rowLines []cxostext.TextLine = SkychatTextRowsFof(message.skychatMessageText, columnCount)
+			var rowLines []cxostext.TextLine = cxostext.TextRowsFof(message.skychatMessageText, columnCount)
 			for rowIndex := len(rowLines) - 1; rowIndex >= 0; rowIndex-- {
 				rowTop = rowTop - 17
 				if rowTop >= SkychatMessageListTop && rowTop + 17 <= listBottom {

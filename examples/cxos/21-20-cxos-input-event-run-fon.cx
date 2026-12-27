@@ -33,6 +33,16 @@ func CxosInputEventRunFon(cxosState *CxosState, inputEvent InputEvent) {
 		if cxoswindow.WindowGidLiveFof(windowState, contentGid) {
 			AppMousePressFon(cxosState, contentGid, contentX, contentY)
 		}
+	} else if inputEvent.inputEventCode == InputEventCodeWindowOpen {
+		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeOpen, inputEvent.inputEventWindowGid, 0, 0)
+	} else if inputEvent.inputEventCode == InputEventCodeWindowClose {
+		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeClose, inputEvent.inputEventWindowGid, 0, 0)
+	} else if inputEvent.inputEventCode == InputEventCodeWindowMove {
+		var topGid cxoswindow.WindowGid = cxoswindow.WindowFocusedGidFof(windowState, cxoswindow.DeskCodeDeepline)
+		if cxoswindow.WindowGidLiveFof(windowState, topGid) {
+			var topDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[topGid.windowIndex]
+			cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeMoveBy, topGid, inputEvent.inputEventX - topDef.windowPositionX, inputEvent.inputEventY - topDef.windowPositionY)
+		}
 	} else if inputEvent.inputEventCode == InputEventCodeMouseRelease {
 		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeDragStop, windowState.windowDragGid, 0, 0)
 		cxosState.sketchState.sketchPainting = false

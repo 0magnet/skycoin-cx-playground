@@ -1,0 +1,15 @@
+package cxoscontrol
+
+// The operations that the agent asks for. Each has its name at its number in
+// ControlOperationNames.
+const (
+	ControlOperationCodeWindowList = iota
+	ControlOperationCodeWindowOpen
+	ControlOperationCodeWindowClose
+	ControlOperationCodeWindowFocus
+	ControlOperationCodeWindowMove
+	ControlOperationCodeScreenText
+	ControlOperationCodeUnknown
+)
+
+var ControlOperationNames []str = []str{"window_list", "window_open", "window_close", "window_focus", "window_move", "screen_text"}

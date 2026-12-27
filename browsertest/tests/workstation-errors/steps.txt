@@ -6,18 +6,18 @@ wait-eval window.cxdeskReady === true
 eval window.alert = () => { window.alertShown = true; }
 eval HTMLInputElement.prototype.click = function () { const list = new DataTransfer(); window.filesToPick.forEach((f) => list.items.add(f)); this.files = list.files; this.dispatchEvent(new Event("change")); }
 eval (() => { const read = File.prototype.arrayBuffer; File.prototype.arrayBuffer = function () { return this.name === "locked.txt" ? Promise.reject(new DOMException("no permission", "NotReadableError")) : read.call(this); }; })()
-eval window.filesToPick = [new File(["x"], "locked.txt"), new File(["no archive"], "broken.zip"), new File(["good\n"], "good.txt")]; __cxdeskOpen("project-load")
+eval window.filesToPick = [new File(["x"], "locked.txt"), new File(["no archive"], "broken.zip"), new File(["good\n"], "good.txt")]; deskControl({operation: "window_open", application: "project-load"})
 wait-text #failures broken.zip
 eval-save load document.querySelector("#failures").innerText
 screenshot load
 shell good /home/user cat good.txt
 click #failures button
 wait-eval document.querySelectorAll("#failures > div").length === 0
-eval window.prompt = () => "/home/user/no-such-folder"; __cxdeskOpen("project-save")
+eval window.prompt = () => "/home/user/no-such-folder"; deskControl({operation: "window_open", application: "project-save"})
 wait-text #failures no-such-folder
-eval __cxdeskOpen("editor-window"); __cxdeskOpen("no-such-app")
-wait-eval document.querySelectorAll("#failures > div").length === 3
 eval-save boxes document.querySelector("#failures").innerText
+eval Promise.all(["editor-window", "no-such-app"].map((application) => deskControl({operation: "window_open", application}))).then((results) => { window.refused = results.map((result) => result.failed + " " + result.text).join("\n"); })
+eval-save refused window.refused
 eval-save alert window.alertShown === undefined
 screenshot boxes
 eval document.querySelectorAll("#failures button").forEach((b) => b.click())
