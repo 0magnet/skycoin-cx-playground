@@ -7,7 +7,16 @@ build: ## Build the playground server into ./bin
 SKYWIRE_CX_COMMIT = 28ec2000a31ba3c578b416f138a8a92b37e4ea66
 SKYWIRE_CX_DIR = $$(cd web && GOPRIVATE=github.com/skycoin/skywire-cx go mod download -json github.com/skycoin/skywire-cx@$(SKYWIRE_CX_COMMIT) | sed -n 's/.*"Dir": "\(.*\)",/\1/p')
 
-site: ## Build the in-browser playground into ./_site
+# The agent of the desktops, cx-agent with the runner that needs no process.
+AGENTS_COMMIT = 3027cddbad845b58ac9ec9de1c0d7f7a4e556878
+AGENTS_DIR = bin/skycoin-cx-agents-$(AGENTS_COMMIT)
+
+$(AGENTS_DIR)/go.mod:
+	git init -q $(AGENTS_DIR)
+	git -C $(AGENTS_DIR) fetch -q --depth 1 https://github.com/skycoin/skycoin-cx-agents $(AGENTS_COMMIT)
+	git -C $(AGENTS_DIR) checkout -q FETCH_HEAD
+
+site: $(AGENTS_DIR)/go.mod ## Build the in-browser playground into ./_site
 	rm -rf ./_site
 	skywirecx="$(SKYWIRE_CX_DIR)" && cd web && go run ./cmd/site .. ../_site "$$skywirecx"
 	cd web && GOOS=js GOARCH=wasm go build -tags cxfx -o ../_site/cx.wasm ./cmd/cx
@@ -16,6 +25,7 @@ site: ## Build the in-browser playground into ./_site
 	cd web && GOOS=js GOARCH=wasm go build -o ../_site/cx-core-image.wasm github.com/skycoin/skycoin-cx/t4-cx-command-image
 	cd web && GOOS=js GOARCH=wasm go build -o ../_site/cxdesk.wasm ./cmd/cxdesk
 	cd web && GOOS=js GOARCH=wasm go build -o ../_site/netscrape.wasm github.com/0magnet/netscrape/cmd/browser
+	cd $(AGENTS_DIR) && GOOS=js GOARCH=wasm go build -ldflags=-s -o ../../_site/cx-agent.wasm ./t1-cx-tools-deskrunner
 	cp "$$(cd web && go env GOROOT)/lib/wasm/wasm_exec.js" ./_site/
 	cd ./_site && for f in cx.wasm cxcorefile.wasm cx-core.wasm cx-core-image.wasm; do echo "$$f $$(wc -c < $$f)"; done > wasm-sizes.txt
 
@@ -42,4 +52,5 @@ browser-test: site ## Run the tests in browsertest/tests in headless Brave, flag
 	cp "$$(go env GOROOT)/lib/wasm/wasm_exec.js" ./_site/forth/
 	cd web && go build -o ../bin/cx github.com/skycoin/skycoin-cx && go build -o ../bin/cx-core github.com/skycoin/skycoin-cx/t6-cx-command-core
 	cd browsertest && go build -o ../bin/codingbench github.com/skycoin/skycoin-cx-playground-android/microagents-cx.tools
-	microagents="$(MICROAGENTS_DIR)" && cxtests="$(CXTESTS_DIR)" && cd browsertest && go run . -site ../_site -cx ../bin/cx -codingbench ../bin/codingbench -cxtests "$$cxtests" -microagents "$$microagents" $(BROWSERTEST_FLAGS)
+	cd $(AGENTS_DIR) && go build -o ../backendstore ./microagents-cx.tools
+	microagents="$(MICROAGENTS_DIR)" && cxtests="$(CXTESTS_DIR)" && cd browsertest && go run . -site ../_site -cx ../bin/cx -codingbench ../bin/codingbench -backendstore ../bin/backendstore -cxtests "$$cxtests" -microagents "$$microagents" $(BROWSERTEST_FLAGS)

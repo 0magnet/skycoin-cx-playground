@@ -28,16 +28,17 @@ import (
 )
 
 type options struct {
-	browser     string
-	site        string
-	tests       string
-	results     string
-	run         string
-	microagents string
-	cxtests     string
-	cx          string
-	codingbench string
-	keep        bool
+	browser      string
+	site         string
+	tests        string
+	results      string
+	run          string
+	microagents  string
+	cxtests      string
+	cx           string
+	codingbench  string
+	backendstore string
+	keep         bool
 }
 
 func main() {
@@ -51,6 +52,7 @@ func main() {
 	flag.StringVar(&o.cxtests, "cxtests", "", "the tests folder of the skycoin-cx that built cx.wasm, $cxtests in steps")
 	flag.StringVar(&o.cx, "cx", envOr("CX", "cx"), "native cx for host steps, $CX in their environment")
 	flag.StringVar(&o.codingbench, "codingbench", envOr("CODINGBENCH", "codingbench"), "codingbench of skycoin-cx-playground-android for host steps, $CODINGBENCH in their environment")
+	flag.StringVar(&o.backendstore, "backendstore", envOr("BACKENDSTORE", "backendstore"), "backendstore of skycoin-cx-agents for host steps, $BACKENDSTORE in their environment")
 	flag.BoolVar(&o.keep, "keep", false, "keep the browser profile folder")
 	flag.Parse()
 	failed, err := suiteRun(o)
@@ -75,9 +77,9 @@ func envOr(name, value string) string {
 // suiteRun serves the site, starts the browser and runs every test folder in
 // its own new tab. It returns the number of failed tests.
 func suiteRun(o options) (int, error) {
-	for _, p := range []*string{&o.site, &o.tests, &o.results, &o.microagents, &o.cxtests, &o.cx, &o.codingbench} {
+	for _, p := range []*string{&o.site, &o.tests, &o.results, &o.microagents, &o.cxtests, &o.cx, &o.codingbench, &o.backendstore} {
 		// A bare command name is looked up in PATH, every other value is a path.
-		if *p == "" || ((p == &o.cx || p == &o.codingbench) && !strings.Contains(*p, "/")) {
+		if *p == "" || ((p == &o.cx || p == &o.codingbench || p == &o.backendstore) && !strings.Contains(*p, "/")) {
 			continue
 		}
 		a, err := filepath.Abs(*p)

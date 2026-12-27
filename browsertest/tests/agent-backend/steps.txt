@@ -1,0 +1,32 @@
+# The setting for the model backend. The page refuses an address that is not on
+# this computer or that could hold a key. Then the agent on both desktops sends
+# its requests to a real backendstore serve, which has a key that is not real
+# and the stand-in model behind it. No desktop has the key.
+open /desk.html
+wait-eval window.cxdeskReady === true
+eval-save refused ["https://api.example.com", "http://192.168.1.5:18080", "http://127.0.0.1:18080/?key=abc", "http://key@127.0.0.1:18080", "http://127.0.0.1:18080/v1", "a-key-by-mistake"].map((text) => agentSetting.backendWrite(text) !== "" && localStorage.length === 0).join(" ")
+host start . sh $test/backend.sh start
+files $results/page /tmp/page
+eval document.getElementById("agent-setting-link").click()
+wait-eval document.querySelector("#agent-setting input") !== null
+eval-save fields [...document.querySelectorAll("#agent-setting input")].map((input) => input.name).join(" ")
+eval document.querySelector("#agent-setting input").value = new TextDecoder().decode(jsfs.readFile("/tmp/page/serve.txt")).trim()
+screenshot setting
+click #agent-setting button
+wait-eval !document.getElementById("agent-setting")
+eval agentService.start("[[say hello from the workstation]]"); 0
+wait-eval !agentService.view().running
+eval-save desk JSON.stringify(agentService.view())
+open /os.html
+eval agentService.start("[[say hello from DEEPLINE]]"); 0
+wait-eval !agentService.view().running
+eval-save os JSON.stringify(agentService.view())
+eval-save stored JSON.stringify(localStorage)
+eval-save addresses performance.getEntriesByType("resource").map((entry) => entry.name).join("\n")
+host stop . sh $test/backend.sh stop
+# The backend is gone now, which the talk says.
+eval agentService.start("Hello?"); 0
+wait-eval !agentService.view().running
+eval-save gone agentService.view().talk.at(-1).kind + " " + agentService.view().talk.at(-1).text
+# An empty address removes the setting, also for the tests after this one.
+eval-save removed agentSetting.backendWrite("") + "," + localStorage.length + "," + agentService.view().backend + ","
