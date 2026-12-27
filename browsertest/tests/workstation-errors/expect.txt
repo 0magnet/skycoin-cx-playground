@@ -1,0 +1,18 @@
+contains load.txt load project: 2 files were not loaded
+contains load.txt locked.txt: NotReadableError: no permission
+contains load.txt broken.zip: zip: not a valid zip file
+exit good 0
+contains good.stdout good
+contains boxes.txt save project: 
+contains boxes.txt no-such-folder
+contains boxes.txt open editor-window: no file to edit
+contains boxes.txt no-such-app
+contains alert.txt true
+png load
+png boxes
+contains command.stderr project-load: 2 files were not loaded
+contains command.stderr locked.txt: NotReadableError: no permission
+contains command.stdout status 1
+contains command.stdout good.txt
+exit unzip 1
+contains unzip.stderr unzip: zip: not a valid zip file

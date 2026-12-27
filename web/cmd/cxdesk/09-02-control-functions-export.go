@@ -35,8 +35,8 @@ func controlFunctionsExport(state *workstationState) {
 			return
 		}
 		go func() {
-			if err := window.AppOpen(arguments[0], window.Placement{}, arguments[1:]...); err != nil {
-				page.ConsoleErrorPrint(err)
+			if failure := window.AppOpen(arguments[0], window.Placement{}, arguments[1:]...); failure != nil {
+				page.FailureShow(failure)
 			}
 		}()
 	})

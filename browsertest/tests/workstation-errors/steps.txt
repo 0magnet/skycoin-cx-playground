@@ -1,0 +1,26 @@
+# Errors are shown in a box on the desktop. A load names each file that was
+# not loaded and loads the others. The page takes the place of the person in
+# the file picker, and one file cannot be read.
+open /desk.html
+wait-eval window.cxdeskReady === true
+eval window.alert = () => { window.alertShown = true; }
+eval HTMLInputElement.prototype.click = function () { const list = new DataTransfer(); window.filesToPick.forEach((f) => list.items.add(f)); this.files = list.files; this.dispatchEvent(new Event("change")); }
+eval (() => { const read = File.prototype.arrayBuffer; File.prototype.arrayBuffer = function () { return this.name === "locked.txt" ? Promise.reject(new DOMException("no permission", "NotReadableError")) : read.call(this); }; })()
+eval window.filesToPick = [new File(["x"], "locked.txt"), new File(["no archive"], "broken.zip"), new File(["good\n"], "good.txt")]; __cxdeskOpen("project-load")
+wait-text #failures broken.zip
+eval-save load document.querySelector("#failures").innerText
+screenshot load
+shell good /home/user cat good.txt
+click #failures button
+wait-eval document.querySelectorAll("#failures > div").length === 0
+eval window.prompt = () => "/home/user/no-such-folder"; __cxdeskOpen("project-save")
+wait-text #failures no-such-folder
+eval __cxdeskOpen("editor-window"); __cxdeskOpen("no-such-app")
+wait-eval document.querySelectorAll("#failures > div").length === 3
+eval-save boxes document.querySelector("#failures").innerText
+eval-save alert window.alertShown === undefined
+screenshot boxes
+eval document.querySelectorAll("#failures button").forEach((b) => b.click())
+# The command project-load prints the same text in its terminal.
+shell command /home/user project-load /tmp/loaded; echo "status $?"; ls /tmp/loaded
+shell unzip /home/user unzip good.txt

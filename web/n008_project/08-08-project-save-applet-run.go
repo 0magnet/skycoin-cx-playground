@@ -10,9 +10,9 @@ func projectSaveAppletRun(call *shell.AppletCall) int {
 	if len(call.AppletArguments) > 0 {
 		directory = call.AppletPathResolve(call.AppletArguments[0])
 	}
-	name, count, err := folderDownload(call.AppletFileSystem(), directory)
-	if err != nil {
-		call.AppletErrorPrint("project-save: %v\n", err)
+	name, count, failure := folderDownload("project-save", call.AppletFileSystem(), directory)
+	if failure != nil {
+		call.AppletErrorPrint("%v\n", failure)
 		return 1
 	}
 	call.AppletOutputPrint("downloading %s, %d files\n", name, count)

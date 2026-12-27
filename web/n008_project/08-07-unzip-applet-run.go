@@ -27,11 +27,15 @@ func unzipAppletRun(call *shell.AppletCall) int {
 		call.AppletErrorPrint("unzip: %v\n", err)
 		return 1
 	}
-	count, err := archiveExtract(call.AppletFileSystem(), content, directory)
+	count, leftFiles, err := archiveExtract(call.AppletFileSystem(), content, directory)
 	if err != nil {
 		call.AppletErrorPrint("unzip: %v\n", err)
 		return 1
 	}
 	call.AppletOutputPrint("%d files into %s\n", count, directory)
+	if failure := leftFilesFailure("unzip", leftFiles); failure != nil {
+		call.AppletErrorPrint("%v\n", failure)
+		return 1
+	}
 	return 0
 }
