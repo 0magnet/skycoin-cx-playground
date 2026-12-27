@@ -1,0 +1,7 @@
+exit one 0
+exit two 0
+exit broken 1
+file-equals one.stdout expected/stdout.txt
+file-equals two.stdout expected/stdout.txt
+contains broken.stdout replay error: line 1
+contains one/note.txt Typed in a replay.

@@ -1,0 +1,14 @@
+package main
+
+import "sys/os"
+import "sys/string"
+
+func CommandLineArgumentTextFof(argumentIndex i32) (argumentText str) {
+	var argumentBytes [128]ui8
+	var argumentLength i32 = os.ArgRead(argumentIndex, argumentBytes)
+	var textBytes []ui8
+	for byteIndex := 0; byteIndex < argumentLength; byteIndex++ {
+		textBytes = append(textBytes, argumentBytes[byteIndex])
+	}
+	argumentText = string.StringOfBytes(textBytes)
+}

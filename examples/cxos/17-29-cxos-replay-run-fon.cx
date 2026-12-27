@@ -1,0 +1,42 @@
+package main
+
+import "cxostext"
+import "sys/os"
+import "sys/string"
+
+// The clock of a replay. Each tick takes the same time, whatever the computer.
+const ReplayTicksPerSecond = 60
+const ReplayStartUnixSeconds = 1000000000
+
+// CxosReplayRunFon runs the events of a recording, each in its tick, draws
+// nothing and prints the state at the end. A line is TICK NAME NUMBER NUMBER as
+// record prints it, or TICK end, and # starts a comment.
+func CxosReplayRunFon(cxosState *CxosState, recordingPath cxostext.FilePath) {
+	var readResult cxostext.FileResult = cxostext.FileReadFof(recordingPath)
+	if readResult.fileErrorCode != cxostext.FileErrorCodeNone {
+		cxostext.PageLogLinePrintFon(sprintf("replay error: %s", readResult.fileErrorText))
+		os.Exit(1)
+	}
+	var recordingLines []cxostext.TextLine = cxostext.TextLinesFof(readResult.fileText)
+	for lineIndex := 0; lineIndex < len(recordingLines); lineIndex++ {
+		var lineText str = recordingLines[lineIndex].textLineText
+		if string.ByteLength(lineText) == 0 || string.ByteIndexOfFirstSubstring(lineText, "#") == 0 {
+			continue
+		}
+		var eventTickNumber i32
+		var inputEvent InputEvent
+		eventTickNumber, inputEvent = InputEventOfRecordingLineFof(lineText)
+		if inputEvent.inputEventCode == InputEventCodeCount || eventTickNumber < cxosState.tickNumber {
+			cxostext.PageLogLinePrintFon(sprintf("replay error: line %d: %s", lineIndex + 1, lineText))
+			os.Exit(1)
+		}
+		for cxosState.tickNumber < eventTickNumber {
+			CxosReplayTickRunFon(cxosState)
+		}
+		if inputEvent.inputEventCode >= 0 {
+			InputEventAddFon(&cxosState.inputState, inputEvent)
+		}
+	}
+	CxosReplayTickRunFon(cxosState)
+	CxosStatePrintFon(cxosState)
+}

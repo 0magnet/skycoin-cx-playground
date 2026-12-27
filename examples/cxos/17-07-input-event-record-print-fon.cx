@@ -1,0 +1,18 @@
+package main
+
+import "cxostext"
+
+// InputEventRecordPrintFon prints an event as a line of a recording: the tick of a
+// replay at the same time, the name, and the key and modifiers or the point.
+func InputEventRecordPrintFon(secondsSinceStart f64, inputEvent InputEvent) {
+	global InputEventNames
+	// Rounded up, so that an event does not come before what the user reacted to.
+	var replayTickNumber i32 = f64.i32(secondsSinceStart * i32.f64(ReplayTicksPerSecond)) + 1
+	var firstNumber i32 = inputEvent.inputEventKeyCode
+	var secondNumber i32 = inputEvent.inputEventModifierKeyBits
+	if inputEvent.inputEventCode == InputEventCodeMouseMove {
+		firstNumber = inputEvent.inputEventX
+		secondNumber = inputEvent.inputEventY
+	}
+	cxostext.PageLogLinePrintFon(sprintf("input %d %s %d %d", replayTickNumber, InputEventNames[inputEvent.inputEventCode], firstNumber, secondNumber))
+}

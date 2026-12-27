@@ -6,4 +6,8 @@ const (
 	InputEventCodeMousePress
 	InputEventCodeMouseRelease
 	InputEventCodeMouseMove
+	InputEventCodeCount
 )
+
+// The name of each event in the text of a recording.
+var InputEventNames []str = []str{"key", "press", "release", "move"}

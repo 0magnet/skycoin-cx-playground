@@ -2,17 +2,12 @@ package main
 
 import "cxostext"
 import "cxosrender"
-import "cxoswindow"
-import "cxosterm"
-import "cxospulse"
 import "cxostrace"
-import "cxosjotter"
-import "cxossketch"
 import "cxosbeveldesk"
-import "cxosdesktop"
 import "cxosbootscreen"
 import "sys/gl"
 import "sys/glfw"
+import "sys/string"
 import "sys/time"
 
 // main runs DEEPLINE, a desktop in CX. Each window has its own surface, drawn
@@ -22,6 +17,14 @@ func main() {
 	var cxosState *CxosState = &CxosStateGlobal
 	var screenWidth i32 = CommandLineArgumentNumberFof(0, 1024)
 	var screenHeight i32 = CommandLineArgumentNumberFof(1, 768)
+	CxosSystemsInitFon(cxosState, screenWidth, screenHeight)
+	var modeText str = CommandLineArgumentTextFof(2)
+	if string.EqualityByByteValue(modeText, "replay") {
+		cxosState.frameWorkMilliseconds = 1.0
+		CxosReplayRunFon(cxosState, cxostext.FilePath{filePathText: CommandLineArgumentTextFof(3)})
+		return
+	}
+	cxosState.inputState.inputRecording = string.EqualityByByteValue(modeText, "record")
 	glfw.Init()
 	var glfwWindowIdentifier i32 = glfw.CreateWindow(screenWidth, screenHeight, "DEEPLINE")
 	glfw.MakeContextCurrent(glfwWindowIdentifier)
@@ -31,19 +34,10 @@ func main() {
 	// Alpha adds up in the surfaces, so an opaque window stays opaque when it
 	// is composed.
 	gl.BlendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
-	cxosState.screenState.screenWidth = screenWidth
-	cxosState.screenState.screenHeight = screenHeight
 	cxosState.screenState.screenGlfwWindowIdentifier = glfwWindowIdentifier
-	cxosrender.RenderSystemInitFon(&cxosState.renderState)
-	cxosbootscreen.BootScreenSystemInitFon(&cxosState.renderState, &cxosState.bootScreenState, screenWidth, screenHeight)
-	cxoswindow.WindowSystemInitFon(&cxosState.renderState, &cxosState.windowState, screenWidth, screenHeight)
-	cxosdesktop.DesktopSystemInitFon(&cxosState.renderState, &cxosState.desktopState, screenWidth, screenHeight)
-	cxosterm.TermSystemInitFon(&cxosState.termState, &cxosState.windowState)
-	cxospulse.PulseSystemInitFon(&cxosState.pulseState)
-	cxostrace.TraceSystemInitFon(&cxosState.traceState)
-	cxosbeveldesk.BevelDeskSystemInitFon(&cxosState.renderState, &cxosState.bevelDeskState, &cxosState.windowState)
-	cxosjotter.JotterSystemInitFon(&cxosState.jotterState)
-	cxossketch.SketchSystemInitFon(&cxosState.sketchState)
+	cxosrender.RenderTexturesCreateFon(&cxosState.renderState)
+	cxostrace.TraceTextureCreateFon(&cxosState.traceState)
+	cxosbeveldesk.BevelDeskTextureCreateFon(&cxosState.bevelDeskState)
 	cxosrender.RenderSurfaceTexturesUpdateFon(&cxosState.renderState)
 	cxosbeveldesk.BevelDeskBackgroundSurfaceRedrawFon(&cxosState.renderState, &cxosState.bevelDeskState, &cxosState.windowState)
 	glfw.SetKeyCallback(glfwWindowIdentifier, InputKeyEventReceiveFon)
@@ -51,6 +45,7 @@ func main() {
 	glfw.SetCursorPosCallback(glfwWindowIdentifier, InputMousePositionEventReceiveFon)
 	cxosState.tickTimeSeconds = glfw.GetTime()
 	cxosState.bootScreenState.bootScreenStartSeconds = cxosState.tickTimeSeconds
+	cxosState.inputState.inputRecordingStartSeconds = cxosState.tickTimeSeconds
 	cxostext.PageLogLinePrintFon(sprintf("boot %d %d", screenWidth, screenHeight))
 	for !glfw.ShouldClose(glfwWindowIdentifier) {
 		cxosState.tickTimeSeconds = glfw.GetTime()

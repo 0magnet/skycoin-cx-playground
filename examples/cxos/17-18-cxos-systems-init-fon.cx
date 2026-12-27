@@ -1,0 +1,29 @@
+package main
+
+import "cxosrender"
+import "cxoswindow"
+import "cxosterm"
+import "cxospulse"
+import "cxostrace"
+import "cxosjotter"
+import "cxossketch"
+import "cxosbeveldesk"
+import "cxosdesktop"
+import "cxosbootscreen"
+
+// CxosSystemsInitFon makes the first state of each system. It makes no textures,
+// so a replay needs no graphics card.
+func CxosSystemsInitFon(cxosState *CxosState, screenWidth i32, screenHeight i32) {
+	var renderState *cxosrender.RenderState = &cxosState.renderState
+	cxosState.screenState.screenWidth = screenWidth
+	cxosState.screenState.screenHeight = screenHeight
+	cxosbootscreen.BootScreenSystemInitFon(renderState, &cxosState.bootScreenState, screenWidth, screenHeight)
+	cxoswindow.WindowSystemInitFon(renderState, &cxosState.windowState, screenWidth, screenHeight)
+	cxosdesktop.DesktopSystemInitFon(renderState, &cxosState.desktopState, screenWidth, screenHeight)
+	cxosterm.TermSystemInitFon(&cxosState.termState, &cxosState.windowState)
+	cxospulse.PulseSystemInitFon(&cxosState.pulseState)
+	cxostrace.TraceSystemInitFon(&cxosState.traceState)
+	cxosbeveldesk.BevelDeskSystemInitFon(renderState, &cxosState.bevelDeskState, &cxosState.windowState)
+	cxosjotter.JotterSystemInitFon(&cxosState.jotterState)
+	cxossketch.SketchSystemInitFon(&cxosState.sketchState)
+}

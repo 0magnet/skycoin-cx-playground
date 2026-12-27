@@ -1,0 +1,28 @@
+package main
+
+import "sys/string"
+
+// DecimalNumberFof reads digits, with or without a minus sign before them.
+// string.ParseDecimalI32 stops the program when the text is not a number.
+func DecimalNumberFof(numberText str) (number i32, valid bool) {
+	var numberBytes []ui8 = string.BytesOfString(numberText)
+	var sign i32 = 1
+	var firstDigitIndex i32
+	if len(numberBytes) > 0 && ui8.i32(numberBytes[0]) == 45 {
+		sign = -1
+		firstDigitIndex = 1
+	}
+	var digitCount i32 = len(numberBytes) - firstDigitIndex
+	if digitCount < 1 || digitCount > 9 {
+		return
+	}
+	for digitIndex := firstDigitIndex; digitIndex < len(numberBytes); digitIndex++ {
+		var digit i32 = ui8.i32(numberBytes[digitIndex]) - 48
+		if digit < 0 || digit > 9 {
+			return
+		}
+		number = number * 10 + digit
+	}
+	number = number * sign
+	valid = true
+}
