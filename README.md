@@ -200,6 +200,7 @@ folder and the skycoin-cx-playground-android files.
 | `microagent-<agent>-replay` | two replays of the femtoclaw, mimiclaw and zclaw CX ports print their expected output |
 | `codingbench-<agent>-<task>` | the scripted-stub tape of each codingbench task replays with `++apply=1`, and `codingbench -mode judge` accepts the files |
 | `workstation-desk` | the workstation runs cx from websh: several files and packages, a pipe, exit codes, file IO, an image, zip and unzip, and a CX HTTP server that a CX client, the page and the netscrape window reach over vnet |
+| `workstation-editors` | two editor windows open at the same time each close when their own editor quits |
 | `workstation-native-compare` | programs of skycoin-cx tests/functional/ give the same output, errors and exit status in the workstation shell as the native cx |
 | `workstation-worker-interrupt-stdin` | cx runs in a Worker: an endless loop leaves the page working and Ctrl+C stops it with status 130, and lines typed in the terminal reach `read()` until Ctrl+D |
 

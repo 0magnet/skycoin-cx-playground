@@ -1,0 +1,4 @@
+png two
+contains left.txt edit first.txt
+contains first.stdout changedfirst text
+contains first.stdout second text
