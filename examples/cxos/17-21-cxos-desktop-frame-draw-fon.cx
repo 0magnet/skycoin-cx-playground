@@ -16,7 +16,8 @@ func CxosDesktopFrameDrawFon(cxosState *CxosState) {
 	CxosDeskWindowSurfacesRedrawFon(cxosState, cxoswindow.DeskCodeDeepline)
 	cxosdesktop.DesktopSurfacesRedrawFon(renderState, desktopState, windowState, screenState)
 	cxosrender.RenderScreenTargetBeginFon(renderState, screenState.screenWidth, screenState.screenHeight)
-	cxosdesktop.DesktopBackgroundDrawFon(renderState, desktopState, screenState)
+	cxosrender.RenderSurfaceDrawFon(renderState, desktopState.desktopBackgroundSurfaceGid, 0, 0, 1.0)
+	cxosdesktop.DesktopClockDrawFon(renderState, desktopState, screenState)
 	var focusedGid cxoswindow.WindowGid = cxoswindow.WindowFocusedGidFof(windowState, cxoswindow.DeskCodeDeepline)
 	for stackIndex := 0; stackIndex < windowState.windowStackCount; stackIndex++ {
 		var stackGid cxoswindow.WindowGid = windowState.windowStackGids[stackIndex]
@@ -26,9 +27,11 @@ func CxosDesktopFrameDrawFon(cxosState *CxosState) {
 			AppAnimationDrawFon(cxosState, stackGid)
 		}
 	}
-	cxosdesktop.DesktopTaskBarDrawFon(renderState, desktopState, screenState)
+	cxosrender.RenderSurfaceDrawFon(renderState, desktopState.desktopTaskBarSurfaceGid, 0, screenState.screenHeight - cxoswindow.DeskDeeplineTaskBarHeight, 1.0)
 	cxospulse.PulseTaskBarFrameRateDrawFon(renderState, &cxosState.pulseState, screenState)
-	cxosdesktop.DesktopLaunchMenuDrawFon(renderState, desktopState, screenState)
+	if desktopState.desktopLaunchMenuOpen {
+		cxosrender.RenderSurfaceDrawFon(renderState, desktopState.desktopLaunchMenuSurfaceGid, cxosdesktop.DesktopLaunchMenuLeft, cxosdesktop.DesktopLaunchMenuTopFof(desktopState, screenState), 1.0)
+	}
 	cxosrender.RenderScanlinesDrawFon(renderState, screenState.screenWidth, screenState.screenHeight)
 	cxosrender.RenderScreenTargetEndFon()
 }

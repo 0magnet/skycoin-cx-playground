@@ -1,12 +1,12 @@
 package main
 
+import "cxostext"
 import "cxoswindow"
 import "cxosvault"
 import "cxospulse"
 import "cxostrace"
 import "cxosbeveldesk"
 import "cxosdesktop"
-import "cxosbootscreen"
 
 // CxosSystemsUpdateFon updates each system once, the windows first.
 func CxosSystemsUpdateFon(cxosState *CxosState) {
@@ -16,7 +16,10 @@ func CxosSystemsUpdateFon(cxosState *CxosState) {
 		cxosState.termState.termRestartRequested = false
 		cxosState.desktopState.desktopRestartRequested = false
 		cxoswindow.WindowAllCloseFon(&cxosState.renderState, windowState)
-		cxosbootscreen.BootScreenRestartFon(&cxosState.bootScreenState, cxosState.tickTimeSeconds)
+		cxosState.bootScreenState.bootScreenActive = true
+		cxosState.bootScreenState.bootScreenStartSeconds = cxosState.tickTimeSeconds
+		cxosState.bootScreenState.bootScreenShownLineCount = -1
+		cxostext.PageLogLinePrintFon("boot restart")
 		return
 	}
 	cxosvault.VaultSystemUpdateFon(&cxosState.vaultState, windowState)
