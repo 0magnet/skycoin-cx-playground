@@ -9,4 +9,5 @@ Its source is in ~/deepline. Open it in VAULT, or in TERM with
   ls
 The last file, the one that ends in cxos-main.cx, starts the rest.
 
-Files you write in TERM stay until the page is closed.
+Files you write are kept in this browser and are still there after a
+reload, except in ~/deepline. SAVE in Sketch writes ~/sketch.txt.

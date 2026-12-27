@@ -1,0 +1,23 @@
+package cxossketch
+
+import "cxostext"
+import "cxoswindow"
+
+func SketchFileSaveFon(sketchState *SketchState, windowState *cxoswindow.WindowState) {
+	var pictureText str
+	for rowIndex := 0; rowIndex < SketchGridRowCount; rowIndex++ {
+		var rowText str
+		for columnIndex := 0; columnIndex < SketchGridColumnCount; columnIndex++ {
+			rowText = sprintf("%s%d", rowText, sketchState.sketchCellPaletteIndexes[rowIndex * SketchGridColumnCount + columnIndex])
+		}
+		pictureText = sprintf("%s%s\n", pictureText, rowText)
+	}
+	var writeResult cxostext.FileResult = cxostext.FileWriteFon(SketchFileName, pictureText)
+	if writeResult.fileErrorCode == cxostext.FileErrorCodeNone {
+		sketchState.sketchStatusText = sprintf("saved ~/%s", SketchFileName)
+	} else {
+		sketchState.sketchStatusText = writeResult.fileErrorText
+	}
+	cxostext.PageLogLinePrintFon(sprintf("sketch %s", sketchState.sketchStatusText))
+	cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexSketch)
+}

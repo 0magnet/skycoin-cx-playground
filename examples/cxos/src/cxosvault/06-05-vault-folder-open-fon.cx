@@ -2,22 +2,22 @@ package cxosvault
 
 import "cxostext"
 import "cxoswindow"
-import "sys/os"
 import "sys/string"
 
 func VaultFolderOpenFon(vaultState *VaultState, windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid, folderPathText str) {
 	var vaultFolderDef *VaultFolderDef = &vaultState.vaultFolderDefs[windowGid.windowIndex]
-	var entryNamesText str
-	var folderListed bool
-	entryNamesText, folderListed = os.DirectoryList(cxostext.FilePathForOperatingSystemFof(folderPathText))
-	if !folderListed {
+	var folderResult cxostext.FileResult = cxostext.FileFolderListFof(folderPathText)
+	if folderResult.fileErrorCode != cxostext.FileErrorCodeNone {
+		vaultFolderDef.vaultPreviewLineTexts = []str{folderResult.fileErrorText}
+		cxoswindow.WindowRedrawRequestFon(windowState, windowGid)
+		cxostext.PageLogLinePrintFon(sprintf("vault %s", folderResult.fileErrorText))
 		return
 	}
 	var entryNames []str
 	if string.ByteLength(folderPathText) > 0 {
 		entryNames = append(entryNames, "../")
 	}
-	var listedEntryNames []str = cxostext.TextLinesFof(entryNamesText)
+	var listedEntryNames []str = cxostext.TextLinesFof(folderResult.fileText)
 	for entryIndex := 0; entryIndex < len(listedEntryNames); entryIndex++ {
 		entryNames = append(entryNames, listedEntryNames[entryIndex])
 	}

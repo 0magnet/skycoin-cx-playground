@@ -1,0 +1,10 @@
+package cxostext
+
+const (
+	FileErrorCodeNone = iota
+	FileErrorCodeReadFailed
+	FileErrorCodeWriteFailed
+	FileErrorCodeFolderListFailed
+	FileErrorCodeFolderCreateFailed
+	FileErrorCodeRemoveFailed
+)

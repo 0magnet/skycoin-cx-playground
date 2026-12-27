@@ -1,0 +1,5 @@
+package cxossketch
+
+// The file has a line for each row of the grid and a digit for each cell, the
+// number of its color.
+const SketchFileName = "sketch.txt"

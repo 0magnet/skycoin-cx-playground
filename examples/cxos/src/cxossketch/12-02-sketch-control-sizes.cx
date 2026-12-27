@@ -1,0 +1,12 @@
+package cxossketch
+
+// The colors under the grid, the SAVE button to their right, and the line of
+// text at the bottom.
+const SketchPaletteTop = SketchGridTop + SketchGridRowCount * SketchGridCellSize + 8
+const SketchPaletteHeight = 24
+const SketchPaletteColorCount = 8
+const SketchPaletteColorSpacing = 30
+const SketchPaletteColorWidth = 26
+const SketchSaveButtonLeft = 264
+const SketchSaveButtonWidth = 84
+const SketchStatusTextTop = SketchPaletteTop + SketchPaletteHeight + 8

@@ -2,4 +2,6 @@ package cxossketch
 
 func SketchSystemInitFon(sketchState *SketchState) {
 	sketchState.sketchSelectedPaletteIndex = 1
+	sketchState.sketchStatusText = "click to paint"
+	SketchFileLoadFon(sketchState)
 }

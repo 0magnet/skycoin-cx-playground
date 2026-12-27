@@ -1,0 +1,10 @@
+package cxostext
+
+import "sys/os"
+
+func FileFolderCreateFon(folderPathText str) (fileResult FileResult) {
+	if !os.DirectoryCreate(FilePathForOperatingSystemFof(folderPathText)) {
+		fileResult.fileErrorCode = FileErrorCodeFolderCreateFailed
+		fileResult.fileErrorText = sprintf("cannot make folder ~/%s", folderPathText)
+	}
+}
