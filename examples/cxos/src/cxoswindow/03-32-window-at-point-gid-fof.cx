@@ -1,0 +1,14 @@
+package cxoswindow
+
+// WindowAtPointGidFof returns the top open window of a desk at a point, or none.
+// For DeskCodeBevelDesk the point is in the BevelDesk content.
+func WindowAtPointGidFof(windowState *WindowState, deskCode i32, pointX i32, pointY i32) (pointGid WindowGid) {
+	for stackIndex := windowState.windowStackCount - 1; stackIndex >= 0; stackIndex-- {
+		var stackGid WindowGid = windowState.windowStackGids[stackIndex]
+		var windowDef *WindowDef = &windowState.windowMgn.windowDefs[stackGid.windowIndex]
+		if windowDef.windowOpen && windowDef.windowDeskCode == deskCode && pointX >= windowDef.windowPositionX && pointX < windowDef.windowPositionX + windowDef.windowWidth && pointY >= windowDef.windowPositionY && pointY < windowDef.windowPositionY + windowDef.windowHeight {
+			pointGid = stackGid
+			return
+		}
+	}
+}

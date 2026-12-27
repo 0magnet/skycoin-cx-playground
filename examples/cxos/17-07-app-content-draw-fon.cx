@@ -1,5 +1,6 @@
 package main
 
+import "cxosrender"
 import "cxoswindow"
 import "cxosterm"
 import "cxosvault"
@@ -11,26 +12,29 @@ import "cxossketch"
 import "cxosthismachine"
 import "cxosbeveldesk"
 
-// AppContentDrawFon draws the content of an app below its title bar. CX has no
+// AppContentDrawFon draws the content of a window below its title bar. CX has no
 // function values, so main finds each app by its index.
-func AppContentDrawFon(cxosState *CxosState, appIndex i32, appWindow cxoswindow.Window) {
+func AppContentDrawFon(cxosState *CxosState, windowGid cxoswindow.WindowGid) {
+	var renderState *cxosrender.RenderState = &cxosState.renderState
+	var windowState *cxoswindow.WindowState = &cxosState.windowState
+	var appIndex i32 = windowState.windowMgn.windowDefs[windowGid.windowIndex].windowAppIndex
 	if appIndex == cxoswindow.AppIndexTerm {
-		cxosterm.TermContentDrawFon(&cxosState.renderState, &cxosState.termState, appWindow)
+		cxosterm.TermContentDrawFon(renderState, &cxosState.termState, windowState, windowGid)
 	} else if appIndex == cxoswindow.AppIndexVault {
-		cxosvault.VaultContentDrawFon(&cxosState.renderState, &cxosState.vaultState, appWindow)
+		cxosvault.VaultContentDrawFon(renderState, &cxosState.vaultState, windowState, windowGid)
 	} else if appIndex == cxoswindow.AppIndexPulse {
-		cxospulse.PulseContentDrawFon(&cxosState.renderState, &cxosState.frameStatisticsState, &cxosState.windowState, cxosState.tickTimeSeconds, appWindow)
+		cxospulse.PulseContentDrawFon(renderState, &cxosState.frameStatisticsState, windowState, cxosState.tickTimeSeconds, windowGid)
 	} else if appIndex == cxoswindow.AppIndexTrace {
-		cxostrace.TraceContentDrawFon(&cxosState.renderState, &cxosState.traceState, appWindow)
+		cxostrace.TraceContentDrawFon(renderState, &cxosState.traceState, windowState, windowGid)
 	} else if appIndex == cxoswindow.AppIndexBevelDesk {
-		cxosbeveldesk.BevelDeskContentDrawFon(&cxosState.renderState, &cxosState.bevelDeskState, &cxosState.windowState, appWindow)
+		cxosbeveldesk.BevelDeskContentDrawFon(renderState, &cxosState.bevelDeskState, windowState, windowGid)
 	} else if appIndex == cxoswindow.AppIndexAbout {
-		cxosabout.AboutContentDrawFon(&cxosState.renderState, appWindow)
+		cxosabout.AboutContentDrawFon(renderState)
 	} else if appIndex == cxoswindow.AppIndexJotter {
-		cxosjotter.JotterContentDrawFon(&cxosState.renderState, &cxosState.jotterState, appWindow)
+		cxosjotter.JotterContentDrawFon(renderState, &cxosState.jotterState, windowState, windowGid)
 	} else if appIndex == cxoswindow.AppIndexSketch {
-		cxossketch.SketchContentDrawFon(&cxosState.renderState, &cxosState.sketchState, appWindow)
+		cxossketch.SketchContentDrawFon(renderState, &cxosState.sketchState)
 	} else if appIndex == cxoswindow.AppIndexThisMachine {
-		cxosthismachine.ThisMachineContentDrawFon(&cxosState.renderState, appWindow)
+		cxosthismachine.ThisMachineContentDrawFon(renderState, windowState, windowGid)
 	}
 }

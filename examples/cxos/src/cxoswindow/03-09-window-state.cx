@@ -1,0 +1,19 @@
+package cxoswindow
+
+type WindowState struct {
+	windowMgn WindowMgn
+	// The first window of each app, by its app index.
+	windowAppGids [9]WindowGid
+	// windowStackGids holds every window, open or not, the bottom one first.
+	windowStackGids [32]WindowGid
+	windowStackCount i32
+	// windowStackChangeCount grows when the open windows or their order change.
+	windowStackChangeCount i32
+	// Dragging a window by its title bar.
+	windowDragGid WindowGid
+	windowDragOffsetX i32
+	windowDragOffsetY i32
+	// The commands that WindowSystemUpdateFon runs next, the first one first.
+	windowCommands [64]WindowCommand
+	windowCommandCount i32
+}

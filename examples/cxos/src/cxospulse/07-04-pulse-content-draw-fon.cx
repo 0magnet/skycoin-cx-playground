@@ -4,8 +4,9 @@ import "cxostext"
 import "cxosrender"
 import "cxoswindow"
 
-func PulseContentDrawFon(renderState *cxosrender.RenderState, frameStatisticsState *cxosrender.FrameStatisticsState, windowState *cxoswindow.WindowState, tickTimeSeconds f64, appWindow cxoswindow.Window) {
-	var windowWidth f32 = i32.f32(appWindow.windowWidth)
+func PulseContentDrawFon(renderState *cxosrender.RenderState, frameStatisticsState *cxosrender.FrameStatisticsState, windowState *cxoswindow.WindowState, tickTimeSeconds f64, windowGid cxoswindow.WindowGid) {
+	var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[windowGid.windowIndex]
+	var windowWidth f32 = i32.f32(windowDef.windowWidth)
 	cxosrender.RenderColorSetFon(0.4, 1.0, 0.8, 1.0)
 	cxosrender.RenderTextDrawFon(renderState, sprintf("%d FPS", frameStatisticsState.frameRatePerSecond), 12.0, 34.0, 4.0)
 	var newestWorkMilliseconds f32 = frameStatisticsState.frameWorkMilliseconds[(frameStatisticsState.frameWorkNextIndex + len(frameStatisticsState.frameWorkMilliseconds) - 1) % len(frameStatisticsState.frameWorkMilliseconds)]
@@ -43,10 +44,10 @@ func PulseContentDrawFon(renderState *cxosrender.RenderState, frameStatisticsSta
 	cxosrender.RenderColorSetFon(0.4, 1.0, 0.8, 1.0)
 	cxosrender.RenderTextDrawFon(renderState, "PID  APP        STATE", 12.0, 234.0, 2.0)
 	var appRowTop f32 = 252.0
-	for appIndex := 0; appIndex < cxoswindow.AppIndexJotter; appIndex++ {
-		if windowState.windows[appIndex].windowOpen {
+	for windowIndex := 0; windowIndex < len(windowState.windowMgn.windowDefs); windowIndex++ {
+		if windowState.windowMgn.windowDefs[windowIndex].windowOpen && windowState.windowMgn.windowDefs[windowIndex].windowDeskCode == cxoswindow.DeskCodeDeepline {
 			cxosrender.RenderColorSetFon(0.6, 0.9, 1.0, 1.0)
-			cxosrender.RenderTextDrawFon(renderState, sprintf("%d  %s  running", 100 + appIndex * 7, cxosrender.RenderTextCutToColumnsFof(sprintf("%s          ", windowState.windows[appIndex].windowAppName), 9)), 12.0, appRowTop, 2.0)
+			cxosrender.RenderTextDrawFon(renderState, sprintf("%d  %s  running", 100 + windowIndex * 7, cxosrender.RenderTextCutToColumnsFof(sprintf("%s          ", windowState.windowMgn.windowDefs[windowIndex].windowAppName), 9)), 12.0, appRowTop, 2.0)
 			appRowTop = appRowTop + 16.0
 		}
 	}

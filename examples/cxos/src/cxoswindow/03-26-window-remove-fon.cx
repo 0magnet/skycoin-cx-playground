@@ -1,0 +1,13 @@
+package cxoswindow
+
+import "cxosrender"
+
+// WindowRemoveFon frees the place and the surface of a window.
+func WindowRemoveFon(renderState *cxosrender.RenderState, windowState *WindowState, windowGid WindowGid) {
+	// The raised window is the last of the stack, where it is easy to drop.
+	WindowRaiseFon(windowState, windowGid)
+	windowState.windowStackCount--
+	windowState.windowMgn.windowLive[windowGid.windowIndex] = false
+	windowState.windowMgn.windowDefs[windowGid.windowIndex].windowOpen = false
+	cxosrender.RenderSurfaceDeleteFon(renderState, windowState.windowMgn.windowDefs[windowGid.windowIndex].windowSurfaceGid)
+}

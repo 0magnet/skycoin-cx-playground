@@ -6,12 +6,13 @@ import "cxoswindow"
 
 // TraceLinkAnimationDrawFon draws the packets on the link, the trace coming
 // back, and the timer, every frame.
-func TraceLinkAnimationDrawFon(renderState *cxosrender.RenderState, traceState *TraceState, tickTimeSeconds f64, appWindow cxoswindow.Window) {
+func TraceLinkAnimationDrawFon(renderState *cxosrender.RenderState, traceState *TraceState, tickTimeSeconds f64, windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid) {
+	var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[windowGid.windowIndex]
 	if traceState.traceLinkPhaseCode != TraceLinkPhaseCodeLinked {
 		return
 	}
-	var windowLeft f32 = i32.f32(appWindow.windowPositionX)
-	var windowTop f32 = i32.f32(appWindow.windowPositionY)
+	var windowLeft f32 = i32.f32(windowDef.windowPositionX)
+	var windowTop f32 = i32.f32(windowDef.windowPositionY)
 	for packetIndex := 0; packetIndex < 4; packetIndex++ {
 		var packetRouteFraction f32 = f64.f32(f64.mod(tickTimeSeconds * 0.35D + i32.f64(packetIndex) * 0.25D, 1.0D))
 		var packetX f32

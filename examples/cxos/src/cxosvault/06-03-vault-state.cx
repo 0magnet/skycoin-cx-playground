@@ -1,0 +1,7 @@
+package cxosvault
+
+// VaultState is the state of VAULT, the file browser. The folder of a window
+// has the index of the window.
+type VaultState struct {
+	vaultFolderDefs [32]VaultFolderDef
+}

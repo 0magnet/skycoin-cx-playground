@@ -5,10 +5,10 @@ import "cxoswindow"
 // BevelDeskWindowsRedrawRequestFon redraws every open BevelDesk window, whose
 // title bars show the focus.
 func BevelDeskWindowsRedrawRequestFon(windowState *cxoswindow.WindowState) {
-	for appIndex := cxoswindow.AppIndexJotter; appIndex < cxoswindow.AppCount; appIndex++ {
-		if windowState.windows[appIndex].windowOpen {
-			cxoswindow.WindowRedrawRequestFon(windowState, appIndex)
+	for stackIndex := 0; stackIndex < windowState.windowStackCount; stackIndex++ {
+		var stackGid cxoswindow.WindowGid = windowState.windowStackGids[stackIndex]
+		if windowState.windowMgn.windowDefs[stackGid.windowIndex].windowDeskCode == cxoswindow.DeskCodeBevelDesk {
+			cxoswindow.WindowRedrawRequestFon(windowState, stackGid)
 		}
 	}
-	cxoswindow.WindowRedrawRequestFon(windowState, cxoswindow.AppIndexBevelDesk)
 }

@@ -1,0 +1,32 @@
+package cxoswindow
+
+import "cxosrender"
+
+// WindowMoveFon moves a window, kept where its title bar can be reached.
+func WindowMoveFon(windowState *WindowState, screenState *cxosrender.ScreenState, windowGid WindowGid, positionX i32, positionY i32) {
+	var windowDef *WindowDef = &windowState.windowMgn.windowDefs[windowGid.windowIndex]
+	var minimumPositionY i32 = DeskDeeplineTopBarHeight
+	var maximumPositionX i32 = screenState.screenWidth - 60
+	var maximumPositionY i32 = screenState.screenHeight - DeskDeeplineTaskBarHeight - WindowTitleBarHeight
+	if windowDef.windowDeskCode == DeskCodeBevelDesk {
+		var bevelDeskGid WindowGid = windowState.windowAppGids[AppIndexBevelDesk]
+		minimumPositionY = 0
+		maximumPositionX = windowState.windowMgn.windowDefs[bevelDeskGid.windowIndex].windowWidth - 40
+		maximumPositionY = windowState.windowMgn.windowDefs[bevelDeskGid.windowIndex].windowHeight - WindowTitleBarHeight - DeskBevelDeskTaskBarHeight - 20
+		windowState.windowMgn.windowDefs[bevelDeskGid.windowIndex].windowRedrawNeeded = true
+	}
+	if positionX < 60 - windowDef.windowWidth {
+		positionX = 60 - windowDef.windowWidth
+	}
+	if positionX > maximumPositionX {
+		positionX = maximumPositionX
+	}
+	if positionY < minimumPositionY {
+		positionY = minimumPositionY
+	}
+	if positionY > maximumPositionY {
+		positionY = maximumPositionY
+	}
+	windowDef.windowPositionX = positionX
+	windowDef.windowPositionY = positionY
+}

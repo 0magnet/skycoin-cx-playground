@@ -1,0 +1,12 @@
+package cxoswindow
+
+// WindowFocusedGidFof returns the top open window of a desk, or none.
+func WindowFocusedGidFof(windowState *WindowState, deskCode i32) (focusedGid WindowGid) {
+	for stackIndex := windowState.windowStackCount - 1; stackIndex >= 0; stackIndex-- {
+		var stackGid WindowGid = windowState.windowStackGids[stackIndex]
+		if windowState.windowMgn.windowDefs[stackGid.windowIndex].windowOpen && windowState.windowMgn.windowDefs[stackGid.windowIndex].windowDeskCode == deskCode {
+			focusedGid = stackGid
+			return
+		}
+	}
+}

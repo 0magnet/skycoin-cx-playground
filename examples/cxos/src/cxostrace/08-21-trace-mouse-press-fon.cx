@@ -3,16 +3,17 @@ package cxostrace
 import "cxoswindow"
 import "cxosrelay"
 
-func TraceMousePressFon(traceState *TraceState, windowState *cxoswindow.WindowState, tickTimeSeconds f64, appWindow cxoswindow.Window, contentX i32, contentY i32) {
+func TraceMousePressFon(traceState *TraceState, tickTimeSeconds f64, windowState *cxoswindow.WindowState, windowGid cxoswindow.WindowGid, contentX i32, contentY i32) {
 	global cxosrelay.RelayNames
+	var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[windowGid.windowIndex]
 	var windowY i32 = contentY + cxoswindow.WindowTitleBarHeight
-	var buttonTop i32 = appWindow.windowHeight - 34
+	var buttonTop i32 = windowDef.windowHeight - 34
 	if windowY >= buttonTop && windowY < buttonTop + 24 {
-		if contentX >= appWindow.windowWidth - 330 && contentX < appWindow.windowWidth - 234 {
+		if contentX >= windowDef.windowWidth - 330 && contentX < windowDef.windowWidth - 234 {
 			TraceLinkStartFon(traceState, windowState, tickTimeSeconds)
-		} else if contentX >= appWindow.windowWidth - 222 && contentX < appWindow.windowWidth - 126 {
+		} else if contentX >= windowDef.windowWidth - 222 && contentX < windowDef.windowWidth - 126 {
 			TraceLinkDropFon(traceState, windowState, tickTimeSeconds)
-		} else if contentX >= appWindow.windowWidth - 114 && contentX < appWindow.windowWidth - 18 {
+		} else if contentX >= windowDef.windowWidth - 114 && contentX < windowDef.windowWidth - 18 {
 			TraceRouteClearFon(traceState, windowState)
 		}
 		return

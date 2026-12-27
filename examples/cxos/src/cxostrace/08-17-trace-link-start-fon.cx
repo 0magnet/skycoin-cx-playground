@@ -12,5 +12,5 @@ func TraceLinkStartFon(traceState *TraceState, windowState *cxoswindow.WindowSta
 	traceState.traceLinkDurationSeconds = TraceLinkDurationSecondsFof(len(traceState.traceRouteRelayIndexes) - 1)
 	TraceRouteMeasureFon(traceState)
 	cxostext.PageLogLinePrintFon(sprintf("trace link %s", TraceRouteTextFof(traceState)))
-	cxoswindow.WindowRedrawRequestFon(windowState, cxoswindow.AppIndexTrace)
+	cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexTrace)
 }

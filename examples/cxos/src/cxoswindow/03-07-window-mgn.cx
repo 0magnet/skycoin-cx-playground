@@ -1,0 +1,9 @@
+package cxoswindow
+
+// WindowMgn holds all windows. A generation grows when its place is used again,
+// so an old WindowGid does not match.
+type WindowMgn struct {
+	windowDefs [32]WindowDef
+	windowGenerations [32]i32
+	windowLive [32]bool
+}

@@ -1,0 +1,35 @@
+package cxoswindow
+
+import "cxostext"
+import "cxosrender"
+
+// WindowOpenNewFon opens one more window for the app of a window. The first
+// window opens when it is closed, and BevelDesk has only one.
+func WindowOpenNewFon(renderState *cxosrender.RenderState, windowState *WindowState, windowGid WindowGid) {
+	var appIndex i32 = windowState.windowMgn.windowDefs[windowGid.windowIndex].windowAppIndex
+	var firstGid WindowGid = windowState.windowAppGids[appIndex]
+	var firstDef WindowDef = windowState.windowMgn.windowDefs[firstGid.windowIndex]
+	if !firstDef.windowOpen || appIndex == AppIndexBevelDesk {
+		WindowOpenFon(windowState, firstGid)
+		return
+	}
+	if windowState.windowStackCount == len(windowState.windowStackGids) {
+		cxostext.PageLogLinePrintFon("no room for one more window")
+		return
+	}
+	var windowNumber i32 = 2
+	for numberUsed := true; numberUsed; {
+		numberUsed = false
+		for stackIndex := 0; stackIndex < windowState.windowStackCount; stackIndex++ {
+			var stackGid WindowGid = windowState.windowStackGids[stackIndex]
+			if windowState.windowMgn.windowDefs[stackGid.windowIndex].windowAppIndex == appIndex && windowState.windowMgn.windowDefs[stackGid.windowIndex].windowNumber == windowNumber {
+				numberUsed = true
+			}
+		}
+		if numberUsed {
+			windowNumber++
+		}
+	}
+	var newGid WindowGid = WindowCreateFon(renderState, windowState, appIndex, windowNumber, firstDef.windowDeskCode, sprintf("%s %d", firstDef.windowAppName, windowNumber), sprintf("%s %d", firstDef.windowTitleText, windowNumber), firstDef.windowPositionX + 24 * (windowNumber - 1), firstDef.windowPositionY + 24 * (windowNumber - 1), firstDef.windowWidth, firstDef.windowHeight)
+	WindowOpenFon(windowState, newGid)
+}

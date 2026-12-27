@@ -12,6 +12,6 @@ func SketchCellPaintFon(sketchState *SketchState, windowState *cxoswindow.Window
 	var cellIndex i32 = rowIndex * SketchGridColumnCount + columnIndex
 	if sketchState.sketchCellPaletteIndexes[cellIndex] != sketchState.sketchSelectedPaletteIndex {
 		sketchState.sketchCellPaletteIndexes[cellIndex] = sketchState.sketchSelectedPaletteIndex
-		cxoswindow.WindowRedrawRequestFon(windowState, cxoswindow.AppIndexSketch)
+		cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexSketch)
 	}
 }

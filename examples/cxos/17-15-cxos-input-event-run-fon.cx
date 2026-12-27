@@ -21,17 +21,17 @@ func CxosInputEventRunFon(cxosState *CxosState, inputEvent InputEvent) {
 		return
 	}
 	if inputEvent.inputEventCode == InputEventCodeKeyPress {
-		var keyAppIndex i32 = cxosdesktop.DesktopKeyPressFon(&cxosState.desktopState, windowState, inputEvent.inputEventKeyCode, inputEvent.inputEventModifierKeyBits)
-		if keyAppIndex >= 0 {
-			AppKeyPressFon(cxosState, keyAppIndex, inputEvent.inputEventKeyCode, inputEvent.inputEventModifierKeyBits)
+		var keyGid cxoswindow.WindowGid = cxosdesktop.DesktopKeyPressFon(&cxosState.desktopState, windowState, inputEvent.inputEventKeyCode, inputEvent.inputEventModifierKeyBits)
+		if cxoswindow.WindowGidLiveFof(windowState, keyGid) {
+			AppKeyPressFon(cxosState, keyGid, inputEvent.inputEventKeyCode, inputEvent.inputEventModifierKeyBits)
 		}
 	} else if inputEvent.inputEventCode == InputEventCodeMousePress {
-		var contentAppIndex i32
+		var contentGid cxoswindow.WindowGid
 		var contentX i32
 		var contentY i32
-		contentAppIndex, contentX, contentY = cxosdesktop.DesktopMousePressFon(&cxosState.desktopState, windowState, screenState, screenState.screenMouseX, screenState.screenMouseY)
-		if contentAppIndex >= 0 {
-			AppMousePressFon(cxosState, contentAppIndex, contentX, contentY)
+		contentGid, contentX, contentY = cxosdesktop.DesktopMousePressFon(&cxosState.desktopState, windowState, screenState, screenState.screenMouseX, screenState.screenMouseY)
+		if cxoswindow.WindowGidLiveFof(windowState, contentGid) {
+			AppMousePressFon(cxosState, contentGid, contentX, contentY)
 		}
 	} else if inputEvent.inputEventCode == InputEventCodeMouseRelease {
 		cxosdesktop.DesktopMouseReleaseFon(windowState)

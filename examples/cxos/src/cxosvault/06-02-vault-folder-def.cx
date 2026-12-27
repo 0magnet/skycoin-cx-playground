@@ -1,0 +1,15 @@
+package cxosvault
+
+import "cxoswindow"
+
+// VaultFolderDef is the folder that one window of VAULT shows.
+type VaultFolderDef struct {
+	vaultWindowGid cxoswindow.WindowGid
+	// The windowOpenCount of the window when it last read the folder.
+	vaultWindowOpenCount i32
+	vaultFolderPathText str
+	vaultEntryNames []str
+	vaultSelectedEntryIndex i32
+	vaultFirstShownEntryIndex i32
+	vaultPreviewLineTexts []str
+}

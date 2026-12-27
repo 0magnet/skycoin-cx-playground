@@ -1,0 +1,56 @@
+package cxosdesktop
+
+import "cxostext"
+import "cxoswindow"
+
+// DesktopKeyPressFon handles the keys of the launch menu, focus and windows.
+// For another key it returns the focused window, which main passes the key to.
+func DesktopKeyPressFon(desktopState *DesktopState, windowState *cxoswindow.WindowState, keyCode i32, modifierKeyBits i32) (keyGid cxoswindow.WindowGid) {
+	global DesktopLaunchMenuEntryTexts
+	if keyCode == cxostext.KeyCodeGraveAccent {
+		DesktopLaunchMenuToggleFon(desktopState)
+		return
+	}
+	if desktopState.desktopLaunchMenuOpen {
+		if keyCode == cxostext.KeyCodeArrowUp {
+			desktopState.desktopLaunchMenuHoverEntryIndex = (desktopState.desktopLaunchMenuHoverEntryIndex + len(DesktopLaunchMenuEntryTexts) - 1) % len(DesktopLaunchMenuEntryTexts)
+			desktopState.desktopLaunchMenuRedrawNeeded = true
+		} else if keyCode == cxostext.KeyCodeArrowDown {
+			desktopState.desktopLaunchMenuHoverEntryIndex = (desktopState.desktopLaunchMenuHoverEntryIndex + 1) % len(DesktopLaunchMenuEntryTexts)
+			desktopState.desktopLaunchMenuRedrawNeeded = true
+		} else if keyCode == cxostext.KeyCodeEnter && desktopState.desktopLaunchMenuHoverEntryIndex >= 0 {
+			DesktopLaunchMenuEntryChooseFon(desktopState, windowState, desktopState.desktopLaunchMenuHoverEntryIndex)
+		} else if keyCode == cxostext.KeyCodeEscape {
+			desktopState.desktopLaunchMenuOpen = false
+		}
+		return
+	}
+	if keyCode == cxostext.KeyCodeTab {
+		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeFocusCycle, keyGid, 0, 0)
+		return
+	}
+	var focusedGid cxoswindow.WindowGid = cxoswindow.WindowFocusedGidFof(windowState, cxoswindow.DeskCodeDeepline)
+	if !cxoswindow.WindowGidLiveFof(windowState, focusedGid) {
+		return
+	}
+	if keyCode == cxostext.KeyCodeEscape {
+		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeClose, focusedGid, 0, 0)
+		return
+	}
+	if modifierKeyBits & cxostext.ModifierKeyBitControl == cxostext.ModifierKeyBitControl && keyCode >= cxostext.KeyCodeArrowRight && keyCode <= cxostext.KeyCodeArrowUp {
+		var offsetX i32
+		var offsetY i32
+		if keyCode == cxostext.KeyCodeArrowRight {
+			offsetX = 16
+		} else if keyCode == cxostext.KeyCodeArrowLeft {
+			offsetX = -16
+		} else if keyCode == cxostext.KeyCodeArrowDown {
+			offsetY = 16
+		} else {
+			offsetY = -16
+		}
+		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeMoveBy, focusedGid, offsetX, offsetY)
+		return
+	}
+	keyGid = focusedGid
+}

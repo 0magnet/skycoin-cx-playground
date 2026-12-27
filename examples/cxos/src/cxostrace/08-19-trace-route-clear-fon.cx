@@ -7,5 +7,5 @@ func TraceRouteClearFon(traceState *TraceState, windowState *cxoswindow.WindowSt
 	routeRelayIndexes = append(routeRelayIndexes, 0)
 	traceState.traceRouteRelayIndexes = routeRelayIndexes
 	traceState.traceLinkPhaseCode = TraceLinkPhaseCodeIdle
-	cxoswindow.WindowRedrawRequestFon(windowState, cxoswindow.AppIndexTrace)
+	cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexTrace)
 }

@@ -1,0 +1,4 @@
+contains log.txt open vault
+contains log.txt open vault 2
+contains log.txt vault folder ~/deepline,
+contains log.txt close vault 2

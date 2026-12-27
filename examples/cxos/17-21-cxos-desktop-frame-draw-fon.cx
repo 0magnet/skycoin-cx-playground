@@ -17,13 +17,13 @@ func CxosDesktopFrameDrawFon(cxosState *CxosState) {
 	cxosdesktop.DesktopSurfacesRedrawFon(renderState, desktopState, windowState, screenState)
 	cxosrender.RenderScreenTargetBeginFon(renderState, screenState.screenWidth, screenState.screenHeight)
 	cxosdesktop.DesktopBackgroundDrawFon(renderState, desktopState, screenState)
-	var focusedAppIndex i32 = cxoswindow.WindowFocusedAppIndexFof(windowState, cxoswindow.DeskCodeDeepline)
-	for stackIndex := 0; stackIndex < len(windowState.windowStackAppIndexes); stackIndex++ {
-		var stackAppIndex i32 = windowState.windowStackAppIndexes[stackIndex]
-		if windowState.windows[stackAppIndex].windowOpen && windowState.windows[stackAppIndex].windowDeskCode == cxoswindow.DeskCodeDeepline {
-			var appWindow cxoswindow.Window = windowState.windows[stackAppIndex]
-			cxosdesktop.DesktopWindowDrawFon(renderState, appWindow, stackAppIndex == focusedAppIndex)
-			AppAnimationDrawFon(cxosState, stackAppIndex, appWindow)
+	var focusedGid cxoswindow.WindowGid = cxoswindow.WindowFocusedGidFof(windowState, cxoswindow.DeskCodeDeepline)
+	for stackIndex := 0; stackIndex < windowState.windowStackCount; stackIndex++ {
+		var stackGid cxoswindow.WindowGid = windowState.windowStackGids[stackIndex]
+		var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[stackGid.windowIndex]
+		if windowDef.windowOpen && windowDef.windowDeskCode == cxoswindow.DeskCodeDeepline {
+			cxosdesktop.DesktopWindowDrawFon(renderState, windowDef, cxoswindow.WindowGidEqualFof(stackGid, focusedGid))
+			AppAnimationDrawFon(cxosState, stackGid)
 		}
 	}
 	cxosdesktop.DesktopTaskBarDrawFon(renderState, desktopState, screenState)

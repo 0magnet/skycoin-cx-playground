@@ -1,0 +1,5 @@
+package cxoswindow
+
+func WindowGidEqualFof(firstGid WindowGid, secondGid WindowGid) (gidsEqual bool) {
+	gidsEqual = firstGid.windowIndex == secondGid.windowIndex && firstGid.windowGeneration == secondGid.windowGeneration
+}

@@ -8,10 +8,12 @@ func SketchMouseMoveFon(sketchState *SketchState, windowState *cxoswindow.Window
 	if !sketchState.sketchPainting {
 		return
 	}
-	var bevelDeskWindow cxoswindow.Window = windowState.windows[cxoswindow.AppIndexBevelDesk]
-	var sketchWindow cxoswindow.Window = windowState.windows[cxoswindow.AppIndexSketch]
-	var windowX i32 = screenX - bevelDeskWindow.windowPositionX - sketchWindow.windowPositionX
-	var windowY i32 = screenY - bevelDeskWindow.windowPositionY - cxoswindow.WindowTitleBarHeight - sketchWindow.windowPositionY
+	var bevelDeskGid cxoswindow.WindowGid = windowState.windowAppGids[cxoswindow.AppIndexBevelDesk]
+	var sketchGid cxoswindow.WindowGid = windowState.windowAppGids[cxoswindow.AppIndexSketch]
+	var bevelDeskDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[bevelDeskGid.windowIndex]
+	var sketchDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[sketchGid.windowIndex]
+	var windowX i32 = screenX - bevelDeskDef.windowPositionX - sketchDef.windowPositionX
+	var windowY i32 = screenY - bevelDeskDef.windowPositionY - cxoswindow.WindowTitleBarHeight - sketchDef.windowPositionY
 	var stepCount i32 = i32.max(i32.abs(windowX - sketchState.sketchPaintLastX), i32.abs(windowY - sketchState.sketchPaintLastY)) / (SketchGridCellSize / 2) + 1
 	for stepIndex := 1; stepIndex <= stepCount; stepIndex++ {
 		SketchCellPaintFon(sketchState, windowState, sketchState.sketchPaintLastX + (windowX - sketchState.sketchPaintLastX) * stepIndex / stepCount, sketchState.sketchPaintLastY + (windowY - sketchState.sketchPaintLastY) * stepIndex / stepCount)

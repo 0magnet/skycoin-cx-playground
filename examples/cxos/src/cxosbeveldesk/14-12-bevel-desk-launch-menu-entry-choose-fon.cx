@@ -7,9 +7,9 @@ func BevelDeskLaunchMenuEntryChooseFon(windowState *cxoswindow.WindowState, entr
 	global BevelDeskLaunchMenuEntryAppIndexes
 	var appIndex i32 = BevelDeskLaunchMenuEntryAppIndexes[entryIndex]
 	if appIndex >= 0 {
-		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeOpen, appIndex, 0, 0)
+		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeOpen, windowState.windowAppGids[appIndex], 0, 0)
 	} else if appIndex == -2 {
 		cxostext.PageLogLinePrintFon("bevel log off")
-		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeClose, cxoswindow.AppIndexBevelDesk, 0, 0)
+		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeClose, windowState.windowAppGids[cxoswindow.AppIndexBevelDesk], 0, 0)
 	}
 }

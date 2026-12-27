@@ -8,8 +8,8 @@ func PulseSystemUpdateFon(pulseState *PulseState, frameStatisticsState *cxosrend
 		pulseState.pulseTaskBarFrameRatePerSecond = frameStatisticsState.frameRatePerSecond
 		pulseState.pulseTaskBarFrameRateText = sprintf("%d FPS", frameStatisticsState.frameRatePerSecond)
 	}
-	if windowState.windows[cxoswindow.AppIndexPulse].windowOpen && tickTimeSeconds - pulseState.pulseLastRedrawSeconds > 1.0D {
+	if tickTimeSeconds - pulseState.pulseLastRedrawSeconds > 1.0D {
 		pulseState.pulseLastRedrawSeconds = tickTimeSeconds
-		cxoswindow.WindowRedrawRequestFon(windowState, cxoswindow.AppIndexPulse)
+		cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexPulse)
 	}
 }

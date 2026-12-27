@@ -1,0 +1,22 @@
+package cxoswindow
+
+import "cxostext"
+import "cxosrender"
+
+// WindowCloseFon hides the first window of an app, and removes another one.
+func WindowCloseFon(renderState *cxosrender.RenderState, windowState *WindowState, windowGid WindowGid) {
+	var windowDef WindowDef = windowState.windowMgn.windowDefs[windowGid.windowIndex]
+	if !windowDef.windowOpen {
+		return
+	}
+	var noGid WindowGid
+	windowState.windowDragGid = noGid
+	WindowRedrawRequestFon(windowState, windowGid)
+	if windowDef.windowNumber > 1 {
+		WindowRemoveFon(renderState, windowState, windowGid)
+	} else {
+		windowState.windowMgn.windowDefs[windowGid.windowIndex].windowOpen = false
+		windowState.windowStackChangeCount++
+	}
+	cxostext.PageLogLinePrintFon(sprintf("close %s", windowDef.windowAppName))
+}

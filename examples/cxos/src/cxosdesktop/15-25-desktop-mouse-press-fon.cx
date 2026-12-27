@@ -1,0 +1,52 @@
+package cxosdesktop
+
+import "cxosrender"
+import "cxoswindow"
+
+// DesktopMousePressFon handles a press of the left button at a point of the
+// screen. A press in the content of a window returns the window and the point
+// in the content, which main passes on.
+func DesktopMousePressFon(desktopState *DesktopState, windowState *cxoswindow.WindowState, screenState *cxosrender.ScreenState, screenX i32, screenY i32) (contentGid cxoswindow.WindowGid, contentX i32, contentY i32) {
+	var taskBarPressed bool = screenY >= screenState.screenHeight - cxoswindow.DeskDeeplineTaskBarHeight
+	var appsButtonPressed bool = taskBarPressed && screenX >= DesktopTaskBarAppsButtonLeft && screenX < DesktopTaskBarAppsButtonLeft + DesktopTaskBarAppsButtonWidth
+	if desktopState.desktopLaunchMenuOpen {
+		var entryIndex i32 = DesktopLaunchMenuAtPointEntryIndexFof(desktopState, screenState, screenX, screenY)
+		if entryIndex >= 0 {
+			DesktopLaunchMenuEntryChooseFon(desktopState, windowState, entryIndex)
+			return
+		}
+		desktopState.desktopLaunchMenuOpen = false
+		if appsButtonPressed {
+			return
+		}
+	}
+	if appsButtonPressed {
+		DesktopLaunchMenuToggleFon(desktopState)
+		return
+	}
+	if taskBarPressed {
+		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeOpen, DesktopTaskBarAtPointGidFof(windowState, screenX), 0, 0)
+		return
+	}
+	var windowGid cxoswindow.WindowGid = cxoswindow.WindowAtPointGidFof(windowState, cxoswindow.DeskCodeDeepline, screenX, screenY)
+	if cxoswindow.WindowGidLiveFof(windowState, windowGid) {
+		var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[windowGid.windowIndex]
+		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeRaise, windowGid, 0, 0)
+		var windowX i32 = screenX - windowDef.windowPositionX
+		var windowY i32 = screenY - windowDef.windowPositionY
+		if windowY >= cxoswindow.WindowTitleBarHeight {
+			contentGid = windowGid
+			contentX = windowX
+			contentY = windowY - cxoswindow.WindowTitleBarHeight
+		} else if windowX >= windowDef.windowWidth - 24 {
+			cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeClose, windowGid, 0, 0)
+		} else {
+			cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeDragStart, windowGid, windowX, windowY)
+		}
+		return
+	}
+	var iconAppIndex i32 = DesktopIconAtPointAppIndexFof(screenX, screenY)
+	if iconAppIndex >= 0 {
+		cxoswindow.WindowCommandAddFon(windowState, cxoswindow.WindowCommandCodeOpen, windowState.windowAppGids[iconAppIndex], 0, 0)
+	}
+}

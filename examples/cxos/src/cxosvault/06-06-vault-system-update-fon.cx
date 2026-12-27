@@ -1,0 +1,22 @@
+package cxosvault
+
+import "cxoswindow"
+
+// VaultSystemUpdateFon reads the folder of each window that opened. A new
+// window starts in the home folder.
+func VaultSystemUpdateFon(vaultState *VaultState, windowState *cxoswindow.WindowState) {
+	for stackIndex := 0; stackIndex < windowState.windowStackCount; stackIndex++ {
+		var stackGid cxoswindow.WindowGid = windowState.windowStackGids[stackIndex]
+		var windowDef *cxoswindow.WindowDef = &windowState.windowMgn.windowDefs[stackGid.windowIndex]
+		if windowDef.windowAppIndex != cxoswindow.AppIndexVault || !windowDef.windowOpen {
+			continue
+		}
+		if !cxoswindow.WindowGidEqualFof(vaultState.vaultFolderDefs[stackGid.windowIndex].vaultWindowGid, stackGid) {
+			vaultState.vaultFolderDefs[stackGid.windowIndex] = VaultFolderDef{vaultWindowGid: stackGid}
+		}
+		if vaultState.vaultFolderDefs[stackGid.windowIndex].vaultWindowOpenCount != windowDef.windowOpenCount {
+			vaultState.vaultFolderDefs[stackGid.windowIndex].vaultWindowOpenCount = windowDef.windowOpenCount
+			VaultFolderOpenFon(vaultState, windowState, stackGid, vaultState.vaultFolderDefs[stackGid.windowIndex].vaultFolderPathText)
+		}
+	}
+}

@@ -3,5 +3,6 @@ package cxosbeveldesk
 import "cxoswindow"
 
 func BevelDeskContentHeightFof(windowState *cxoswindow.WindowState) (contentHeight i32) {
-	contentHeight = windowState.windows[cxoswindow.AppIndexBevelDesk].windowHeight - cxoswindow.WindowTitleBarHeight
+	var bevelDeskGid cxoswindow.WindowGid = windowState.windowAppGids[cxoswindow.AppIndexBevelDesk]
+	contentHeight = windowState.windowMgn.windowDefs[bevelDeskGid.windowIndex].windowHeight - cxoswindow.WindowTitleBarHeight
 }

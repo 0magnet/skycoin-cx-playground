@@ -26,5 +26,5 @@ func TraceRouteRelayToggleFon(traceState *TraceState, windowState *cxoswindow.Wi
 		}
 		traceState.traceRouteRelayIndexes = append(traceState.traceRouteRelayIndexes, relayIndex)
 	}
-	cxoswindow.WindowRedrawRequestFon(windowState, cxoswindow.AppIndexTrace)
+	cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexTrace)
 }
