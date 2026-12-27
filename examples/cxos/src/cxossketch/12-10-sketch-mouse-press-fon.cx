@@ -1,0 +1,22 @@
+package cxossketch
+
+import "cxoswindow"
+
+// SketchMousePressFon picks a color, saves the picture or starts to paint.
+func SketchMousePressFon(sketchState *SketchState, windowState *cxoswindow.WindowState, windowX i32, windowY i32) {
+	if windowY >= SketchPaletteTop && windowY < SketchPaletteTop + SketchPaletteHeight {
+		if windowX >= SketchGridLeft && windowX < SketchGridLeft + SketchPaletteColorCount * SketchPaletteColorSpacing {
+			sketchState.sketchSelectedPaletteIndex = (windowX - SketchGridLeft) / SketchPaletteColorSpacing
+			cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexSketch)
+			return
+		}
+		if windowX >= SketchSaveButtonLeft && windowX < SketchSaveButtonLeft + SketchSaveButtonWidth {
+			SketchFileSaveFon(sketchState, windowState)
+			return
+		}
+	}
+	sketchState.sketchPainting = true
+	sketchState.sketchPaintLastX = windowX
+	sketchState.sketchPaintLastY = windowY
+	SketchCellPaintFon(sketchState, windowState, windowX, windowY)
+}

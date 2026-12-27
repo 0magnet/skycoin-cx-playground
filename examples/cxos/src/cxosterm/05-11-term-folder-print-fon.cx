@@ -2,17 +2,14 @@ package cxosterm
 
 import "cxostext"
 import "cxoswindow"
-import "sys/os"
 
 func TermFolderPrintFon(termState *TermState, windowState *cxoswindow.WindowState, folderPathText str) {
-	var entryNamesText str
-	var folderListed bool
-	entryNamesText, folderListed = os.DirectoryList(cxostext.FilePathForOperatingSystemFof(folderPathText))
-	if !folderListed {
-		TermOutputPrintFon(termState, windowState, sprintf("ls: %s: no such folder", folderPathText), TermLineStyleCodeError)
+	var folderResult cxostext.FileResult = cxostext.FileFolderListFof(folderPathText)
+	if folderResult.fileErrorCode != cxostext.FileErrorCodeNone {
+		TermOutputPrintFon(termState, windowState, sprintf("ls: %s", folderResult.fileErrorText), TermLineStyleCodeError)
 		return
 	}
-	var entryNames []str = cxostext.TextLinesFof(entryNamesText)
+	var entryNames []str = cxostext.TextLinesFof(folderResult.fileText)
 	if len(entryNames) == 0 {
 		TermOutputPrintFon(termState, windowState, "(empty)", TermLineStyleCodeText)
 	}

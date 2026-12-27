@@ -1,0 +1,35 @@
+# What the user saves is there after a reload: a file of the command write of
+# TERM and the picture of Sketch. A file that is not there gives an error text.
+open /os.html
+wait-text #log desktop ready
+click-at #cxfx-canvas 64 74
+wait-text #log open term
+type write kept.txt This line stays.
+key Enter
+wait-text #log term> write kept.txt
+type cat missing.txt
+key Enter
+wait-text #log term> cat missing.txt
+wait 500
+screenshot term-error
+click-at #cxfx-canvas 64 378
+wait-text #log open beveldesk
+click-at #cxfx-canvas 150 268
+wait-text #log open sketch
+drag #cxfx-canvas 370 220 560 300
+click-at #cxfx-canvas 640 412
+wait-text #log sketch saved ~/sketch.txt
+eval-save sketch-saved new TextDecoder().decode(jsfs.readFile("/home/cx/sketch.txt"))
+wait 1000
+screenshot sketch-saved
+wait 4000
+open /os.html
+wait-text #log desktop ready
+eval-save kept new TextDecoder().decode(jsfs.readFile("/home/cx/kept.txt"))
+eval-save sketch-kept new TextDecoder().decode(jsfs.readFile("/home/cx/sketch.txt"))
+click-at #cxfx-canvas 64 378
+wait-text #log open beveldesk
+click-at #cxfx-canvas 150 268
+wait-text #log open sketch
+wait 1000
+screenshot sketch-loaded

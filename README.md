@@ -111,8 +111,12 @@ of `cxoswindow`, which runs the commands in its next update.
 | VAULT | a file browser with a preview of the selected file |
 | PULSE | the frame rate, the work of each frame as a graph, surfaces and quads drawn, and the open apps |
 | TRACE | a world map of relays: click relays to bounce a link through them, LINK, then DROP before the trace runs back to HOME |
-| BEVELDESK | a demo of a grey bevelled 1990s style desktop with its own icons, task bar, Open App menu and windows: Jotter, a note pad, Sketch, a paint grid, and This Machine |
+| BEVELDESK | a demo of a grey bevelled 1990s style desktop with its own icons, task bar, Open App menu and windows: Jotter, a note pad, Sketch, a paint grid with a SAVE button, and This Machine |
 | ABOUT | what DEEPLINE is and its keys |
+
+Files that TERM or Sketch write under `/home/cx` are kept in IndexedDB and are
+there after a reload. `/home/cx/deepline`, the program itself, comes new with each
+visit.
 
 The keys are `` ` `` for the APPS menu, Tab to focus the next window,
 Escape to close the focused window and Ctrl with an arrow to move it. The
@@ -180,6 +184,7 @@ folder and the skycoin-cx-playground-android files.
 | `cxos-window` | a click on an icon opens a window, a drag of its title bar moves it, its close box closes it, and the APPS menu and escape open and close another from the keyboard |
 | `cxos-window-two` | `new vault` in TERM opens a second VAULT window, which shows another folder and closes alone |
 | `cxos-console` | commands typed into TERM run, and a file it writes is in bottle's filesystem |
+| `cxos-files-kept` | a file written in TERM and a picture saved in Sketch are there after a reload |
 | `cxos-apps` | TRACE links through four relays, BevelDesk opens Jotter from its menu, Sketch paints with a drag, and PULSE shows the frame rate |
 | `cx-stdin-typed-lines` | lines typed into the input box reach CX `read()` of a running program, in order |
 | `cx-ir-build-and-run` | `cx build` in the browser and on the host, and `cxcorefile` runs both IR files in the browser |

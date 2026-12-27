@@ -1,0 +1,10 @@
+package cxostext
+
+// FileResult is what a file operation returns. An app shows fileErrorText when
+// fileErrorCode is not FileErrorCodeNone.
+type FileResult struct {
+	fileErrorCode i32
+	fileErrorText str
+	// The text of a file that was read, or the entries of a folder, one a line.
+	fileText str
+}

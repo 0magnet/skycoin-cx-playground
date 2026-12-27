@@ -4,6 +4,7 @@ package cxossketch
 type SketchState struct {
 	sketchCellPaletteIndexes [646]i32
 	sketchSelectedPaletteIndex i32
+	sketchStatusText str
 	sketchPainting bool
 	sketchPaintLastX i32
 	sketchPaintLastY i32

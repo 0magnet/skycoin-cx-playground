@@ -4,7 +4,6 @@ import "cxostext"
 import "cxosrender"
 import "cxoswindow"
 import "cxosrelay"
-import "sys/os"
 import "sys/string"
 
 // TermCommandLineRunFon runs a command line.
@@ -51,39 +50,41 @@ func TermCommandLineRunFon(termState *TermState, windowState *cxoswindow.WindowS
 		TermFolderPrintFon(termState, windowState, cxostext.FilePathJoinedFof(termState.termCurrentFolderPathText, argumentText))
 	} else if string.EqualityByByteValue(commandName, "cd") {
 		var targetFolderPathText str = cxostext.FilePathJoinedFof(termState.termCurrentFolderPathText, argumentText)
-		var entryNamesText str
-		var folderListed bool
-		entryNamesText, folderListed = os.DirectoryList(cxostext.FilePathForOperatingSystemFof(targetFolderPathText))
-		if folderListed {
+		var folderResult cxostext.FileResult = cxostext.FileFolderListFof(targetFolderPathText)
+		if folderResult.fileErrorCode == cxostext.FileErrorCodeNone {
 			termState.termCurrentFolderPathText = targetFolderPathText
 		} else {
-			TermOutputPrintFon(termState, windowState, sprintf("cd: %s: no such folder", argumentText), TermLineStyleCodeError)
+			TermOutputPrintFon(termState, windowState, sprintf("cd: %s", folderResult.fileErrorText), TermLineStyleCodeError)
 		}
 	} else if string.EqualityByByteValue(commandName, "cat") {
-		var fileText str
-		var fileRead bool
-		fileText, fileRead = os.ReadAllText(cxostext.FilePathJoinedFof(termState.termCurrentFolderPathText, argumentText))
-		if fileRead {
-			var lineTexts []str = cxostext.TextLinesFof(fileText)
+		var readResult cxostext.FileResult = cxostext.FileReadFof(cxostext.FilePathJoinedFof(termState.termCurrentFolderPathText, argumentText))
+		if readResult.fileErrorCode == cxostext.FileErrorCodeNone {
+			var lineTexts []str = cxostext.TextLinesFof(readResult.fileText)
 			for lineIndex := 0; lineIndex < len(lineTexts); lineIndex++ {
 				TermOutputPrintFon(termState, windowState, lineTexts[lineIndex], TermLineStyleCodeText)
 			}
 		} else {
-			TermOutputPrintFon(termState, windowState, sprintf("cat: %s: cannot read", argumentText), TermLineStyleCodeError)
+			TermOutputPrintFon(termState, windowState, sprintf("cat: %s", readResult.fileErrorText), TermLineStyleCodeError)
 		}
 	} else if string.EqualityByByteValue(commandName, "write") {
 		TermFileWriteFon(termState, windowState, argumentText)
 	} else if string.EqualityByByteValue(commandName, "mkdir") {
-		if os.DirectoryCreate(cxostext.FilePathJoinedFof(termState.termCurrentFolderPathText, argumentText)) {
+		var createResult cxostext.FileResult = cxostext.FileFolderCreateFon(cxostext.FilePathJoinedFof(termState.termCurrentFolderPathText, argumentText))
+		if createResult.fileErrorCode == cxostext.FileErrorCodeNone {
 			TermOutputPrintFon(termState, windowState, sprintf("made %s", argumentText), TermLineStyleCodeText)
 		} else {
-			TermOutputPrintFon(termState, windowState, sprintf("mkdir: %s: failed", argumentText), TermLineStyleCodeError)
+			TermOutputPrintFon(termState, windowState, sprintf("mkdir: %s", createResult.fileErrorText), TermLineStyleCodeError)
 		}
 	} else if string.EqualityByByteValue(commandName, "rm") {
-		if string.ByteLength(argumentText) > 0 && os.Remove(cxostext.FilePathJoinedFof(termState.termCurrentFolderPathText, argumentText)) {
+		if string.ByteLength(argumentText) == 0 {
+			TermOutputPrintFon(termState, windowState, "rm: rm FILE", TermLineStyleCodeError)
+			return
+		}
+		var removeResult cxostext.FileResult = cxostext.FileRemoveFon(cxostext.FilePathJoinedFof(termState.termCurrentFolderPathText, argumentText))
+		if removeResult.fileErrorCode == cxostext.FileErrorCodeNone {
 			TermOutputPrintFon(termState, windowState, sprintf("removed %s", argumentText), TermLineStyleCodeText)
 		} else {
-			TermOutputPrintFon(termState, windowState, sprintf("rm: %s: failed", argumentText), TermLineStyleCodeError)
+			TermOutputPrintFon(termState, windowState, sprintf("rm: %s", removeResult.fileErrorText), TermLineStyleCodeError)
 		}
 	} else if string.EqualityByByteValue(commandName, "open") || string.EqualityByByteValue(commandName, "new") {
 		var appIndex i32 = cxoswindow.AppIndexByNameFof(windowState, argumentText)

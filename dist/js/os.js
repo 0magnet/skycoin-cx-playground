@@ -23,9 +23,31 @@ async function fetchJSON(url) {
     return r.json();
 }
 
+// filesRestore turns on the store in IndexedDB, so what the user writes under
+// /home/cx is there after a reload. The program and the list of dmsg servers
+// come new with each visit.
+async function filesRestore() {
+    const excluded = ["/bin", "/dev", "/tmp", "/home/cx/deepline", dmsgBridge.listPath];
+    try {
+        await jsfs.persist.enable("cx-os", {
+            exclude: (path) => excluded.some((e) => path === e || path.startsWith(e + "/")),
+        });
+    } catch (e) {
+        console.warn("DEEPLINE cannot keep files, they are lost on a reload: " + e);
+    }
+}
+
+function fileExists(path) {
+    try {
+        return jsfs.readFile(path) !== null;
+    } catch {
+        return false;
+    }
+}
+
 // filesCopy writes the program to /home/cx/deepline, its packages to src/ in
 // there, where cx resolves imports, and the files under
-// home/ of the example to /home/cx.
+// home/ of the example to /home/cx, unless the user has a file of that name.
 async function filesCopy() {
     const [sources, assets] = await Promise.all([
         fetchJSON("examples/cxos/index.json"), fetchJSON("examples/cxos/assets.json")]);
@@ -42,8 +64,11 @@ async function filesCopy() {
         }
     }));
     await Promise.all(assets.filter((a) => a.startsWith("home/")).map(async (name) => {
-        const bytes = new Uint8Array(await (await fetch("examples/cxos/" + name)).arrayBuffer());
         const target = "/home/cx/" + name.slice("home/".length);
+        if (fileExists(target)) {
+            return;
+        }
+        const bytes = new Uint8Array(await (await fetch("examples/cxos/" + name)).arrayBuffer());
         jsfs.mkdirp(target.split("/").slice(0, -1).join("/"));
         jsfs.writeFile(target, bytes);
     }));
@@ -51,6 +76,7 @@ async function filesCopy() {
 }
 
 async function boot() {
+    await filesRestore();
     const paths = await filesCopy();
     const canvas = $("cxfx-canvas");
     canvas.style.width = width + "px";
