@@ -1,0 +1,14 @@
+# The menu entries that save a folder as a zip file and load files. The page
+# takes the place of the person in the dialogs of the browser.
+open /desk.html
+wait-eval window.cxdeskReady === true
+eval window.prompt = () => "/home/user/demo"
+eval HTMLAnchorElement.prototype.click = function () { window.savedName = this.download; fetch(this.href).then((r) => r.blob()).then((b) => { window.savedZip = b; }); }
+eval HTMLInputElement.prototype.click = function () { const list = new DataTransfer(); window.filesToPick.forEach((f) => list.items.add(f)); this.files = list.files; this.dispatchEvent(new Event("change")); }
+eval __cxdeskOpen("project-save")
+wait-eval window.savedZip && window.savedZip.size > 0
+eval-save name window.savedName
+shell remove /home/user cp demo/echo.cx /tmp/echo-before.cx && rm -rf demo
+eval window.filesToPick = [new File([window.savedZip], window.savedName), new File(["picked\n"], "picked.txt")]; __cxdeskOpen("project-load")
+wait-eval (() => { try { return jsfs.readFile("/home/user/picked.txt") !== null; } catch (e) { return false; } })()
+shell loaded /home/user cat picked.txt && [ "$(cat demo/echo.cx)" = "$(cat /tmp/echo-before.cx)" ] && cx demo/project
