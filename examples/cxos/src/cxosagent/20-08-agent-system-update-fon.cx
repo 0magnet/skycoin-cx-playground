@@ -1,0 +1,19 @@
+package cxosagent
+
+import "cxostext"
+import "cxoswindow"
+import "sys/string"
+
+// AgentSystemUpdateFon reads the talk 10 times in a second while the window is
+// open.
+func AgentSystemUpdateFon(agentState *AgentState, windowState *cxoswindow.WindowState, tickTimeSeconds f64) {
+	var agentGid cxoswindow.WindowGid = windowState.windowAppGids[cxoswindow.AppIndexAgent]
+	if !agentState.agentProcessAllowed || tickTimeSeconds < agentState.agentNextReadSeconds || !windowState.windowMgn.windowDefs[agentGid.windowIndex].windowOpen {
+		return
+	}
+	agentState.agentNextReadSeconds = tickTimeSeconds + 0.1D
+	var readResult cxostext.FileResult = cxostext.FileReadFof(cxostext.FilePath{filePathText: AgentViewFilePathText})
+	if readResult.fileErrorCode == cxostext.FileErrorCodeNone && !string.EqualityByByteValue(readResult.fileText, agentState.agentViewText) {
+		AgentViewApplyFon(agentState, windowState, readResult.fileText)
+	}
+}

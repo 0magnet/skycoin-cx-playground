@@ -1,0 +1,9 @@
+package cxosagent
+
+// AgentContentTextFof is the talk, one line for each row.
+func AgentContentTextFof(agentState *AgentState) (contentText str) {
+	contentText = agentState.agentBackendText
+	for rowIndex := 0; rowIndex < len(agentState.agentTalkRows); rowIndex++ {
+		contentText = sprintf("%s\n%s", contentText, agentState.agentTalkRows[rowIndex].agentTalkRowText)
+	}
+}

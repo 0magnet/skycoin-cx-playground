@@ -1,0 +1,41 @@
+package cxosagent
+
+import "cxostext"
+import "cxoswindow"
+import "sys/string"
+
+// AgentKeyPressFon edits the task. Enter gives it to the agent, unless one runs.
+func AgentKeyPressFon(agentState *AgentState, windowState *cxoswindow.WindowState, keyCode i32, modifierKeyBits i32) {
+	cxoswindow.WindowAppRedrawRequestFon(windowState, cxoswindow.AppIndexAgent)
+	var inputLength i32 = string.ByteLength(agentState.agentInputText)
+	if modifierKeyBits & cxostext.ModifierKeyBitControl == cxostext.ModifierKeyBitControl {
+		if keyCode == cxostext.KeyCodeLetterU {
+			agentState.agentInputText = ""
+		} else if keyCode == cxostext.KeyCodeLetterC {
+			AgentActionWriteFon(agentState, "stop", "")
+		}
+	} else if keyCode == cxostext.KeyCodeEnter {
+		if !agentState.agentRunning && string.ByteLength(string.TrimSurroundingWhitespace(agentState.agentInputText)) > 0 {
+			AgentActionWriteFon(agentState, "start", agentState.agentInputText)
+			agentState.agentInputText = ""
+		}
+	} else if keyCode == cxostext.KeyCodeArrowUp {
+		if agentState.agentScrolledRowCount < len(agentState.agentTalkRows) {
+			agentState.agentScrolledRowCount = agentState.agentScrolledRowCount + 3
+		}
+	} else if keyCode == cxostext.KeyCodeArrowDown {
+		agentState.agentScrolledRowCount = agentState.agentScrolledRowCount - 3
+		if agentState.agentScrolledRowCount < 0 {
+			agentState.agentScrolledRowCount = 0
+		}
+	} else if keyCode == cxostext.KeyCodeBackspace {
+		if inputLength > 0 {
+			agentState.agentInputText = string.SubstringByByteRange(agentState.agentInputText, 0, inputLength - 1)
+		}
+	} else {
+		var characterCode i32 = cxostext.KeyCharacterFof(keyCode, modifierKeyBits)
+		if characterCode > 0 && inputLength < AgentInputSizeMax {
+			agentState.agentInputText = sprintf("%s%s", agentState.agentInputText, cxostext.CharacterStringFof(characterCode))
+		}
+	}
+}

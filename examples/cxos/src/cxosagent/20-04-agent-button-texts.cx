@@ -1,0 +1,5 @@
+package cxosagent
+
+// The buttons from the left, with the action that each asks the page for.
+var AgentButtonTexts []str = []str{"EXAMPLE", "MODEL", "STOP"}
+var AgentButtonActionNames []str = []str{"example", "model", "stop"}

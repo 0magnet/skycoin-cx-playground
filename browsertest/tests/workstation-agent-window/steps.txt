@@ -1,0 +1,34 @@
+# A visitor opens the agent window, with no key and no backend, and presses
+# Example. A person allows the write and the program.
+open /desk.html
+wait-eval window.cxdeskReady === true
+eval deskControl({operation: "window_close", window: "terminal"})
+eval deskControl({operation: "window_open", application: "agent"})
+eval deskControl({operation: "window_move", window: "agent", x: 440, y: 260})
+wait-eval document.querySelector(".agent-window .agent-example") !== null
+# The window moves for a moment.
+wait 500
+click .agent-window .agent-example
+wait-eval document.querySelector("#agent-permission") !== null
+screenshot ask
+click #agent-permission button[data-answer="yes"]
+wait-eval (document.querySelector("#agent-permission")?.innerText || "").includes("run a program")
+click #agent-permission button[data-answer="yes"]
+wait-eval !agentService.view().running
+wait 300
+eval-save shown document.querySelector(".agent-talk").innerText
+screenshot talk
+# Stop ends a program that never ends.
+eval jsfs.writeFile("/home/user/forever.cx", "package main\n\nfunc main() {\n\tfor true {\n\t}\n}\n"); agentService.start('[[tool desktop {"operation":"program_run","command":"cx forever.cx"}]]'); 0
+wait-eval document.querySelector("#agent-permission") !== null
+click #agent-permission button[data-answer="always"]
+wait 2000
+click .agent-window .agent-stop
+wait-eval !agentService.view().running
+eval-save stopped agentService.view().talk.at(-1).text
+# Typed text without a model gets an honest answer.
+click .agent-window .agent-input
+type hello agent
+key Enter
+wait-eval agentService.view().talk.at(-1).kind === "agent"
+eval-save honest agentService.view().talk.at(-1).text

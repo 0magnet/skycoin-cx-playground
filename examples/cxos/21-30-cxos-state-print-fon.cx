@@ -35,5 +35,6 @@ func CxosStatePrintFon(cxosState *CxosState) {
 		printf("jotter %s\n", cxosState.jotterState.jotterLines[lineIndex].textLineText)
 	}
 	printf("skychat %s peer %s input %s, %d messages\n", cxosskychat.SkychatConnectionTextFof(&cxosState.skychatState), cxosState.skychatState.skychatPeerPublicKeyText, cxosState.skychatState.skychatInputText, cxosState.skychatState.skychatMessageCount)
+	printf("agent input %s\n", cxosState.agentState.agentInputText)
 	printf("sketch color %d, %s\n%s", cxosState.sketchState.sketchSelectedPaletteIndex, cxosState.sketchState.sketchStatusText, cxossketch.SketchPictureTextFof(&cxosState.sketchState))
 }

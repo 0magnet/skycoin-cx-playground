@@ -1,0 +1,8 @@
+contains shown.txt window open terminal
+contains shown.txt file write /home/user/agent-hello.cx
+contains shown.txt Hello from the agent
+contains shown.txt This was an example with fixed steps
+contains stopped.txt Stopped.
+contains honest.txt No model backend is set
+png ask
+png talk

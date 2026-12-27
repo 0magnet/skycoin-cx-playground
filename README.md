@@ -114,6 +114,7 @@ of `cxoswindow`, which runs the commands in its next update.
 | BEVELDESK | a demo of a grey bevelled 1990s style desktop with its own icons, task bar, Open App menu and windows: Jotter, a note pad, Sketch, a paint grid with a SAVE button, and This Machine |
 | ABOUT | what DEEPLINE is and its keys |
 | SKYCHAT | messages to a Skychat user of the skywire network by public key, with receipts |
+| AGENT | the talk with an agent that controls this desktop, see [Agent](#agent) |
 
 Files that TERM or Sketch write under `/home/cx` are kept in IndexedDB and are
 there after a reload. `/home/cx/deepline`, the program itself, comes new with each
@@ -203,8 +204,10 @@ folder and the skycoin-cx-playground-android files.
 | `cxos-replay` | DEEPLINE runs recorded events, also of windows that the agent moved, in a Worker without drawing, twice with the same state at the end, and a file that is no recording ends it with status 1. It needs no graphics card and runs in CI |
 | `cxos-apps` | TRACE links through four relays, BevelDesk opens Jotter from its menu, Sketch paints with a drag, and PULSE shows the frame rate |
 | `cxos-agent-control` | the agent, with recorded steps, opens, moves, reads and closes TERM, writes a file and runs a program after a person allows it, and the key and messages of SKYCHAT stay out of its reach |
+| `cxos-agent-window` | AGENT runs the example with no key and no backend, its buttons stop a program and open the setting |
 | `agent-backend` | the setting refuses an address that is not on this computer, and the agent on both pages gets answers from a local `backendstore serve`, whose key no page has. The key and the model are not real |
 | `workstation-agent-control` | the agent, with recorded steps, opens, moves, reads and closes a terminal, writes a file and runs a program after a person allows it, and paths out of the home folder are refused |
+| `workstation-agent-window` | the agent window runs the example with no key and no backend, and Stop ends a program |
 | `cx-stdin-typed-lines` | lines typed into the input box reach CX `read()` of a running program, in order |
 | `cx-ir-build-and-run` | `cx build` in the browser and on the host, and `cxcorefile` runs both IR files in the browser |
 | `cx-net-tcp-loopback`, `cx-net-udp-loopback` | the TCP and UDP tests of skycoin-cx run live on loopback and from their replay records |
@@ -247,6 +250,7 @@ and starts them.
 | `n005_terminal`, `n006_editor`, `n007_browser` | the windows of these names |
 | `n008_project` | zip files, and folders to and from the computer of the person |
 | `n009_control` | the typed commands of the agent and of the browser tests, which the page sends with `deskControl` |
+| `n010_agent` | the window of the agent |
 
 - `cx`, `cx-core`, `cx-core-image` and `cxcorefile` are programs in `/bin`,
   fetched the first time they run. `cx main.cx lib.cx`, `cx folder`, `cx
@@ -272,7 +276,10 @@ where vnet is, and a net program that never waits there holds the page.
 
 # Agent
 
-An agent can control both desktops, `desk.html` and `os.html`.
+An agent can control both desktops, `desk.html` and `os.html`. In the
+workstation it is the app `agent`, in DEEPLINE the window AGENT. Type a task, or
+press Example, which needs no model and no key. The window shows each thing the
+agent does and what came of it, and Stop ends the task.
 
 The agent can list, open, close, focus and move windows, read the text of a
 window, list, read and write files in the home folder, and run a program. It
@@ -293,8 +300,8 @@ its answer as files that are not kept, below `/tmp/cx-agent` and, for DEEPLINE,
 | `agent-service.js` | starts and stops the agent and keeps the talk |
 | `agent-control.js` | checks each thing the agent asks for and does the file operations |
 | `agent-permission.js` | asks the user |
-| `desk-agent.js` | the commands of the workstation |
-| `os-agent.js` | the commands of DEEPLINE |
+| `agent-window.js`, `desk-agent.js` | the window and the commands of the workstation |
+| `os-agent.js` | the window and the commands of DEEPLINE |
 
 ## A model
 
@@ -304,12 +311,11 @@ tools` in skycoin-cx-agents and start it on your computer:
 
     backendstore serve -memo=false -listen 127.0.0.1:18080 -allow-origin https://skycoin.github.io -upstream https://api.anthropic.com/v1/messages -api-key-file KEYFILE
 
-Then press "Model for the agent" on `desk.html` and enter
-`http://127.0.0.1:18080`. The key stays in KEYFILE on your computer. The page has
-no field for it and never gets it, and it refuses an address that is not on the
-same computer. The browser may ask whether the page may access apps on this
-device, which it must to reach the backend. What the agent reads on the desktop
-goes to the model.
+Then press Model in the agent window and enter `http://127.0.0.1:18080`. The key
+stays in KEYFILE on your computer. The page has no field for it and never gets
+it, and it refuses an address that is not on the same computer. The browser may
+ask whether the page may access apps on this device, which it must to reach the
+backend. What the agent reads on the desktop goes to the model.
 
 # dmsg in the browser
 

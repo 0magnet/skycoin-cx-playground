@@ -1,0 +1,17 @@
+package cxosagent
+
+// AgentState is the state of AGENT, the window of the agent.
+type AgentState struct {
+	// False in a replay, which starts no agent.
+	agentProcessAllowed bool
+	agentNextReadSeconds f64
+	// The file of the page as it was last read.
+	agentViewText str
+	agentRunning bool
+	agentBackendText str
+	agentTalkRows []AgentTalkRow
+	agentInputText str
+	// The rows between the newest row and the bottom of the talk.
+	agentScrolledRowCount i32
+	agentActionNumber i32
+}

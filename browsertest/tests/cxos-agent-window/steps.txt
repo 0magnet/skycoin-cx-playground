@@ -1,0 +1,45 @@
+# A visitor opens AGENT in DEEPLINE, with no key and no backend, and presses
+# EXAMPLE. A person allows the write and the program.
+open /os.html
+wait-eval document.querySelector("#log").textContent.includes("boot ")
+key Enter
+wait 500
+eval window.control = (command) => window.osControl(command).then((text) => { window.answer = text; }, (error) => { window.answer = "Error: " + error.message; })
+# The icon AGENT.
+click-at #cxfx-canvas 64 608
+wait-text #log open agent
+wait 500
+# The button EXAMPLE of the window at 340 230.
+click-at #cxfx-canvas 400 296
+wait-eval document.querySelector("#agent-permission") !== null
+screenshot ask
+click #agent-permission button[data-answer="yes"]
+wait-eval (document.querySelector("#agent-permission")?.innerText || "").includes("run a program")
+click #agent-permission button[data-answer="yes"]
+wait-eval !agentService.view().running
+wait 500
+eval control({operation: "screen_text", window: "agent"})
+eval-save shown window.answer
+screenshot talk
+# A typed task, without a model, gets an honest answer.
+click-at #cxfx-canvas 600 400
+type hello agent
+key Enter
+wait-eval agentService.view().talk.at(-1).text.startsWith("No model backend is set")
+eval-save honest agentService.view().talk.at(-1).text
+# STOP ends a program that never ends.
+eval jsfs.writeFile("/home/cx/forever.cx", "package main\n\nfunc main() {\n\tfor true {\n\t}\n}\n"); agentService.start('[[tool desktop {"operation":"program_run","command":"cx forever.cx"}]]'); 0
+wait-eval document.querySelector("#agent-permission") !== null
+click #agent-permission button[data-answer="yes"]
+wait 2000
+click-at #cxfx-canvas 620 296
+wait-eval !agentService.view().running
+eval-save stopped agentService.view().talk.at(-1).text
+# The button MODEL opens the setting, and the keys typed there stay there.
+click-at #cxfx-canvas 510 296
+wait-eval document.querySelector("#agent-setting input") !== null
+type abc
+eval-save typed document.querySelector("#agent-setting input").value
+key Escape
+wait-eval document.querySelector("#agent-setting") === null
+eval-save log document.querySelector("#log").textContent

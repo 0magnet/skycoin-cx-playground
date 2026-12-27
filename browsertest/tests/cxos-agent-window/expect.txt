@@ -1,0 +1,8 @@
+contains shown.txt program run cx agent-hello.cx
+contains shown.txt This was an example with fixed steps
+contains honest.txt No model backend is set
+contains stopped.txt Stopped.
+contains typed.txt abc
+lacks log.txt error
+png ask
+png talk

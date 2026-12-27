@@ -18,6 +18,7 @@ func controlApplications() []ControlApplication {
 		{ControlApplicationName: "files", ControlAppName: "files", ControlWindowTitle: "files"},
 		{ControlApplicationName: "editor", ControlAppName: "editor-window", ControlWindowTitle: "edit"},
 		{ControlApplicationName: "browser", ControlAppName: "browser", ControlWindowTitle: "netscrape"},
+		{ControlApplicationName: "agent", ControlAppName: "agent", ControlWindowTitle: "agent"},
 	}
 }
 

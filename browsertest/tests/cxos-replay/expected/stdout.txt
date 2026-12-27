@@ -47,6 +47,7 @@ clock 01:47:01 UTC, BevelDesk 01:47, 60 frames per second
 apps menu no entry 2
 bevel menu no bin note no
 window about open no at 300 170
+window agent open no at 340 230
 window this machine open no at 170 150
 window term open yes at 150 64
 window vault 2 open yes at 334 248
@@ -83,6 +84,7 @@ jotter Type here, Enter starts
 jotter a new line.
 jotter Hello from a replay
 skychat Starting the chat program. peer a input , 0 messages
+agent input 
 sketch color 2, saved ~/sketch.txt
 0000000000000000000000000000000000
 0000000000000000000000000000000000

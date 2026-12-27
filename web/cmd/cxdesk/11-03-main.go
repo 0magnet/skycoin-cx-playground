@@ -16,6 +16,7 @@ import (
 	editor "github.com/skycoin/skycoin-cx-playground/web/n006_editor"
 	browser "github.com/skycoin/skycoin-cx-playground/web/n007_browser"
 	project "github.com/skycoin/skycoin-cx-playground/web/n008_project"
+	agent "github.com/skycoin/skycoin-cx-playground/web/n010_agent"
 )
 
 func main() {
@@ -32,6 +33,7 @@ func main() {
 	window.AppRegister(editor.EditorViewerAppMake())
 	window.AppRegister(editor.EditorAppMake(&state.terminalState))
 	window.AppRegister(browser.BrowserAppMake(&state.browserState))
+	window.AppRegister(agent.AgentAppMake())
 	window.AppRegister(project.ProjectSaveAppMake())
 	window.AppRegister(project.ProjectLoadAppMake())
 
