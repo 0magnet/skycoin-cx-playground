@@ -22,7 +22,7 @@ func EditorAppMake(terminalState *terminal.TerminalState) window.App {
 		Height:   520,
 		Open: func(arguments []string) (window.Pane, error) {
 			if len(arguments) == 0 {
-				return nil, errors.New("editor: no file")
+				return nil, errors.New("no file to edit")
 			}
 			return terminal.TerminalCommandPaneMake(terminalState, "edit "+shell.WordQuote(arguments[0])+"; exit", window.ElementWindowClose), nil
 		},

@@ -20,21 +20,21 @@ func projectLoadAppletRun(call *shell.AppletCall) int {
 	}
 	picked := page.FilePickerOpen(folder)
 	call.AppletOutputPrint("pick a zip file, some files or a folder... (Ctrl+C to cancel)\n")
-	var files []page.PickedFile
+	var pick page.FilePick
 	select {
-	case files = <-picked:
+	case pick = <-picked:
 	case <-call.AppletCancelled():
 		return 130
 	}
-	if len(files) == 0 {
+	if len(pick.PickedFiles) == 0 && len(pick.UnreadFiles) == 0 {
 		call.AppletErrorPrint("project-load: nothing picked\n")
 		return 1
 	}
-	count, err := pickedFilesStore(call.AppletFileSystem(), files, directory)
-	if err != nil {
-		call.AppletErrorPrint("project-load: %v\n", err)
+	count, failure := pickedFilesStore("project-load", call.AppletFileSystem(), pick, directory)
+	call.AppletOutputPrint("%d files into %s\n", count, directory)
+	if failure != nil {
+		call.AppletErrorPrint("%v\n", failure)
 		return 1
 	}
-	call.AppletOutputPrint("%d files into %s\n", count, directory)
 	return 0
 }

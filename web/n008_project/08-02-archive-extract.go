@@ -11,14 +11,16 @@ import (
 	filesystem "github.com/skycoin/skycoin-cx-playground/web/n002_filesystem"
 )
 
-// archiveExtract writes the files of a zip archive under directory and
-// returns their number.
-func archiveExtract(fileSystem filesystem.FileSystem, content []byte, directory string) (int, error) {
+// archiveExtract writes the files of a zip archive under directory. It
+// returns their number and the name of each file it could not write, with
+// the reason. The error says that content is no zip archive.
+func archiveExtract(fileSystem filesystem.FileSystem, content []byte, directory string) (int, []string, error) {
 	archive, err := zip.NewReader(bytes.NewReader(content), int64(len(content)))
 	if err != nil {
-		return 0, err
+		return 0, nil, err
 	}
 	count := 0
+	var leftFiles []string
 	for _, member := range archive.File {
 		name := path.Clean("/" + member.Name)
 		if name == "/" {
@@ -27,27 +29,28 @@ func archiveExtract(fileSystem filesystem.FileSystem, content []byte, directory 
 		target := path.Join(directory, name)
 		if member.FileInfo().IsDir() {
 			if err := fileSystem.MkdirAll(target, 0o755); err != nil {
-				return count, err
+				leftFiles = append(leftFiles, member.Name+": "+err.Error())
 			}
 			continue
-		}
-		reader, err := member.Open()
-		if err != nil {
-			return count, err
-		}
-		body, err := io.ReadAll(reader)
-		reader.Close() //nolint:errcheck // read only
-		if err != nil {
-			return count, err
 		}
 		mode := member.Mode().Perm()
 		if mode == 0 {
 			mode = 0o644
 		}
-		if err := filesystem.FileWrite(fileSystem, target, body, mode); err != nil {
-			return count, err
+		var body []byte
+		reader, err := member.Open()
+		if err == nil {
+			body, err = io.ReadAll(reader)
+			reader.Close() //nolint:errcheck // read only
+		}
+		if err == nil {
+			err = filesystem.FileWrite(fileSystem, target, body, mode)
+		}
+		if err != nil {
+			leftFiles = append(leftFiles, member.Name+": "+err.Error())
+			continue
 		}
 		count++
 	}
-	return count, nil
+	return count, leftFiles, nil
 }

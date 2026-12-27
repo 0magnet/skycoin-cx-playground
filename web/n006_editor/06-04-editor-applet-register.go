@@ -12,8 +12,8 @@ func EditorAppletRegister() {
 			call.AppletErrorPrint("usage: open FILE\n")
 			return 2
 		}
-		if err := editorFileOpen(call.AppletPathResolve(call.AppletArguments[0])); err != nil {
-			call.AppletErrorPrint("open: %v\n", err)
+		if failure := editorFileOpen(call.AppletPathResolve(call.AppletArguments[0])); failure != nil {
+			call.AppletErrorPrint("%v\n", failure)
 			return 1
 		}
 		return 0

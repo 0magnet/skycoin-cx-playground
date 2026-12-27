@@ -21,14 +21,13 @@ func ProjectLoadAppMake() window.App {
 		Run: func([]string) error {
 			picked := page.FilePickerOpen(false)
 			go func() {
-				files := <-picked
-				if len(files) == 0 {
+				pick := <-picked
+				if len(pick.PickedFiles) == 0 && len(pick.UnreadFiles) == 0 {
 					return
 				}
-				count, err := pickedFilesStore(filesystem.FileSystemOpen(), files, shell.HomeDirectory)
-				if err != nil {
-					page.AlertShow("load project: " + err.Error())
-					return
+				count, failure := pickedFilesStore("load project", filesystem.FileSystemOpen(), pick, shell.HomeDirectory)
+				if failure != nil {
+					page.FailureShow(failure)
 				}
 				page.ConsoleLinePrint(fmt.Sprintf("load project: %d files into %s", count, shell.HomeDirectory))
 			}()

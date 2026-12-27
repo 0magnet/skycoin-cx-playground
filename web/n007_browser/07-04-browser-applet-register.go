@@ -20,8 +20,8 @@ func BrowserAppletRegister() {
 				startAddress = "http://" + startAddress
 			}
 		}
-		if err := window.AppOpen("browser", window.Placement{Title: "netscrape " + startAddress}, startAddress); err != nil {
-			call.AppletErrorPrint("browse: %v\n", err)
+		if failure := window.AppOpen("browser", window.Placement{Title: "netscrape " + startAddress}, startAddress); failure != nil {
+			call.AppletErrorPrint("%v\n", failure)
 			return 1
 		}
 		return 0

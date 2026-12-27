@@ -24,8 +24,8 @@ func ProjectSaveAppMake() window.App {
 				if directory == "" {
 					return
 				}
-				if _, _, err := folderDownload(filesystem.FileSystemOpen(), directory); err != nil {
-					page.AlertShow("save project: " + err.Error())
+				if _, _, failure := folderDownload("save project", filesystem.FileSystemOpen(), directory); failure != nil {
+					page.FailureShow(failure)
 				}
 			}()
 			return nil

@@ -35,11 +35,11 @@ func main() {
 	window.AppRegister(project.ProjectSaveAppMake())
 	window.AppRegister(project.ProjectLoadAppMake())
 
-	if err := window.AppOpen("files", window.Placement{X: 20, Y: 20, Width: 360, Height: 420}); err != nil {
-		page.ConsoleErrorPrint(err)
+	if failure := window.AppOpen("files", window.Placement{X: 20, Y: 20, Width: 360, Height: 420}); failure != nil {
+		page.FailureShow(failure)
 	}
-	if err := window.AppOpen("shell", window.Placement{X: 400, Y: 20}); err != nil {
-		page.ConsoleErrorPrint(err)
+	if failure := window.AppOpen("shell", window.Placement{X: 400, Y: 20}); failure != nil {
+		page.FailureShow(failure)
 		return
 	}
 

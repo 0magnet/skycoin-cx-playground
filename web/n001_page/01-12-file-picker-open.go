@@ -6,9 +6,9 @@ import "syscall/js"
 
 // FilePickerOpen shows the browser's file picker. It must run while the
 // page still has the click or key that asked for it. The files arrive on
-// the returned channel, nil when the person cancels.
-func FilePickerOpen(folder bool) <-chan []PickedFile {
-	picked := make(chan []PickedFile, 1)
+// the returned channel, none when the person cancels.
+func FilePickerOpen(folder bool) <-chan FilePick {
+	picked := make(chan FilePick, 1)
 	input := js.Global().Get("document").Call("createElement", "input")
 	input.Set("type", "file")
 	if folder {
@@ -25,29 +25,30 @@ func FilePickerOpen(folder bool) <-chan []PickedFile {
 		list := input.Get("files")
 		go func() {
 			defer release()
-			var result []PickedFile
+			var pick FilePick
 			for i := 0; i < list.Get("length").Int(); i++ {
 				file := list.Index(i)
+				name := file.Get("name").String()
+				if relative := file.Get("webkitRelativePath"); relative.Type() == js.TypeString && relative.String() != "" {
+					name = relative.String()
+				}
 				buffer, err := promiseAwait(file.Call("arrayBuffer"))
 				if err != nil {
+					pick.UnreadFiles = append(pick.UnreadFiles, name+": "+err.Error())
 					continue
 				}
 				bytesView := js.Global().Get("Uint8Array").New(buffer)
 				content := make([]byte, bytesView.Get("length").Int())
 				js.CopyBytesToGo(content, bytesView)
-				name := file.Get("name").String()
-				if relative := file.Get("webkitRelativePath"); relative.Type() == js.TypeString && relative.String() != "" {
-					name = relative.String()
-				}
-				result = append(result, PickedFile{Name: name, Content: content})
+				pick.PickedFiles = append(pick.PickedFiles, PickedFile{Name: name, Content: content})
 			}
-			picked <- result
+			picked <- pick
 		}()
 		return nil
 	})
 	onCancel = js.FuncOf(func(js.Value, []js.Value) any {
 		release()
-		picked <- nil
+		picked <- FilePick{}
 		return nil
 	})
 	input.Set("onchange", onChange)

@@ -201,6 +201,7 @@ folder and the skycoin-cx-playground-android files.
 | `codingbench-<agent>-<task>` | the scripted-stub tape of each codingbench task replays with `++apply=1`, and `codingbench -mode judge` accepts the files |
 | `workstation-desk` | the workstation runs cx from websh: several files and packages, a pipe, exit codes, file IO, an image, zip and unzip, and a CX HTTP server that a CX client, the page and the netscrape window reach over vnet |
 | `workstation-editors` | two editor windows open at the same time each close when their own editor quits |
+| `workstation-errors` | errors of the menu show in a box on the desktop, and a load names the files that were not loaded and loads the others |
 | `workstation-native-compare` | programs of skycoin-cx tests/functional/ give the same output, errors and exit status in the workstation shell as the native cx |
 | `workstation-project` | the menu entries download a folder as a zip file and load it back with a second file |
 | `workstation-worker-interrupt-stdin` | cx runs in a Worker: an endless loop leaves the page working and Ctrl+C stops it with status 130, and lines typed in the terminal reach `read()` until Ctrl+D |
@@ -225,7 +226,7 @@ and starts them.
 
 | Package | Holds |
 | --- | --- |
-| `n001_page` | every call to the JavaScript of the page |
+| `n001_page` | every call to the JavaScript of the page, and `Failure`, the error of every operation, with `FailureShow`, which shows it on the desktop |
 | `n002_filesystem` | the file functions, on afero |
 | `n003_shell` | the shell and its commands, on websh |
 | `n004_window` | the desk and its windows, on desk and winbox |
