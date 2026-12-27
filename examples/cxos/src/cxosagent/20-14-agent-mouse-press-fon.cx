@@ -1,0 +1,15 @@
+package cxosagent
+
+import "cxoswindow"
+
+func AgentMousePressFon(agentState *AgentState, contentX i32, contentY i32) {
+	global AgentButtonActionNames
+	var windowY i32 = contentY + cxoswindow.WindowTitleBarHeight
+	if contentX < AgentContentLeft || windowY < AgentButtonTop || windowY >= AgentButtonTop + AgentButtonHeight {
+		return
+	}
+	var buttonIndex i32 = (contentX - AgentContentLeft) / AgentButtonSpacing
+	if buttonIndex < len(AgentButtonActionNames) && (contentX - AgentContentLeft) % AgentButtonSpacing < AgentButtonWidth {
+		AgentActionWriteFon(agentState, AgentButtonActionNames[buttonIndex], "")
+	}
+}

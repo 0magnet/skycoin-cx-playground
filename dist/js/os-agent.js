@@ -104,4 +104,56 @@
     agentService.desktopSet(desktop);
     // The browser tests use the same commands.
     globalThis.osControl = windowControl;
+
+    // The window AGENT of DEEPLINE shows the talk, see src/cxosagent.
+    const viewPath = linkFolder + "/view.txt";
+    const actionPath = linkFolder + "/action.txt";
+    const viewLineCountMax = 200;
+    const actionMillisecondsBetween = 100;
+
+    // viewWrite writes the end of the talk. The font of DEEPLINE has only the
+    // ASCII characters.
+    function viewWrite() {
+        const view = agentService.view();
+        const lines = view.talk.flatMap(({kind, text}) => {
+            const shown = kind === "user" ? "> " + text : kind === "tool" ? "- " + text : text;
+            return shown.trimEnd().split("\n").map((line) => kind + " " + line);
+        });
+        if (lines.length === 0) {
+            lines.push("note The agent can open, move and close windows, read and write your files here and run CX programs. It asks before it writes a file or runs a program.",
+                "note ", "note Press EXAMPLE to see it work without a model.");
+        }
+        jsfs.mkdirp(linkFolder);
+        jsfs.writeFile(viewPath, ["running " + (view.running ? "yes" : "no"),
+            "backend " + (view.backend === "" ? "stand-in model, fixed steps only" : "model at " + view.backend),
+            ...lines.slice(-viewLineCountMax)].join("\n").replace(/[^\x20-\x7e\n]/gu, "?") + "\n");
+    }
+
+    // actionRead does what the user asked for in the window AGENT.
+    let actionNumber = 0;
+    function actionRead() {
+        const [number, action, task, end] = fileText(actionPath).split("\n");
+        if (end !== "end" || number === "number " + actionNumber) {
+            return;
+        }
+        actionNumber = Number(number.slice("number ".length));
+        switch (action) {
+        case "action start":
+            agentService.start(task.slice("task ".length));
+            break;
+        case "action example":
+            agentService.exampleStart();
+            break;
+        case "action model":
+            agentSettingForm.open(viewWrite);
+            break;
+        case "action stop":
+            agentService.stop();
+            break;
+        }
+    }
+
+    agentService.changeListen(viewWrite);
+    viewWrite();
+    setInterval(actionRead, actionMillisecondsBetween);
 })();

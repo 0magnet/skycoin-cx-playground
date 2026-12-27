@@ -6,6 +6,7 @@ import "cxosvault"
 import "cxostrace"
 import "cxosjotter"
 import "cxosskychat"
+import "cxosagent"
 
 // AppKeyPressFon gives a key to the app of a window, or to the focused window
 // inside BevelDesk.
@@ -20,6 +21,8 @@ func AppKeyPressFon(cxosState *CxosState, windowGid cxoswindow.WindowGid, keyCod
 		cxostrace.TraceKeyPressFon(&cxosState.traceState, windowState, cxosState.tickTimeSeconds, keyCode)
 	} else if appIndex == cxoswindow.AppIndexSkychat {
 		cxosskychat.SkychatKeyPressFon(&cxosState.skychatState, windowState, keyCode, modifierKeyBits)
+	} else if appIndex == cxoswindow.AppIndexAgent {
+		cxosagent.AgentKeyPressFon(&cxosState.agentState, windowState, keyCode, modifierKeyBits)
 	} else if appIndex == cxoswindow.AppIndexBevelDesk {
 		var innerGid cxoswindow.WindowGid = cxoswindow.WindowFocusedGidFof(windowState, cxoswindow.DeskCodeBevelDesk)
 		if cxoswindow.WindowGidEqualFof(innerGid, windowState.windowAppGids[cxoswindow.AppIndexJotter]) {

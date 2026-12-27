@@ -1,0 +1,17 @@
+package cxosagent
+
+import "cxostext"
+
+// AgentActionWriteFon asks the page for an action. taskText is the task of the
+// action start.
+func AgentActionWriteFon(agentState *AgentState, actionName str, taskText str) {
+	if !agentState.agentProcessAllowed {
+		return
+	}
+	agentState.agentActionNumber++
+	agentState.agentScrolledRowCount = 0
+	var writeResult cxostext.FileResult = cxostext.FileWriteFon(cxostext.FilePath{filePathText: AgentActionFilePathText}, sprintf("number %d\naction %s\ntask %s\nend\n", agentState.agentActionNumber, actionName, taskText))
+	if writeResult.fileErrorCode != cxostext.FileErrorCodeNone {
+		cxostext.PageLogLinePrintFon(sprintf("agent error: %s", writeResult.fileErrorText))
+	}
+}

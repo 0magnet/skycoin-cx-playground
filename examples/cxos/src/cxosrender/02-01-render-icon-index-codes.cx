@@ -9,4 +9,5 @@ const RenderIconIndexTrace = 3
 const RenderIconIndexBevelDesk = 4
 const RenderIconIndexAbout = 5
 const RenderIconIndexSkychat = 6
-const RenderIconIndexRelay = 7
+const RenderIconIndexAgent = 7
+const RenderIconIndexRelay = 8

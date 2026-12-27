@@ -12,6 +12,7 @@ import "cxossketch"
 import "cxosthismachine"
 import "cxosbeveldesk"
 import "cxosskychat"
+import "cxosagent"
 
 // AppContentDrawFon draws the content of a window below its title bar. CX has no
 // function values, so main finds each app by its index.
@@ -33,6 +34,8 @@ func AppContentDrawFon(cxosState *CxosState, windowGid cxoswindow.WindowGid) {
 		cxosabout.AboutContentDrawFon(renderState)
 	} else if appIndex == cxoswindow.AppIndexSkychat {
 		cxosskychat.SkychatContentDrawFon(renderState, &cxosState.skychatState, windowState, windowGid)
+	} else if appIndex == cxoswindow.AppIndexAgent {
+		cxosagent.AgentContentDrawFon(renderState, &cxosState.agentState, windowState, windowGid)
 	} else if appIndex == cxoswindow.AppIndexJotter {
 		cxosjotter.JotterContentDrawFon(renderState, &cxosState.jotterState, windowState, windowGid)
 	} else if appIndex == cxoswindow.AppIndexSketch {

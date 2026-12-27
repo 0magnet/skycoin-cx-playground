@@ -4,6 +4,7 @@ import "cxoswindow"
 import "cxosterm"
 import "cxostrace"
 import "cxosskychat"
+import "cxosagent"
 
 // AppAnimationDrawFon draws what moves every frame over the surface of a window.
 func AppAnimationDrawFon(cxosState *CxosState, windowGid cxoswindow.WindowGid) {
@@ -13,6 +14,8 @@ func AppAnimationDrawFon(cxosState *CxosState, windowGid cxoswindow.WindowGid) {
 		cxosterm.TermCursorDrawFon(&cxosState.renderState, &cxosState.termState, windowState, cxosState.tickTimeSeconds, windowGid)
 	} else if appIndex == cxoswindow.AppIndexSkychat {
 		cxosskychat.SkychatCursorDrawFon(&cxosState.renderState, &cxosState.skychatState, windowState, cxosState.tickTimeSeconds, windowGid)
+	} else if appIndex == cxoswindow.AppIndexAgent {
+		cxosagent.AgentCursorDrawFon(&cxosState.renderState, &cxosState.agentState, windowState, cxosState.tickTimeSeconds, windowGid)
 	} else if appIndex == cxoswindow.AppIndexTrace {
 		cxostrace.TraceLinkAnimationDrawFon(&cxosState.renderState, &cxosState.traceState, cxosState.tickTimeSeconds, windowState, windowGid)
 	}
