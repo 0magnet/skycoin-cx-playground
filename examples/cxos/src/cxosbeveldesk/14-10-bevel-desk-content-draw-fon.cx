@@ -12,7 +12,7 @@ func BevelDeskContentDrawFon(renderState *cxosrender.RenderState, bevelDeskState
 	var contentTop i32 = cxoswindow.WindowTitleBarHeight
 	var contentHeight i32 = BevelDeskContentHeightFof(windowState)
 	var windowWidth f32 = i32.f32(appWindow.windowWidth)
-	cxosrender.RenderSurfaceDrawFon(renderState, bevelDeskState.bevelDeskBackgroundSurface, 0, contentTop, 1.0)
+	cxosrender.RenderSurfaceDrawFon(renderState, bevelDeskState.bevelDeskBackgroundSurfaceGid, 0, contentTop, 1.0)
 	if bevelDeskState.bevelDeskBinEmptyNoteShown {
 		cxosrender.RenderColorSetFon(1.0, 1.0, 0.85, 1.0)
 		cxosrender.RenderRectangleWholePixelsFillFon(renderState, 100, contentTop + 270, 190, 24)
@@ -23,7 +23,7 @@ func BevelDeskContentDrawFon(renderState *cxosrender.RenderState, bevelDeskState
 	for stackIndex := 0; stackIndex < len(windowState.windowStackAppIndexes); stackIndex++ {
 		var stackAppIndex i32 = windowState.windowStackAppIndexes[stackIndex]
 		if windowState.windows[stackAppIndex].windowOpen && windowState.windows[stackAppIndex].windowDeskCode == cxoswindow.DeskCodeBevelDesk {
-			cxosrender.RenderSurfaceDrawFon(renderState, windowState.windows[stackAppIndex].windowSurface, windowState.windows[stackAppIndex].windowPositionX, contentTop + windowState.windows[stackAppIndex].windowPositionY, 1.0)
+			cxosrender.RenderSurfaceDrawFon(renderState, windowState.windows[stackAppIndex].windowSurfaceGid, windowState.windows[stackAppIndex].windowPositionX, contentTop + windowState.windows[stackAppIndex].windowPositionY, 1.0)
 		}
 	}
 	// The task bar.

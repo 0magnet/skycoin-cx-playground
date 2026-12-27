@@ -1,0 +1,10 @@
+package cxosrender
+
+// RenderSurfaceDef is a texture that a window or layer draws into only when it
+// changes. The identifiers of OpenGL are 0 until the texture is made.
+type RenderSurfaceDef struct {
+	surfaceFramebufferIdentifier i32
+	surfaceTextureIdentifier i32
+	surfaceWidth i32
+	surfaceHeight i32
+}

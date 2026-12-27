@@ -1,0 +1,7 @@
+package cxosrender
+
+func RenderSurfaceDeleteFon(renderState *RenderState, surfaceGid RenderSurfaceGid) {
+	RenderSurfaceLiveCheckFof(renderState, surfaceGid)
+	renderState.renderSurfaceMgn.renderSurfaceLive[surfaceGid.renderSurfaceIndex] = false
+	renderState.renderSurfaceMgn.renderSurfacesChanged = true
+}

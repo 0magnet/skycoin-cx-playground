@@ -4,7 +4,7 @@ import "cxosrender"
 
 // WindowSystemInitFon places the windows for a screen of the given size and
 // makes their surfaces.
-func WindowSystemInitFon(windowState *WindowState, screenWidth i32, screenHeight i32) {
+func WindowSystemInitFon(renderState *cxosrender.RenderState, windowState *WindowState, screenWidth i32, screenHeight i32) {
 	var layoutOffsetX i32 = (screenWidth - 1024) / 2
 	var layoutOffsetY i32 = (screenHeight - 768) / 2
 	if layoutOffsetX < 0 {
@@ -23,7 +23,7 @@ func WindowSystemInitFon(windowState *WindowState, screenWidth i32, screenHeight
 	WindowCreateFon(windowState, AppIndexSketch, DeskCodeBevelDesk, "sketch", "Sketch", 230, 96, 360, 276)
 	WindowCreateFon(windowState, AppIndexThisMachine, DeskCodeBevelDesk, "this machine", "This Machine", 170, 150, 348, 188)
 	for windowIndex := 0; windowIndex < len(windowState.windows); windowIndex++ {
-		windowState.windows[windowIndex].windowSurface = cxosrender.RenderSurfaceCreateFon(windowState.windows[windowIndex].windowWidth, windowState.windows[windowIndex].windowHeight)
+		windowState.windows[windowIndex].windowSurfaceGid = cxosrender.RenderSurfaceCreateFon(renderState, windowState.windows[windowIndex].windowWidth, windowState.windows[windowIndex].windowHeight)
 	}
 	windowState.windowDragAppIndex = -1
 }

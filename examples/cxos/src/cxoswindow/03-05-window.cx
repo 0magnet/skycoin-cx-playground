@@ -15,5 +15,5 @@ type Window struct {
 	// windowOpenCount grows when the window opens, so that its app sees it.
 	windowOpenCount i32
 	windowRedrawNeeded bool
-	windowSurface cxosrender.RenderSurface
+	windowSurfaceGid cxosrender.RenderSurfaceGid
 }

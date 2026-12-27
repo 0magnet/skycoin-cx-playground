@@ -3,11 +3,10 @@ package cxosdesktop
 import "cxosrender"
 import "cxoswindow"
 
-func DesktopSystemInitFon(desktopState *DesktopState, screenWidth i32, screenHeight i32) {
-	global DesktopLaunchMenuEntryTexts
-	desktopState.desktopBackgroundSurface = cxosrender.RenderSurfaceCreateFon(screenWidth, screenHeight)
-	desktopState.desktopTaskBarSurface = cxosrender.RenderSurfaceCreateFon(screenWidth, cxoswindow.DeskDeeplineTaskBarHeight)
-	desktopState.desktopLaunchMenuSurface = cxosrender.RenderSurfaceCreateFon(DesktopLaunchMenuWidth, 30 + len(DesktopLaunchMenuEntryTexts) * DesktopLaunchMenuEntryHeight)
+func DesktopSystemInitFon(renderState *cxosrender.RenderState, desktopState *DesktopState, screenWidth i32, screenHeight i32) {
+	desktopState.desktopBackgroundSurfaceGid = cxosrender.RenderSurfaceCreateFon(renderState, screenWidth, screenHeight)
+	desktopState.desktopTaskBarSurfaceGid = cxosrender.RenderSurfaceCreateFon(renderState, screenWidth, cxoswindow.DeskDeeplineTaskBarHeight)
+	desktopState.desktopLaunchMenuSurfaceGid = cxosrender.RenderSurfaceCreateFon(renderState, DesktopLaunchMenuWidth, DesktopLaunchMenuHeight)
 	desktopState.desktopBackgroundRedrawNeeded = true
 	desktopState.desktopTaskBarWindowStackChangeCount = -1
 	desktopState.desktopLaunchMenuRedrawNeeded = true

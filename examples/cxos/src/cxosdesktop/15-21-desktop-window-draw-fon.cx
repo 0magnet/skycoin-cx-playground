@@ -18,7 +18,7 @@ func DesktopWindowDrawFon(renderState *cxosrender.RenderState, appWindow cxoswin
 		cxosrender.RenderColorSetFon(0.2, 0.75, 1.0, 0.22)
 		cxosrender.RenderRectangleOutlineDrawFon(renderState, windowLeft - 3.0, windowTop - 3.0, windowWidth + 6.0, windowHeight + 6.0, 2.0)
 	}
-	cxosrender.RenderSurfaceDrawFon(renderState, appWindow.windowSurface, appWindow.windowPositionX, appWindow.windowPositionY, 1.0)
+	cxosrender.RenderSurfaceDrawFon(renderState, appWindow.windowSurfaceGid, appWindow.windowPositionX, appWindow.windowPositionY, 1.0)
 	if focused {
 		cxosrender.RenderColorSetFon(0.35, 0.9, 1.0, 0.9)
 		cxosrender.RenderRectangleOutlineDrawFon(renderState, windowLeft, windowTop, windowWidth, windowHeight, 1.0)

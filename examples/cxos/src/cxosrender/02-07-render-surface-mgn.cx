@@ -1,0 +1,11 @@
+package cxosrender
+
+// RenderSurfaceMgn holds all surfaces. A generation grows when its place is
+// used again, so an old RenderSurfaceGid does not match.
+type RenderSurfaceMgn struct {
+	renderSurfaceDefs [48]RenderSurfaceDef
+	renderSurfaceGenerations [48]i32
+	renderSurfaceLive [48]bool
+	// True until RenderSurfaceTexturesUpdateFon follows a change.
+	renderSurfacesChanged bool
+}

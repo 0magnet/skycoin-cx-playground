@@ -1,6 +1,7 @@
 package cxosrender
 
 type RenderState struct {
+	renderSurfaceMgn RenderSurfaceMgn
 	renderAtlasTextureIdentifier i32
 	renderScanlineTextureIdentifier i32
 	renderGlyphTextureU [96]f32

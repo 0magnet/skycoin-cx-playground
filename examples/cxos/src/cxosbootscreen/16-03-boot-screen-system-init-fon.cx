@@ -2,8 +2,8 @@ package cxosbootscreen
 
 import "cxosrender"
 
-func BootScreenSystemInitFon(bootScreenState *BootScreenState, screenWidth i32, screenHeight i32) {
+func BootScreenSystemInitFon(renderState *cxosrender.RenderState, bootScreenState *BootScreenState, screenWidth i32, screenHeight i32) {
 	bootScreenState.bootScreenActive = true
 	bootScreenState.bootScreenShownLineCount = -1
-	bootScreenState.bootScreenSurface = cxosrender.RenderSurfaceCreateFon(screenWidth, screenHeight)
+	bootScreenState.bootScreenSurfaceGid = cxosrender.RenderSurfaceCreateFon(renderState, screenWidth, screenHeight)
 }

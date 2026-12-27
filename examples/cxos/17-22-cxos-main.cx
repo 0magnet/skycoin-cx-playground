@@ -35,15 +35,17 @@ func main() {
 	cxosState.screenState.screenHeight = screenHeight
 	cxosState.screenState.screenGlfwWindowIdentifier = glfwWindowIdentifier
 	cxosrender.RenderSystemInitFon(&cxosState.renderState)
-	cxosbootscreen.BootScreenSystemInitFon(&cxosState.bootScreenState, screenWidth, screenHeight)
-	cxoswindow.WindowSystemInitFon(&cxosState.windowState, screenWidth, screenHeight)
-	cxosdesktop.DesktopSystemInitFon(&cxosState.desktopState, screenWidth, screenHeight)
+	cxosbootscreen.BootScreenSystemInitFon(&cxosState.renderState, &cxosState.bootScreenState, screenWidth, screenHeight)
+	cxoswindow.WindowSystemInitFon(&cxosState.renderState, &cxosState.windowState, screenWidth, screenHeight)
+	cxosdesktop.DesktopSystemInitFon(&cxosState.renderState, &cxosState.desktopState, screenWidth, screenHeight)
 	cxosterm.TermSystemInitFon(&cxosState.termState, &cxosState.windowState)
 	cxospulse.PulseSystemInitFon(&cxosState.pulseState)
 	cxostrace.TraceSystemInitFon(&cxosState.traceState)
 	cxosbeveldesk.BevelDeskSystemInitFon(&cxosState.renderState, &cxosState.bevelDeskState, &cxosState.windowState)
 	cxosjotter.JotterSystemInitFon(&cxosState.jotterState)
 	cxossketch.SketchSystemInitFon(&cxosState.sketchState)
+	cxosrender.RenderSurfaceTexturesUpdateFon(&cxosState.renderState)
+	cxosbeveldesk.BevelDeskBackgroundSurfaceRedrawFon(&cxosState.renderState, &cxosState.bevelDeskState, &cxosState.windowState)
 	glfw.SetKeyCallback(glfwWindowIdentifier, InputKeyEventReceiveFon)
 	glfw.SetMouseButtonCallback(glfwWindowIdentifier, InputMouseButtonEventReceiveFon)
 	glfw.SetCursorPosCallback(glfwWindowIdentifier, InputMousePositionEventReceiveFon)
@@ -55,6 +57,7 @@ func main() {
 		cxosState.tickUnixSeconds = time.UnixMilli() / 1000L
 		glfw.PollEvents()
 		CxosTickUpdateFon(cxosState)
+		cxosrender.RenderSurfaceTexturesUpdateFon(&cxosState.renderState)
 		if cxosState.bootScreenState.bootScreenActive {
 			cxosbootscreen.BootScreenFrameDrawFon(&cxosState.renderState, &cxosState.bootScreenState, &cxosState.screenState, cxosState.tickTimeSeconds)
 		} else {
@@ -65,9 +68,6 @@ func main() {
 	}
 	cxosbeveldesk.BevelDeskSystemTeardownFon(&cxosState.bevelDeskState)
 	cxostrace.TraceSystemTeardownFon(&cxosState.traceState)
-	cxosdesktop.DesktopSystemTeardownFon(&cxosState.desktopState)
-	cxoswindow.WindowSystemTeardownFon(&cxosState.windowState)
-	cxosbootscreen.BootScreenSystemTeardownFon(&cxosState.bootScreenState)
 	cxosrender.RenderSystemTeardownFon(&cxosState.renderState)
 	cxostext.PageLogLinePrintFon("desktop halt")
 }

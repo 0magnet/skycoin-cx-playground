@@ -5,7 +5,7 @@ import "sys/string"
 
 func BootScreenSurfaceRedrawFon(renderState *cxosrender.RenderState, bootScreenState *BootScreenState, screenState *cxosrender.ScreenState) {
 	global BootScreenLineTexts
-	cxosrender.RenderSurfaceTargetBeginFon(renderState, bootScreenState.bootScreenSurface)
+	cxosrender.RenderSurfaceTargetBeginFon(renderState, bootScreenState.bootScreenSurfaceGid)
 	var screenWidth f32 = i32.f32(screenState.screenWidth)
 	var screenHeight f32 = i32.f32(screenState.screenHeight)
 	cxosrender.RenderRectangleVerticalGradientFillFon(renderState, 0.0, 0.0, screenWidth, screenHeight, 0.0, 0.02, 0.05, 1.0, 0.0, 0.05, 0.1, 1.0)

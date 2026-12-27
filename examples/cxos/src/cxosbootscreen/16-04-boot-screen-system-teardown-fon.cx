@@ -1,7 +1,0 @@
-package cxosbootscreen
-
-import "cxosrender"
-
-func BootScreenSystemTeardownFon(bootScreenState *BootScreenState) {
-	cxosrender.RenderSurfaceDeleteFon(bootScreenState.bootScreenSurface)
-}

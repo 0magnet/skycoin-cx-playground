@@ -10,7 +10,7 @@ func AppWindowSurfaceRedrawFon(cxosState *CxosState, appIndex i32) {
 	var renderState *cxosrender.RenderState = &cxosState.renderState
 	var windowState *cxoswindow.WindowState = &cxosState.windowState
 	var appWindow cxoswindow.Window = windowState.windows[appIndex]
-	cxosrender.RenderSurfaceTargetBeginFon(renderState, appWindow.windowSurface)
+	cxosrender.RenderSurfaceTargetBeginFon(renderState, appWindow.windowSurfaceGid)
 	if appWindow.windowDeskCode == cxoswindow.DeskCodeDeepline {
 		cxoswindow.WindowDecorationDrawFon(renderState, appWindow)
 	} else {

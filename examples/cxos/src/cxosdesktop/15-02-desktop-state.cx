@@ -3,13 +3,13 @@ package cxosdesktop
 import "cxosrender"
 
 type DesktopState struct {
-	desktopBackgroundSurface cxosrender.RenderSurface
+	desktopBackgroundSurfaceGid cxosrender.RenderSurfaceGid
 	desktopBackgroundRedrawNeeded bool
-	desktopTaskBarSurface cxosrender.RenderSurface
+	desktopTaskBarSurfaceGid cxosrender.RenderSurfaceGid
 	// The windowStackChangeCount that the task bar shows.
 	desktopTaskBarWindowStackChangeCount i32
 	desktopTaskBarRedrawNeeded bool
-	desktopLaunchMenuSurface cxosrender.RenderSurface
+	desktopLaunchMenuSurfaceGid cxosrender.RenderSurfaceGid
 	desktopLaunchMenuOpen bool
 	desktopLaunchMenuRedrawNeeded bool
 	desktopLaunchMenuHoverEntryIndex i32

@@ -9,7 +9,7 @@ import "sys/string"
 func DesktopTaskBarSurfaceRedrawFon(renderState *cxosrender.RenderState, desktopState *DesktopState, windowState *cxoswindow.WindowState, screenState *cxosrender.ScreenState) {
 	var screenWidth f32 = i32.f32(screenState.screenWidth)
 	var focusedAppIndex i32 = cxoswindow.WindowFocusedAppIndexFof(windowState, cxoswindow.DeskCodeDeepline)
-	cxosrender.RenderSurfaceTargetBeginFon(renderState, desktopState.desktopTaskBarSurface)
+	cxosrender.RenderSurfaceTargetBeginFon(renderState, desktopState.desktopTaskBarSurfaceGid)
 	cxosrender.RenderRectangleVerticalGradientFillFon(renderState, 0.0, 0.0, screenWidth, 32.0, 0.02, 0.09, 0.17, 0.97, 0.01, 0.03, 0.07, 0.97)
 	cxosrender.RenderColorSetFon(0.2, 0.7, 1.0, 0.8)
 	cxosrender.RenderRectangleFillFon(renderState, 0.0, 0.0, screenWidth, 1.0)

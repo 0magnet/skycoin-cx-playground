@@ -7,7 +7,7 @@ func BootScreenFrameDrawFon(renderState *cxosrender.RenderState, bootScreenState
 		BootScreenSurfaceRedrawFon(renderState, bootScreenState, screenState)
 	}
 	cxosrender.RenderScreenTargetBeginFon(renderState, screenState.screenWidth, screenState.screenHeight)
-	cxosrender.RenderSurfaceDrawFon(renderState, bootScreenState.bootScreenSurface, 0, 0, 1.0)
+	cxosrender.RenderSurfaceDrawFon(renderState, bootScreenState.bootScreenSurfaceGid, 0, 0, 1.0)
 	var screenWidth f32 = i32.f32(screenState.screenWidth)
 	var screenHeight f32 = i32.f32(screenState.screenHeight)
 	cxosrender.RenderColorSetFon(0.1, 0.35, 0.55, 1.0)
