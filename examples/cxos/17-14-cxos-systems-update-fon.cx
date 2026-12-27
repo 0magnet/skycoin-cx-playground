@@ -5,11 +5,10 @@ import "cxosvault"
 import "cxospulse"
 import "cxostrace"
 import "cxosbeveldesk"
+import "cxosdesktop"
 import "cxosbootscreen"
 
-// CxosSystemsUpdateFon updates each system once. It runs in each frame and
-// after each input event, so that an event finds the windows as the one before
-// it left them.
+// CxosSystemsUpdateFon updates each system once, the windows first.
 func CxosSystemsUpdateFon(cxosState *CxosState) {
 	var windowState *cxoswindow.WindowState = &cxosState.windowState
 	cxoswindow.WindowSystemUpdateFon(windowState, &cxosState.screenState)
@@ -21,7 +20,8 @@ func CxosSystemsUpdateFon(cxosState *CxosState) {
 		return
 	}
 	cxosvault.VaultSystemUpdateFon(&cxosState.vaultState, windowState)
-	cxospulse.PulseSystemUpdateFon(&cxosState.pulseState, windowState, cxosState.tickTimeSeconds)
+	cxospulse.PulseSystemUpdateFon(&cxosState.pulseState, &cxosState.frameStatisticsState, windowState, cxosState.tickTimeSeconds)
 	cxostrace.TraceSystemUpdateFon(&cxosState.traceState, windowState, cxosState.tickTimeSeconds)
-	cxosbeveldesk.BevelDeskSystemUpdateFon(&cxosState.renderState, &cxosState.bevelDeskState, windowState)
+	cxosbeveldesk.BevelDeskSystemUpdateFon(&cxosState.bevelDeskState, windowState, cxosState.tickUnixSeconds)
+	cxosdesktop.DesktopSystemUpdateFon(&cxosState.desktopState, windowState, cxosState.tickUnixSeconds)
 }

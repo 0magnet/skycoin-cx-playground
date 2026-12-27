@@ -1,0 +1,15 @@
+package main
+
+import "sys/glfw"
+
+func InputMouseButtonEventReceiveFon(glfwWindowIdentifier i32, mouseButtonCode i32, mouseButtonActionCode i32, modifierKeyBits i32) {
+	global CxosStateGlobal
+	if mouseButtonCode != glfw.MouseButtonLeft {
+		return
+	}
+	var inputEventCode i32 = InputEventCodeMouseRelease
+	if mouseButtonActionCode == glfw.Press {
+		inputEventCode = InputEventCodeMousePress
+	}
+	InputEventAddFon(&CxosStateGlobal.inputState, InputEvent{inputEventCode: inputEventCode, inputEventModifierKeyBits: modifierKeyBits})
+}

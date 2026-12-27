@@ -1,19 +1,15 @@
 package cxosbeveldesk
 
-import "cxosrender"
+import "cxostext"
 import "cxoswindow"
-import "sys/time"
+import "sys/string"
 
-// BevelDeskSystemUpdateFon draws the background when the window opens for the
-// first time, and requests a redraw each minute for the clock.
-func BevelDeskSystemUpdateFon(renderState *cxosrender.RenderState, bevelDeskState *BevelDeskState, windowState *cxoswindow.WindowState) {
-	if windowState.windows[cxoswindow.AppIndexBevelDesk].windowOpen && !bevelDeskState.bevelDeskBackgroundDrawn {
-		BevelDeskBackgroundSurfaceRedrawFon(renderState, bevelDeskState, windowState)
-		bevelDeskState.bevelDeskBackgroundDrawn = true
-	}
-	var clockUnixMinutes i32 = i64.i32(time.UnixMilli() / 60000L)
+// BevelDeskSystemUpdateFon makes the text of the clock when the minute changes.
+func BevelDeskSystemUpdateFon(bevelDeskState *BevelDeskState, windowState *cxoswindow.WindowState, tickUnixSeconds i64) {
+	var clockUnixMinutes i32 = i64.i32(tickUnixSeconds / 60L)
 	if clockUnixMinutes != bevelDeskState.bevelDeskClockUnixMinutes {
 		bevelDeskState.bevelDeskClockUnixMinutes = clockUnixMinutes
+		bevelDeskState.bevelDeskClockText = string.SubstringByByteRange(cxostext.ClockTimeOfDayTextFof(tickUnixSeconds), 0, 5)
 		cxoswindow.WindowRedrawRequestFon(windowState, cxoswindow.AppIndexBevelDesk)
 	}
 }

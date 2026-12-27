@@ -1,0 +1,17 @@
+package cxosdesktop
+
+import "cxostext"
+import "cxoswindow"
+
+// DesktopSystemUpdateFon follows the windows with the task bar, and makes the
+// text of the clock when the second changes.
+func DesktopSystemUpdateFon(desktopState *DesktopState, windowState *cxoswindow.WindowState, tickUnixSeconds i64) {
+	if desktopState.desktopTaskBarWindowStackChangeCount != windowState.windowStackChangeCount {
+		desktopState.desktopTaskBarWindowStackChangeCount = windowState.windowStackChangeCount
+		desktopState.desktopTaskBarRedrawNeeded = true
+	}
+	if desktopState.desktopClockUnixSeconds != tickUnixSeconds {
+		desktopState.desktopClockUnixSeconds = tickUnixSeconds
+		desktopState.desktopClockText = cxostext.ClockTimeOfDayTextFof(tickUnixSeconds)
+	}
+}

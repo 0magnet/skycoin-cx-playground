@@ -1,0 +1,11 @@
+package cxosbootscreen
+
+// BootScreenProgressFractionFof returns how much of the time of the boot screen
+// is over, 1 at its end.
+func BootScreenProgressFractionFof(bootScreenState *BootScreenState, tickTimeSeconds f64) (progressFraction f64) {
+	global BootScreenLineTexts
+	progressFraction = (tickTimeSeconds - bootScreenState.bootScreenStartSeconds) / (0.2D * i32.f64(len(BootScreenLineTexts)) + 0.6D)
+	if progressFraction > 1.0D {
+		progressFraction = 1.0D
+	}
+}

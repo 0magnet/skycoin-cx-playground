@@ -60,5 +60,4 @@ func DesktopBackgroundSurfaceRedrawFon(renderState *cxosrender.RenderState, desk
 	cxosrender.RenderColorSetFon(0.3, 0.6, 0.8, 1.0)
 	cxosrender.RenderTextDrawFon(renderState, "` opens the APPS menu", 150.0, 10.0, 1.0)
 	cxosrender.RenderSurfaceTargetEndFon()
-	desktopState.desktopBackgroundRedrawNeeded = false
 }

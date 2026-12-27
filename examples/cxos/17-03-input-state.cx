@@ -1,0 +1,7 @@
+package main
+
+// InputState holds the events since the last tick, the first one first.
+type InputState struct {
+	inputEvents [256]InputEvent
+	inputEventCount i32
+}

@@ -1,0 +1,14 @@
+package cxosbootscreen
+
+// BootScreenSystemUpdateFon shows the next lines, and returns true when the time
+// of the boot screen is over.
+func BootScreenSystemUpdateFon(bootScreenState *BootScreenState, tickTimeSeconds f64) (finished bool) {
+	global BootScreenLineTexts
+	var shownLineCount i32 = f64.i32((tickTimeSeconds - bootScreenState.bootScreenStartSeconds) / 0.2D)
+	if shownLineCount > len(BootScreenLineTexts) {
+		shownLineCount = len(BootScreenLineTexts)
+	}
+	bootScreenState.bootScreenRedrawNeeded = shownLineCount != bootScreenState.bootScreenShownLineCount
+	bootScreenState.bootScreenShownLineCount = shownLineCount
+	finished = BootScreenProgressFractionFof(bootScreenState, tickTimeSeconds) >= 1.0D
+}

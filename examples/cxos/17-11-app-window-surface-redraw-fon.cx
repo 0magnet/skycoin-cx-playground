@@ -18,5 +18,4 @@ func AppWindowSurfaceRedrawFon(cxosState *CxosState, appIndex i32) {
 	}
 	AppContentDrawFon(cxosState, appIndex, appWindow)
 	cxosrender.RenderSurfaceTargetEndFon()
-	windowState.windows[appIndex].windowRedrawNeeded = false
 }

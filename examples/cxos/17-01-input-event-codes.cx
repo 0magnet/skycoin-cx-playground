@@ -1,0 +1,9 @@
+package main
+
+// What an InputEvent reports. A key that repeats is a KeyPress each time.
+const (
+	InputEventCodeKeyPress = iota
+	InputEventCodeMousePress
+	InputEventCodeMouseRelease
+	InputEventCodeMouseMove
+)

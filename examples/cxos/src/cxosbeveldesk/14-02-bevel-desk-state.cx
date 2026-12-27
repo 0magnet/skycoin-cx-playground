@@ -6,9 +6,9 @@ import "cxosrender"
 // 1990s. Its windows are on DeskCodeBevelDesk, drawn into its own window.
 type BevelDeskState struct {
 	bevelDeskBackgroundSurface cxosrender.RenderSurface
-	bevelDeskBackgroundDrawn bool
 	bevelDeskDitherTextureIdentifier i32
 	bevelDeskLaunchMenuOpen bool
 	bevelDeskClockUnixMinutes i32
+	bevelDeskClockText str
 	bevelDeskBinEmptyNoteShown bool
 }

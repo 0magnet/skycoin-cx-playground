@@ -1,0 +1,10 @@
+package main
+
+import "sys/glfw"
+
+func InputKeyEventReceiveFon(glfwWindowIdentifier i32, keyCode i32, keyScanCode i32, keyActionCode i32, modifierKeyBits i32) {
+	global CxosStateGlobal
+	if keyActionCode != glfw.Release {
+		InputEventAddFon(&CxosStateGlobal.inputState, InputEvent{inputEventCode: InputEventCodeKeyPress, inputEventKeyCode: keyCode, inputEventModifierKeyBits: modifierKeyBits})
+	}
+}

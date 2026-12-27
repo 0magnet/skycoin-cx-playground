@@ -6,5 +6,6 @@ type BootScreenState struct {
 	bootScreenActive bool
 	bootScreenStartSeconds f64
 	bootScreenShownLineCount i32
+	bootScreenRedrawNeeded bool
 	bootScreenSurface cxosrender.RenderSurface
 }

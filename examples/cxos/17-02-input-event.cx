@@ -1,0 +1,11 @@
+package main
+
+// InputEvent is one key press, or one press, release or move of the mouse. X
+// and Y are the point of the screen of a move.
+type InputEvent struct {
+	inputEventCode i32
+	inputEventKeyCode i32
+	inputEventModifierKeyBits i32
+	inputEventX i32
+	inputEventY i32
+}

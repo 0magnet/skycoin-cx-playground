@@ -8,7 +8,7 @@ import "sys/os"
 import "sys/string"
 
 // TermCommandLineRunFon runs a command line.
-func TermCommandLineRunFon(termState *TermState, windowState *cxoswindow.WindowState, frameStatisticsState *cxosrender.FrameStatisticsState, tickTimeSeconds f64, commandLineText str) {
+func TermCommandLineRunFon(termState *TermState, windowState *cxoswindow.WindowState, frameStatisticsState *cxosrender.FrameStatisticsState, tickTimeSeconds f64, tickUnixSeconds i64, commandLineText str) {
 	global cxosrelay.RelayNames, cxosrelay.RelayAddressTexts
 	if string.ByteLength(commandLineText) == 0 {
 		return
@@ -43,7 +43,7 @@ func TermCommandLineRunFon(termState *TermState, windowState *cxoswindow.WindowS
 	} else if string.EqualityByByteValue(commandName, "uname") {
 		TermOutputPrintFon(termState, windowState, "DEEPLINE 1.0 cx wasm32 webgl2", TermLineStyleCodeText)
 	} else if string.EqualityByByteValue(commandName, "date") {
-		TermOutputPrintFon(termState, windowState, cxostext.ClockTimeOfDayTextFof(), TermLineStyleCodeText)
+		TermOutputPrintFon(termState, windowState, cxostext.ClockTimeOfDayTextFof(tickUnixSeconds), TermLineStyleCodeText)
 	} else if string.EqualityByByteValue(commandName, "uptime") {
 		TermOutputPrintFon(termState, windowState, sprintf("up %s, %d fps", cxostext.ClockUptimeTextFof(tickTimeSeconds), frameStatisticsState.frameRatePerSecond), TermLineStyleCodeText)
 	} else if string.EqualityByByteValue(commandName, "ls") {

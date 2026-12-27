@@ -1,0 +1,13 @@
+package main
+
+import "cxostext"
+
+// InputEventAddFon adds an event for the next tick.
+func InputEventAddFon(inputState *InputState, inputEvent InputEvent) {
+	if inputState.inputEventCount == len(inputState.inputEvents) {
+		cxostext.PageLogLinePrintFon("input event lost, too many in one tick")
+		return
+	}
+	inputState.inputEvents[inputState.inputEventCount] = inputEvent
+	inputState.inputEventCount++
+}
