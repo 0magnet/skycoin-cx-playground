@@ -1,4 +1,4 @@
-.PHONY: build run site test vet browser-test
+.PHONY: build run site server-image test vet browser-test
 
 build: ## Build the playground server into ./bin
 	go build -o ./bin/cxplayground .
@@ -34,6 +34,9 @@ site: $(AGENTS_DIR)/go.mod ## Build the in-browser playground into ./_site
 
 run: build site ## Serve ./_site and the /eval API on :5336 from this directory
 	./bin/cxplayground
+
+server-image: site ## Build the docker image of the server with ./_site
+	docker build -t cx-playground-server -f docker/cx-playground-server.dockerfile .
 
 test:
 	go test ./...
