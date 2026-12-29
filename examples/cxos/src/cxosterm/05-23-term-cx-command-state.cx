@@ -1,0 +1,10 @@
+package cxosterm
+
+// TermCxCommandState is the state of the cx command line that TERM runs.
+type TermCxCommandState struct {
+	// False in a replay, which starts no program.
+	termCxCommandAllowed bool
+	termCxCommandRunning bool
+	termCxCommandNumber i32
+	termCxCommandNextReadSeconds f64
+}

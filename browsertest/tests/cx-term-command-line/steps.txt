@@ -1,0 +1,60 @@
+# The page runs the cx command lines of TERM in a Worker. Here the test writes
+# the input file and takes the output files as TERM does, so it needs no
+# graphics card. The agent then runs the same programs and gets the numbers of a
+# score in fields of their own.
+open /os.html
+wait-eval jsfs.readFile("/home/cx/deepline/src/cxostext/01-04-text-line.cx")
+files programs /home/cx/work
+eval window.link = "/home/cx/deepline/term-link/"; window.commandNumber = 0; window.fileText = (path) => { try { return new TextDecoder().decode(jsfs.readFile(path) || new Uint8Array()); } catch { return ""; } }
+eval window.inputWrite = (operation, command) => jsfs.writeFile(link + "input_cx_command.txt", "input_number " + commandNumber + "\ninput_operation " + operation + "\ninput_folder work\ninput_command " + command + "\nend\n")
+eval window.outputWait = async () => { let all = ""; while (!all.includes("output_ended yes")) { await new Promise((resolve) => setTimeout(resolve, 20)); const part = fileText(link + "output_cx_command.txt"); if (part !== "") { jsfs.sync.unlink(link + "output_cx_command.txt"); all += part; } } window.output = all; }
+eval window.termRun = (command) => { commandNumber++; inputWrite("start", command); return outputWait(); }
+eval termRun("cx sum.cx ++one ++two")
+eval-save run output
+eval termRun("cx three-errors.cx")
+eval-save three-errors output
+eval termRun("cx check three-errors.cx")
+eval-save check-three-errors output
+eval termRun("cx check sum.cx")
+eval-save check-sum output
+eval termRun("cx stops-with-1.cx")
+eval-save stops-with-1 output
+eval termRun("cx build -o sum sum.cx")
+eval-save build output
+eval termRun("cxcorefile sum ++one")
+eval-save built-run output
+# Ctrl+C in TERM writes stop, here one second after the start.
+eval setTimeout(() => inputWrite("stop", ""), 1000); termRun("cx endless.cx")
+eval-save stopped output
+eval termRun("cx sum.cx")
+eval-save after-stop output
+# What is refused starts no program.
+eval termRun("cx --enable=net sum.cx")
+eval-save refused-flag output
+eval termRun("cx build --core sum.cx -o new sum.cx")
+eval-save refused-build-flag output
+eval jsfs.mkdirp("/home/cx/skychat"); jsfs.writeFile("/home/cx/skychat/secret.cx", "package main"); termRun("cx ~/skychat/secret.cx")
+eval-save refused-secret output
+eval termRun("cx build -o ../deepline/term-link/input_cx_command.txt sum.cx")
+eval-save refused-link output
+eval termRun("cx ../../../tmp/sum.cx")
+eval-save refused-outside output
+eval termRun("cx build -o three-errors.cx sum.cx")
+eval-save refused-overwrite output
+eval-save kept fileText("/home/cx/work/three-errors.cx")
+# The agent, with recorded steps. A person allows each program and the write.
+eval window.agentAnswer = () => { const {text, output_elapsed_milliseconds, ...fields} = agentService.view().talk.findLast((entry) => entry.kind === "result"); return JSON.stringify(fields) + " " + (output_elapsed_milliseconds > 0) + "\n" + text + "\n" + fileText("/tmp/cx-agent/answer.json"); }
+eval agentService.start('[[tool desktop {"operation":"program_run","command":"cx check work/three-errors.cx"}]]'); 0
+wait-eval document.querySelector("#agent-permission") !== null
+click #agent-permission button[data-answer="yes"]
+wait-eval !agentService.view().running
+eval-save agent-check agentAnswer()
+eval agentService.start('[[tool desktop {"operation":"program_run","command":"cx work/sum.cx"}]]'); 0
+wait-eval document.querySelector("#agent-permission") !== null
+click #agent-permission button[data-answer="yes"]
+wait-eval !agentService.view().running
+eval-save agent-run agentAnswer()
+# A command written to the folder of TERM would run without a question.
+eval agentService.start('[[tool desktop {"operation":"file_write","path":"deepline/term-link/input_cx_command.txt","content":"x"}]]'); 0
+wait-eval !agentService.view().running
+eval-save agent-link agentAnswer()

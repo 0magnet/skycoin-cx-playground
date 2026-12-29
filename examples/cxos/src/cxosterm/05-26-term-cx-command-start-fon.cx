@@ -1,0 +1,18 @@
+package cxosterm
+
+import "cxoswindow"
+
+// TermCxCommandStartFon starts a command line, one at a time.
+func TermCxCommandStartFon(termState *TermState, windowState *cxoswindow.WindowState, commandLineText str) {
+	if !termState.termCxCommandState.termCxCommandAllowed {
+		TermOutputPrintFon(termState, windowState, "cx: a replay starts no program", TermLineStyleCodeError)
+		return
+	}
+	if termState.termCxCommandState.termCxCommandRunning {
+		TermOutputPrintFon(termState, windowState, "cx: a program is running, ctrl+c stops it", TermLineStyleCodeError)
+		return
+	}
+	termState.termCxCommandState.termCxCommandNumber++
+	termState.termCxCommandState.termCxCommandRunning = true
+	TermCxCommandInputWriteFon(termState, windowState, "start", commandLineText)
+}

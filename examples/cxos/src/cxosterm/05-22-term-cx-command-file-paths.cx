@@ -1,0 +1,6 @@
+package cxosterm
+
+// TERM writes the input file. The page writes the output file, and TERM
+// removes it once read, see dist/js/os-term.js.
+const TermCxCommandInputFilePathText = "deepline/term-link/input_cx_command.txt"
+const TermCxCommandOutputFilePathText = "deepline/term-link/output_cx_command.txt"

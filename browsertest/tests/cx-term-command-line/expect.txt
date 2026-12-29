@@ -1,0 +1,36 @@
+contains run.txt output_text sum 5050, 2 arguments
+contains run.txt output_exit_status_code 0
+contains run.txt output_compile_error_count 0
+contains three-errors.txt output_error error: three-errors.cx:4:19 cannot assign
+contains three-errors.txt output_exit_status_code 1
+contains three-errors.txt output_compile_error_count 3
+contains check-three-errors.txt output_error error: three-errors.cx:6:2 function 'missingFunction'
+contains check-three-errors.txt output_compile_error_count 3
+contains check-sum.txt output_exit_status_code 0
+contains check-sum.txt output_compile_error_count 0
+lacks check-sum.txt output_text
+contains stops-with-1.txt output_exit_status_code 1
+contains stops-with-1.txt output_compile_error_count 0
+contains build.txt output_exit_status_code 0
+contains built-run.txt output_text sum 5050, 1 arguments
+contains built-run.txt output_exit_status_code 0
+contains stopped.txt output_text error: endless.cx:1:1 a line
+contains stopped.txt output_note stopped
+contains stopped.txt output_exit_status_code 130
+contains stopped.txt output_compile_error_count 0
+contains stopped.txt output_stop_reason user
+contains after-stop.txt output_text sum 5050, 0 arguments
+contains refused-flag.txt output_error cx: DEEPLINE runs only cx with its files
+lacks refused-flag.txt output_exit_status_code
+contains refused-build-flag.txt output_error cx: DEEPLINE runs only cx with its files
+contains refused-secret.txt output_error cx: programs and the agent may not use this folder
+contains refused-link.txt output_error cx: programs and the agent may not use this folder
+contains refused-outside.txt output_error cx: the path is not below the home folder
+contains refused-overwrite.txt output_error cx: three-errors.cx is a file that cx build did not make
+file-equals kept.txt kept.txt
+contains agent-check.txt "output_exit_status_code":1,"output_compile_error_count":3,"output_stop_reason":""} true
+contains agent-check.txt exit status 1, compile errors 3
+contains agent-check.txt "output_compile_error_count":3,"output_elapsed_milliseconds":
+contains agent-run.txt "output_exit_status_code":0,"output_compile_error_count":0
+contains agent-run.txt sum 5050, 0 arguments
+contains agent-link.txt Error: programs and the agent may not use this folder

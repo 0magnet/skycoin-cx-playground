@@ -6,6 +6,7 @@ term> cat note.txt
 term> ls
 term> cat missing.txt
 term> date
+term> cx
 term> new vault
 open vault
 focus vault
@@ -76,6 +77,8 @@ term 1 cx@deepline:~$ cat missing.txt
 term 2 cat: cannot read ~/missing.txt
 term 1 cx@deepline:~$ date
 term 0 01:46:44 UTC
+term 1 cx@deepline:~$ cx
+term 2 cx: a replay starts no program
 term 1 cx@deepline:~$ new vault
 term 1 cx@deepline:~$ new vault
 term input cx@deepline:~$ 

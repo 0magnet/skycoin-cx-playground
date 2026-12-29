@@ -1,0 +1,13 @@
+package main
+
+import "sys/os"
+import "sys/string"
+
+func main() {
+	global os.Args
+	var sum i32
+	for number := 1; number <= 100; number++ {
+		sum = sum + number
+	}
+	string.PrintLine(sprintf("sum %d, %d arguments", sum, len(os.Args)))
+}

@@ -1,0 +1,11 @@
+contains run.txt sum 5050, 0 arguments
+contains run.txt exit status 0, compile errors 0,
+contains run.txt error: three-errors.cx:5:2
+contains run.txt exit status 1, compile errors 3,
+contains build.txt exit status 0, compile errors 0,
+contains build.txt sum 5050, 0 arguments
+contains stopped.txt cx: a program is running, ctrl+c stops it
+contains stopped.txt stopped
+contains stopped.txt exit status 130, compile errors 0,
+contains help.txt cx check FILE.cx
+png run

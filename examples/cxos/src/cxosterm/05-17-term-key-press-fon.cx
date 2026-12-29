@@ -25,6 +25,8 @@ func TermKeyPressFon(termState *TermState, windowState *cxoswindow.WindowState, 
 	if modifierKeyBits & cxostext.ModifierKeyBitControl == cxostext.ModifierKeyBitControl {
 		if keyCode == cxostext.KeyCodeLetterL {
 			TermOutputClearFon(termState, windowState)
+		} else if keyCode == cxostext.KeyCodeLetterC {
+			TermCxCommandStopFon(termState, windowState)
 		} else if keyCode == cxostext.KeyCodeLetterU {
 			termState.termInputText = ""
 			TermInputRowTextUpdateFon(termState, windowState)

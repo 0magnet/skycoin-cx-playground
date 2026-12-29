@@ -1,0 +1,14 @@
+package cxosterm
+
+import "cxostext"
+import "cxoswindow"
+
+// TermCxCommandInputWriteFon asks the page to start or to stop a command line.
+func TermCxCommandInputWriteFon(termState *TermState, windowState *cxoswindow.WindowState, operationName str, commandLineText str) {
+	var inputText str = sprintf("input_number %d\ninput_operation %s\ninput_folder %s\ninput_command %s\nend\n", termState.termCxCommandState.termCxCommandNumber, operationName, termState.termCurrentFolderPath.filePathText, commandLineText)
+	var writeResult cxostext.FileResult = cxostext.FileWriteFon(cxostext.FilePath{filePathText: TermCxCommandInputFilePathText}, inputText)
+	if writeResult.fileErrorCode != cxostext.FileErrorCodeNone {
+		TermOutputPrintFon(termState, windowState, sprintf("cx: %s", writeResult.fileErrorText), TermLineStyleCodeError)
+		termState.termCxCommandState.termCxCommandRunning = false
+	}
+}

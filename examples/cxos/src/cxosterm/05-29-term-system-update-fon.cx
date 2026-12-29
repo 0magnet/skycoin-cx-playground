@@ -1,0 +1,23 @@
+package cxosterm
+
+import "cxostext"
+import "cxoswindow"
+
+// TermSystemUpdateFon takes the output of a running command line, 20 times in a
+// second.
+func TermSystemUpdateFon(termState *TermState, windowState *cxoswindow.WindowState, tickTimeSeconds f64) {
+	if !termState.termCxCommandState.termCxCommandRunning || tickTimeSeconds < termState.termCxCommandState.termCxCommandNextReadSeconds {
+		return
+	}
+	termState.termCxCommandState.termCxCommandNextReadSeconds = tickTimeSeconds + 0.05D
+	var outputPath cxostext.FilePath = cxostext.FilePath{filePathText: TermCxCommandOutputFilePathText}
+	var readResult cxostext.FileResult = cxostext.FileReadFof(outputPath)
+	if readResult.fileErrorCode != cxostext.FileErrorCodeNone {
+		return
+	}
+	var removeResult cxostext.FileResult = cxostext.FileRemoveFon(outputPath)
+	if removeResult.fileErrorCode != cxostext.FileErrorCodeNone {
+		cxostext.PageLogLinePrintFon(sprintf("term error: %s", removeResult.fileErrorText))
+	}
+	TermCxCommandOutputPrintFon(termState, windowState, readResult.fileText)
+}

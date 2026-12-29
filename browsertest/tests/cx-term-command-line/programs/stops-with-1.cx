@@ -1,0 +1,9 @@
+package main
+
+import "sys/os"
+import "sys/string"
+
+func main() {
+	string.PrintLine("error: stops-with-1.cx:1:1 a line of a program is no compile error")
+	os.Exit(1)
+}

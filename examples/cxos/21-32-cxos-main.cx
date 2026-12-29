@@ -29,6 +29,7 @@ func main() {
 	cxosState.skychatState.skychatProcessAllowed = true
 	cxosState.controlState.controlAllowed = true
 	cxosState.agentState.agentProcessAllowed = true
+	cxosState.termState.termCxCommandState.termCxCommandAllowed = true
 	cxosState.inputState.inputRecording = string.EqualityByByteValue(modeText, "record")
 	glfw.Init()
 	var glfwWindowIdentifier i32 = glfw.CreateWindow(screenWidth, screenHeight, "DEEPLINE")

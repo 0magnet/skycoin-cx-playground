@@ -10,8 +10,9 @@
     const requestPath = linkFolder + "/request.txt";
     const answerPath = linkFolder + "/answer.txt";
     const secretFolder = home + "/skychat";
+    // A command in here runs without a question, see os-term.js.
+    const termLinkFolder = home + "/deepline/term-link";
     const answerMillisecondsMax = 10000;
-    const programMillisecondsMax = 60000;
 
     let requestNumber = 0;
     let program = null;
@@ -48,31 +49,16 @@
         throw new Error("DEEPLINE did not answer");
     }
 
-    // programRun runs "cx FILE.cx ...". It takes no flags of cx, so a program
-    // of the agent reaches no files, no network and no key of the user.
+    // programRun runs a command line of cx and answers with its output and the
+    // numbers for a score, see cx-command.js.
     async function programRun(command) {
-        const [name, ...words] = command.command.trim().split(/\s+/);
-        const files = words.filter((word) => !word.startsWith("++"));
-        if (name !== "cx" || files.length === 0 || files.some((file) => !/^[\w./~][\w./~-]*\.cx$/.test(file))) {
-            throw new Error("DEEPLINE runs only cx with its files, such as cx hello.cx, and ++ before an argument of the program");
-        }
-        let output = "";
-        const decoder = new TextDecoder();
-        const sink = (bytes) => { output += decoder.decode(bytes, {stream: true}); };
-        const running = proc.spawnWorker({
-            argv: ["cx", ...words.map((word) => (word.startsWith("++") ? word : agentControl.pathCheck(desktop, word)))],
-            env: {PATH: "/bin", HOME: home, USER: "cx"},
-            cwd: command.directory, stdout: sink, stderr: sink,
-        });
-        program = running;
-        const timer = setTimeout(() => {
-            output += "\nstopped after " + programMillisecondsMax / 1000 + " seconds";
-            running.kill();
-        }, programMillisecondsMax);
-        const code = await running.exited;
-        clearTimeout(timer);
-        program = null;
-        return "exit status " + code + "\n" + output;
+        program = cxCommand.start(desktop, command.directory, command.command);
+        const {text, outputs} = await program.ended.finally(() => { program = null; });
+        return {
+            text: "exit status " + outputs.output_exit_status_code + ", compile errors " + outputs.output_compile_error_count +
+                ", " + outputs.output_elapsed_milliseconds + " ms\n" + text + "\n" + cxCommand.stopText(outputs.output_stop_reason),
+            outputs,
+        };
     }
 
     // secretsHide takes the secret key of SKYCHAT out of a text, also when a
@@ -94,14 +80,15 @@
 
     const desktop = {
         home,
-        foldersRefused: [secretFolder, linkFolder],
+        foldersRefused: [secretFolder, linkFolder, termLinkFolder],
         applications: ["terminal", "files", "pulse", "trace", "beveldesk", "about", "skychat", "editor"],
         applicationsWithPath: [],
         control: (command) => (command.operation === "program_run" ? programRun(command) : windowControl(command)),
-        stop: () => program?.kill(),
+        stop: () => program?.stop("user"),
         secretsHide,
     };
     agentService.desktopSet(desktop);
+    globalThis.osDesktop = desktop;
     // The browser tests use the same commands.
     globalThis.osControl = windowControl;
 
