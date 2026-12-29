@@ -326,8 +326,11 @@ backend. What the agent reads on the desktop goes to the model.
 The code of this repository is under the [BSD-1-Clause licence](LICENSE). The
 hosted page also contains `cx-agent` of
 [skycoin-cx-agents](https://github.com/skycoin/skycoin-cx-agents), which is
-AGPL-3.0-only, so the site that `make site` builds is distributed as a whole
-under the AGPL-3.0-only. The agent is not in this repository. `make site`
+AGPL-3.0-only, so the site that `make site` builds is distributed
+under the AGPL-3.0-only, except for the programs of the Games group, among them
+chaosrack. They are separate works, and the notice does not cover them.
+
+The agent is not in this repository. `make site`
 fetches the commit named in the Makefile, puts its licence and notices in
 `licences/` of the site, and writes the two commits that the site was built
 from into `licence.html`, which every page links to.
