@@ -1,5 +1,5 @@
 package cxosabout
 
 func AboutContentTextFof() (contentText str) {
-	contentText = "DEEPLINE\nversion 1.0, a desktop written in CX"
+	contentText = "DEEPLINE\nversion 1.0, a desktop written in CX\nAGPL-3.0, source: licence.html"
 }

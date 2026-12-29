@@ -1,8 +1,8 @@
 // Command site writes the static playground of the repository into a
 // directory: the pages from dist, bottle's scripts, the top level examples
 // with an index, the opengl, games and cxos example folders, the chat program
-// of cxos with its packages from a skywire-cx folder, and the files the
-// workstation page seeds. The Makefile adds the wasm programs and
+// of cxos with its packages from a skywire-cx folder, the files the
+// workstation page seeds, and the licence texts. The Makefile adds the wasm programs and
 // wasm_exec.js.
 package main
 
@@ -21,8 +21,8 @@ import (
 )
 
 func main() {
-	if len(os.Args) != 4 {
-		fmt.Fprintln(os.Stderr, "usage: site <repository> <outdir> <skywire-cx>")
+	if len(os.Args) != 7 {
+		fmt.Fprintln(os.Stderr, "usage: site <repository> <outdir> <skywire-cx> <skycoin-cx-agents, from the repository> <its commit> <commit of the repository>")
 		os.Exit(2)
 	}
 	out, err := filepath.Abs(os.Args[2])
@@ -31,6 +31,9 @@ func main() {
 	}
 	if err == nil {
 		err = build(out, os.Args[3])
+	}
+	if err == nil {
+		err = licencesWrite(out, os.Args[4], os.Args[5], os.Args[6])
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -97,6 +100,36 @@ func build(out, skywireCX string) error {
 		return err
 	}
 	return workstationSeedWrite(filepath.Join(out, "workstation-seed.json"))
+}
+
+// licencesWrite writes the licence texts, and into licence.html the commits
+// whose source the site was built from. agents is a checkout of
+// skycoin-cx-agents at agentsCommit.
+func licencesWrite(out, agents, agentsCommit, sourceCommit string) error {
+	folder := filepath.Join(out, "licences")
+	if err := os.MkdirAll(folder, 0o755); err != nil {
+		return err
+	}
+	for name, source := range map[string]string{
+		"skycoin-cx-playground.txt":         "LICENSE",
+		"agpl-3.0.txt":                      filepath.Join(agents, "LICENSE"),
+		"skycoin-cx-agents-third-party.txt": filepath.Join(agents, "THIRD-PARTY-LICENSES.md"),
+	} {
+		b, err := os.ReadFile(source)
+		if err != nil {
+			return err
+		}
+		if err := os.WriteFile(filepath.Join(folder, name), b, 0o644); err != nil {
+			return err
+		}
+	}
+	page := filepath.Join(out, "licence.html")
+	b, err := os.ReadFile(page)
+	if err != nil {
+		return err
+	}
+	text := strings.NewReplacer("SOURCE_COMMIT", sourceCommit, "AGENTS_COMMIT", agentsCommit).Replace(string(b))
+	return os.WriteFile(page, []byte(text), 0o644)
 }
 
 // skychatServicePackages maps the packages that the chat program of CX OS

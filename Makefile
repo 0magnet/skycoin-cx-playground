@@ -8,7 +8,7 @@ SKYWIRE_CX_COMMIT = a40e341e2d0809b2f981c3bb9f9f4010b45b65b2
 SKYWIRE_CX_DIR = $$(cd web && GOPRIVATE=github.com/skycoin/skywire-cx go mod download -json github.com/skycoin/skywire-cx@$(SKYWIRE_CX_COMMIT) | sed -n 's/.*"Dir": "\(.*\)",/\1/p')
 
 # The agent of the desktops, cx-agent with the runner that needs no process.
-AGENTS_COMMIT = f8a23ce887bc9b3af93310e6f5a697cfadcff1af
+AGENTS_COMMIT = ab4d97cb901ac59bb6b23af599f052678944cec3
 AGENTS_DIR = bin/skycoin-cx-agents-$(AGENTS_COMMIT)
 
 $(AGENTS_DIR)/go.mod:
@@ -16,9 +16,12 @@ $(AGENTS_DIR)/go.mod:
 	git -C $(AGENTS_DIR) fetch -q --depth 1 https://github.com/skycoin/skycoin-cx-agents $(AGENTS_COMMIT)
 	git -C $(AGENTS_DIR) checkout -q FETCH_HEAD
 
+# The commit of this repository, whose source licence.html links to.
+SOURCE_COMMIT = $$(git rev-parse HEAD)
+
 site: $(AGENTS_DIR)/go.mod ## Build the in-browser playground into ./_site
 	rm -rf ./_site
-	skywirecx="$(SKYWIRE_CX_DIR)" && cd web && go run ./cmd/site .. ../_site "$$skywirecx"
+	skywirecx="$(SKYWIRE_CX_DIR)" && cd web && go run ./cmd/site .. ../_site "$$skywirecx" $(AGENTS_DIR) $(AGENTS_COMMIT) $(SOURCE_COMMIT)
 	cd web && GOOS=js GOARCH=wasm go build -tags cxfx -o ../_site/cx.wasm ./cmd/cx
 	cd web && GOOS=js GOARCH=wasm go build -o ../_site/cxcorefile.wasm ./cmd/cxcorefile
 	cd web && GOOS=js GOARCH=wasm go build -o ../_site/cx-core.wasm github.com/skycoin/skycoin-cx/t7-cx-command-core

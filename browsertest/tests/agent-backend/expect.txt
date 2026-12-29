@@ -11,6 +11,11 @@ lacks os.txt not-a-real-key
 lacks stored.txt not-a-real-key
 lacks addresses.txt not-a-real-key
 lacks tape.txt not-a-real-key
+contains failed.txt Error:
+contains repeated.txt The failed request is sent again.
+contains repeated.txt an answer after all
+contains repeated.txt offered again: false
+png failed
 contains gone.txt error The backend http://127.0.0.1:
 png setting
 contains removed.txt ,0,,

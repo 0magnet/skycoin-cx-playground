@@ -17,6 +17,21 @@ wait-eval !document.getElementById("agent-setting")
 eval agentService.start("[[say hello from the workstation]]"); 0
 wait-eval !agentService.view().running
 eval-save desk JSON.stringify(agentService.view())
+# The first try of this request fails, so the window offers to send it again.
+# The second try gets the answer. The page is new, so the model gets no earlier talk.
+open /desk.html
+wait-eval window.cxdeskReady === true
+eval deskControl({operation: "window_open", application: "agent"})
+wait-eval document.querySelector(".agent-failed-request-repeat")?.hidden === true
+eval agentService.start("[[status 400]] [[next attempt]] [[say an answer after all]]"); 0
+wait-eval !agentService.view().running
+wait-eval document.querySelector(".agent-failed-request-repeat").hidden === false
+eval-save failed document.querySelector(".agent-talk").innerText
+wait 500
+screenshot failed
+click .agent-window .agent-failed-request-repeat
+wait-eval !agentService.view().running && agentService.view().talk.at(-1).kind !== "error"
+eval-save repeated document.querySelector(".agent-talk").innerText + " offered again: " + agentService.view().failedRequest
 open /os.html
 eval agentService.start("[[say hello from DEEPLINE]]"); 0
 wait-eval !agentService.view().running

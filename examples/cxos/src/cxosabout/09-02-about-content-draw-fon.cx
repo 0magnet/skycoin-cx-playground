@@ -12,6 +12,8 @@ func AboutContentDrawFon(renderState *cxosrender.RenderState) {
 	cxosrender.RenderColorSetFon(0.4, 1.0, 0.8, 1.0)
 	cxosrender.RenderTextDrawFon(renderState, "` APPS menu  tab focus  esc close", 20.0, 192.0, 2.0)
 	cxosrender.RenderTextDrawFon(renderState, "ctrl+arrows move a window", 20.0, 210.0, 2.0)
+	cxosrender.RenderColorSetFon(0.6, 0.9, 1.0, 1.0)
+	cxosrender.RenderTextDrawFon(renderState, "AGPL-3.0, source: licence.html", 20.0, 274.0, 2.0)
 	cxosrender.RenderColorSetFon(0.05, 0.3, 0.5, 1.0)
 	cxosrender.RenderRectangleFillFon(renderState, i32.f32(AboutButtonLeft), i32.f32(AboutButtonTop), i32.f32(AboutButtonWidth), i32.f32(AboutButtonHeight))
 	cxosrender.RenderColorSetFon(0.4, 0.9, 1.0, 1.0)
