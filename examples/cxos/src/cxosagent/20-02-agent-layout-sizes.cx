@@ -7,6 +7,8 @@ const AgentButtonTop = 54
 const AgentButtonHeight = 24
 const AgentButtonWidth = 104
 const AgentButtonSpacing = 114
+// The last button has the longer text.
+const AgentFailedRequestRepeatButtonWidth = 228
 const AgentTalkTop = 88
 const AgentTalkRowHeight = 17
 const AgentInputFieldHeight = 24

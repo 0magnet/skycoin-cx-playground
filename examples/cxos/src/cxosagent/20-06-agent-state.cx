@@ -8,6 +8,8 @@ type AgentState struct {
 	// The file of the page as it was last read.
 	agentViewText str
 	agentRunning bool
+	// A request to the model failed and can be sent again.
+	agentFailedRequestPresent bool
 	agentBackendText str
 	agentTalkRows []AgentTalkRow
 	agentInputText str

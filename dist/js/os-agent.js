@@ -125,6 +125,7 @@
         }
         jsfs.mkdirp(linkFolder);
         jsfs.writeFile(viewPath, ["running " + (view.running ? "yes" : "no"),
+            "failed-request " + (view.failedRequest ? "yes" : "no"),
             "backend " + (view.backend === "" ? "stand-in model, fixed steps only" : "model at " + view.backend),
             ...lines.slice(-viewLineCountMax)].join("\n").replace(/[^\x20-\x7e\n]/gu, "?") + "\n");
     }
@@ -143,6 +144,9 @@
             break;
         case "action example":
             agentService.exampleStart();
+            break;
+        case "action failed-request-repeat":
+            agentService.failedRequestRepeat();
             break;
         case "action model":
             agentSettingForm.open(viewWrite);

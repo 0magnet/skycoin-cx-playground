@@ -4,8 +4,8 @@ import "cxostext"
 import "cxoswindow"
 import "sys/string"
 
-// AgentViewApplyFon takes a new talk of the page. A line is running, backend
-// or the kind of a line of the talk, a space and the text.
+// AgentViewApplyFon takes a new talk of the page. A line is running,
+// failed-request, backend or the kind of a line of the talk, a space and the text.
 func AgentViewApplyFon(agentState *AgentState, windowState *cxoswindow.WindowState, viewText str) {
 	global AgentTalkKindNames
 	var agentGid cxoswindow.WindowGid = windowState.windowAppGids[cxoswindow.AppIndexAgent]
@@ -24,6 +24,8 @@ func AgentViewApplyFon(agentState *AgentState, windowState *cxoswindow.WindowSta
 		var valueText str = string.SubstringByByteRange(lineText, spaceIndex + 1, string.ByteLength(lineText))
 		if string.EqualityByByteValue(lineName, "running") {
 			agentState.agentRunning = string.EqualityByByteValue(valueText, "yes")
+		} else if string.EqualityByByteValue(lineName, "failed-request") {
+			agentState.agentFailedRequestPresent = string.EqualityByByteValue(valueText, "yes")
 		} else if string.EqualityByByteValue(lineName, "backend") {
 			agentState.agentBackendText = valueText
 		}

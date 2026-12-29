@@ -207,7 +207,7 @@ folder and the skycoin-cx-playground-android files.
 | `cxos-editor` | VAULT opens two files in two windows of EDITOR, keys and a click move the cursor, a long file scrolls, one file is saved, and the other is closed without a save and stays as it was |
 | `cxos-agent-control` | the agent, with recorded steps, opens, moves, reads and closes TERM, writes a file and runs a program after a person allows it, and the key and messages of SKYCHAT stay out of its reach |
 | `cxos-agent-window` | AGENT runs the example with no key and no backend, its buttons stop a program and open the setting |
-| `agent-backend` | the setting refuses an address that is not on this computer, and the agent on both pages gets answers from a local `backendstore serve`, whose key no page has. The key and the model are not real |
+| `agent-backend` | the setting refuses an address that is not on this computer, a failed request is sent again from the window, and the agent on both pages gets answers from a local `backendstore serve`, whose key no page has. The key and the model are not real |
 | `workstation-agent-control` | the agent, with recorded steps, opens, moves, reads and closes a terminal, writes a file and runs a program after a person allows it, and paths out of the home folder are refused |
 | `workstation-agent-window` | the agent window runs the example with no key and no backend, and Stop ends a program |
 | `cx-stdin-typed-lines` | lines typed into the input box reach CX `read()` of a running program, in order |
@@ -281,7 +281,9 @@ where vnet is, and a net program that never waits there holds the page.
 An agent can control both desktops, `desk.html` and `os.html`. In the
 workstation it is the app `agent`, in DEEPLINE the window AGENT. Type a task, or
 press Example, which needs no model and no key. The window shows each thing the
-agent does and what came of it, and Stop ends the task.
+agent does and what came of it, and Stop ends the task. When a request to the
+model fails, the window offers "Send the failed request again" (in DEEPLINE SEND
+FAILED AGAIN), which continues the same task without a new message.
 
 The agent can list, open, close, focus and move windows, read the text of a
 window, list, read and write files in the home folder, and run a program. It
@@ -318,6 +320,17 @@ stays in KEYFILE on your computer. The page has no field for it and never gets
 it, and it refuses an address that is not on the same computer. The browser may
 ask whether the page may access apps on this device, which it must to reach the
 backend. What the agent reads on the desktop goes to the model.
+
+# Licence
+
+The code of this repository is under the [BSD-1-Clause licence](LICENSE). The
+hosted page also contains `cx-agent` of
+[skycoin-cx-agents](https://github.com/skycoin/skycoin-cx-agents), which is
+AGPL-3.0-only, so the site that `make site` builds is distributed as a whole
+under the AGPL-3.0-only. The agent is not in this repository. `make site`
+fetches the commit named in the Makefile, puts its licence and notices in
+`licences/` of the site, and writes the two commits that the site was built
+from into `licence.html`, which every page links to.
 
 # dmsg in the browser
 

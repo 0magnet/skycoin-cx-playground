@@ -11,6 +11,10 @@ func AgentContentDrawFon(renderState *cxosrender.RenderState, agentState *AgentS
 	cxosrender.RenderColorSetFon(0.4, 0.6, 0.75, 1.0)
 	cxosrender.RenderTextWholePixelsDrawFon(renderState, agentState.agentBackendText, AgentContentLeft, AgentStatusTop, 2)
 	for buttonIndex := 0; buttonIndex < len(AgentButtonTexts); buttonIndex++ {
+		var buttonWidth i32 = AgentButtonWidthFof(agentState, buttonIndex)
+		if buttonWidth == 0 {
+			continue
+		}
 		var buttonLeft i32 = AgentContentLeft + buttonIndex * AgentButtonSpacing
 		// STOP works only during a task, and EXAMPLE only without one.
 		if (buttonIndex == 2 && !agentState.agentRunning) || (buttonIndex == 0 && agentState.agentRunning) {
@@ -18,7 +22,7 @@ func AgentContentDrawFon(renderState *cxosrender.RenderState, agentState *AgentS
 		} else {
 			cxosrender.RenderColorSetFon(0.08, 0.35, 0.5, 1.0)
 		}
-		cxosrender.RenderRectangleWholePixelsFillFon(renderState, buttonLeft, AgentButtonTop, AgentButtonWidth, AgentButtonHeight)
+		cxosrender.RenderRectangleWholePixelsFillFon(renderState, buttonLeft, AgentButtonTop, buttonWidth, AgentButtonHeight)
 		cxosrender.RenderColorSetFon(0.8, 1.0, 1.0, 1.0)
 		cxosrender.RenderTextWholePixelsDrawFon(renderState, AgentButtonTexts[buttonIndex], buttonLeft + 8, AgentButtonTop + 4, 2)
 	}

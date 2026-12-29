@@ -32,6 +32,8 @@
         buttonAdd(top, "agent-example", "Example", () => agentService.exampleStart());
         buttonAdd(top, "agent-model", "Model...", () => agentSettingForm.open(draw));
         const talk = elementAdd(box, "div", "agent-talk", "flex:1;min-height:0;overflow:auto;padding:8px;background:#11131c;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text");
+        const failedRequest = buttonAdd(box, "agent-failed-request-repeat", "Send the failed request again", () => agentService.failedRequestRepeat());
+        failedRequest.style.alignSelf = "start";
         const form = elementAdd(box, "form", "agent-form", "display:flex;gap:8px");
         const input = elementAdd(form, "input", "agent-input", "flex:1;min-width:0;padding:5px 8px;font:inherit;color:inherit;background:#11131c;border:1px solid #6a7290;border-radius:3px");
         input.placeholder = "Give the agent a task";
@@ -48,6 +50,7 @@
             backend.textContent = view.backend === "" ? "stand-in model, fixed steps only" : "model at " + view.backend;
             top.querySelector(".agent-example").disabled = view.running;
             send.disabled = view.running;
+            failedRequest.hidden = !view.failedRequest;
             stop.disabled = !view.running;
             stop.style.opacity = view.running ? "1" : "0.5";
             const atEnd = talk.scrollHeight - talk.scrollTop - talk.clientHeight < 40;
