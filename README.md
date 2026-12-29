@@ -429,8 +429,13 @@ compiler keeps process wide state, so reusing one process gave wrong results
 from the second program on. A child that runs longer than 20 seconds is
 killed and the reply ends with `Timed out.`
 
-The Dockerfile predates the move to skycoin-cx and has not been rebuilt. It
-needs skycoin-cx to be published, or both repositories in the build context.
+`make server-image` builds the site and then the docker image of
+`docker/cx-playground-server.dockerfile`, which holds the server and the site. Run
+it with:
+
+```
+docker run --rm -p 127.0.0.1:5336:5336 cx-playground-server
+```
 
 ## Dependency graph
 
