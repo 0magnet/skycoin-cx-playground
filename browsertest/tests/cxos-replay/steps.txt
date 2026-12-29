@@ -1,7 +1,8 @@
 # DEEPLINE runs the recorded events of home/replay.txt with a fixed time for each
 # tick, and prints the state at the end. It draws nothing, so this test runs
 # without a graphics card. SKYCHAT opens but does not dial in a replay, which this
-# test cannot prove. The two runs have a home folder each.
+# test cannot prove, and TERM starts no program. The two runs have a home folder
+# each.
 open /
 wait-text #status Ready.
 files ../../../examples/cxos /home/cx/deepline

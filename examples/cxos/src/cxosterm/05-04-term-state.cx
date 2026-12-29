@@ -12,4 +12,5 @@ type TermState struct {
 	termCurrentFolderPath cxostext.FilePath
 	// True after the command reboot, until main restarts the desktop.
 	termRestartRequested bool
+	termCxCommandState TermCxCommandState
 }

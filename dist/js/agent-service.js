@@ -43,11 +43,11 @@
     let task = null;
     // The backend of the failed request that can be sent again, else null.
     let failedBackend = null;
-    const talk = []; // {kind: "user", "agent", "tool", "result", "note" or "error", text}
+    const talk = []; // {kind: "user", "agent", "tool", "result", "note" or "error", text}, and the outputs of a program
     const listeners = [];
 
-    function talkAdd(kind, text) {
-        talk.push({kind, text});
+    function talkAdd(kind, text, outputs) {
+        talk.push({kind, text, ...outputs});
         changed();
     }
 
@@ -96,13 +96,13 @@
                 await new Promise((resolve) => setTimeout(resolve, requestPollMilliseconds));
                 continue;
             }
-            const text = await agentControl.run(desktop, running, request.input, (title) => talkAdd("tool", title));
+            const {text, outputs} = await agentControl.run(desktop, running, request.input, (title) => talkAdd("tool", title));
             if (task !== running) {
                 return;
             }
-            talkAdd("result", text.length > resultSizeMax ? text.slice(0, resultSizeMax) + " ..." : text);
+            talkAdd("result", text.length > resultSizeMax ? text.slice(0, resultSizeMax) + " ..." : text, outputs);
             answered++;
-            jsfs.writeFile(answerPath, JSON.stringify({number: answered, text}));
+            jsfs.writeFile(answerPath, JSON.stringify({number: answered, text, ...outputs}));
         }
     }
 

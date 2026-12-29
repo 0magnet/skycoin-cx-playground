@@ -20,6 +20,10 @@ func TermCommandLineRunFon(termState *TermState, windowState *cxoswindow.WindowS
 		commandName = string.SubstringByByteRange(commandLineText, 0, firstSpaceIndex)
 		argumentText = string.TrimSurroundingWhitespace(string.SubstringByByteRange(commandLineText, firstSpaceIndex + 1, string.ByteLength(commandLineText)))
 	}
+	if TermCxCommandNameKnownFof(commandName) {
+		TermCxCommandStartFon(termState, windowState, commandLineText)
+		return
+	}
 	var commandCode i32 = TermCommandCodeByNameFof(commandName)
 	if commandCode == TermCommandCodeHelp {
 		TermOutputPrintFon(termState, windowState, "ls [dir]       list a folder", TermLineStyleCodeText)
@@ -27,6 +31,10 @@ func TermCommandLineRunFon(termState *TermState, windowState *cxoswindow.WindowS
 		TermOutputPrintFon(termState, windowState, "cat FILE       print a file", TermLineStyleCodeText)
 		TermOutputPrintFon(termState, windowState, "write FILE TXT write a line to a file", TermLineStyleCodeText)
 		TermOutputPrintFon(termState, windowState, "mkdir DIR / rm FILE", TermLineStyleCodeText)
+		TermOutputPrintFon(termState, windowState, "cx FILE.cx [++ARGUMENT]  compile and run", TermLineStyleCodeText)
+		TermOutputPrintFon(termState, windowState, "cx check FILE.cx         compile only", TermLineStyleCodeText)
+		TermOutputPrintFon(termState, windowState, "cx build -o FILE FILE.cx, then cxcorefile FILE", TermLineStyleCodeText)
+		TermOutputPrintFon(termState, windowState, "ctrl+c         stop the program", TermLineStyleCodeText)
 		TermOutputPrintFon(termState, windowState, "open APP       term vault pulse trace", TermLineStyleCodeText)
 		TermOutputPrintFon(termState, windowState, "               beveldesk about", TermLineStyleCodeText)
 		TermOutputPrintFon(termState, windowState, "new APP        one more window of an app", TermLineStyleCodeText)

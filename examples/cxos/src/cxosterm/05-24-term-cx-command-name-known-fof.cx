@@ -1,0 +1,12 @@
+package cxosterm
+
+import "sys/string"
+
+func TermCxCommandNameKnownFof(commandName str) (nameKnown bool) {
+	global TermCxCommandNames
+	for nameIndex := 0; nameIndex < len(TermCxCommandNames); nameIndex++ {
+		if string.EqualityByByteValue(commandName, TermCxCommandNames[nameIndex]) {
+			nameKnown = true
+		}
+	}
+}

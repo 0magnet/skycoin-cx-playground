@@ -1,0 +1,52 @@
+# The commands cx and cxcorefile typed into TERM: a program that runs, one with
+# three errors, a check, a build and its result, and an endless loop that a second
+# command does not disturb and Ctrl+C stops.
+open /os.html
+wait-text #log desktop ready
+files ../cx-term-command-line/programs /home/cx/work
+click-at #cxfx-canvas 64 70
+wait-text #log open term
+eval window.termText = () => osControl({operation: "screen_text", window: "terminal"}).then((text) => { window.shown = text; })
+type cd work
+key Enter
+type cx sum.cx
+key Enter
+wait-text #log term cx 1 ended
+type cx three-errors.cx
+key Enter
+wait-text #log term cx 2 ended
+eval termText()
+eval-save run shown
+screenshot run
+type clear
+key Enter
+type cx check sum.cx
+key Enter
+wait-text #log term cx 3 ended
+type cx build -o sum sum.cx
+key Enter
+wait-text #log term cx 4 ended
+type cxcorefile sum
+key Enter
+wait-text #log term cx 5 ended
+eval termText()
+eval-save build shown
+type clear
+key Enter
+type cx endless.cx
+key Enter
+wait 1500
+type cx sum.cx
+key Enter
+key ctrl+c
+wait-text #log term cx 6 ended
+eval termText()
+eval-save stopped shown
+type clear
+key Enter
+type help
+key Enter
+wait 300
+eval termText()
+eval-save help shown
+eval-save log document.getElementById("log").textContent

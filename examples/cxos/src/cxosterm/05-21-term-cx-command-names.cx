@@ -1,0 +1,5 @@
+package cxosterm
+
+// The commands that the page runs for TERM, as CX cannot start a program, see
+// dist/js/cx-command.js.
+var TermCxCommandNames []str = []str{"cx", "cxcorefile"}

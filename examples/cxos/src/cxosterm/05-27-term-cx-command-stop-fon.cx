@@ -1,0 +1,9 @@
+package cxosterm
+
+import "cxoswindow"
+
+func TermCxCommandStopFon(termState *TermState, windowState *cxoswindow.WindowState) {
+	if termState.termCxCommandState.termCxCommandRunning {
+		TermCxCommandInputWriteFon(termState, windowState, "stop", "")
+	}
+}

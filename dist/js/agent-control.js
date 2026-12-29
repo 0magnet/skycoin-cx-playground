@@ -27,7 +27,7 @@
             throw new Error("the path is not below the home folder " + desktop.home);
         }
         if (desktop.foldersRefused.some(inside)) {
-            throw new Error("the agent may not use this folder");
+            throw new Error("programs and the agent may not use this folder");
         }
         // A link could lead out of the home folder.
         for (let end = 2; end <= parts.length; end++) {
@@ -165,9 +165,11 @@
     }
 
     // run does one call. task.allowAll and task.stopped belong to the task.
-    // onTitle gets the line of the talk before the call runs.
+    // onTitle gets the line of the talk before the call runs. The answer is
+    // {text, outputs}, where outputs are the numbers of a program that ran.
     async function run(desktop, task, input, onTitle) {
         let text;
+        let outputs = {};
         try {
             if (input === null || typeof input !== "object") {
                 throw new Error("the input is no object");
@@ -185,12 +187,17 @@
             if (task.stopped) {
                 throw new Error("the user stopped the task");
             }
-            text = command.operation.startsWith("file_") ? fileRun(command) : String(await desktop.control(command));
+            const answer = command.operation.startsWith("file_") ? fileRun(command) : await desktop.control(command);
+            text = String(answer.text ?? answer);
+            outputs = answer.outputs || {};
         } catch (error) {
             text = "Error: " + error.message;
         }
         text = desktop.secretsHide ? desktop.secretsHide(text) : text;
-        return text.length > textSizeMax ? text.slice(0, textSizeMax) + "\n(cut, the text has " + text.length + " characters)" : text;
+        if (text.length > textSizeMax) {
+            text = text.slice(0, textSizeMax) + "\n(cut, the text has " + text.length + " characters)";
+        }
+        return {text, outputs};
     }
 
     globalThis.agentControl = {pathCheck, run};

@@ -1,0 +1,44 @@
+package cxosterm
+
+import "cxostext"
+import "cxoswindow"
+import "sys/string"
+
+// TermCxCommandOutputPrintFon prints a part of the output. A line is a name, a
+// space and a value. The last part has the exit status, unless nothing ran.
+func TermCxCommandOutputPrintFon(termState *TermState, windowState *cxoswindow.WindowState, outputText str) {
+	var exitStatusCodeText str
+	var compileErrorCountText str
+	var elapsedMillisecondsText str
+	var outputLines []cxostext.TextLine = cxostext.TextLinesFof(outputText)
+	for lineIndex := 0; lineIndex < len(outputLines); lineIndex++ {
+		var lineText str = outputLines[lineIndex].textLineText
+		var spaceIndex i32 = string.ByteIndexOfFirstSubstring(lineText, " ")
+		if spaceIndex < 0 {
+			continue
+		}
+		var lineName str = string.SubstringByByteRange(lineText, 0, spaceIndex)
+		var valueText str = string.SubstringByByteRange(lineText, spaceIndex + 1, string.ByteLength(lineText))
+		if string.EqualityByByteValue(lineName, "output_text") {
+			TermOutputPrintFon(termState, windowState, valueText, TermLineStyleCodeText)
+		} else if string.EqualityByByteValue(lineName, "output_error") {
+			TermOutputPrintFon(termState, windowState, valueText, TermLineStyleCodeError)
+		} else if string.EqualityByByteValue(lineName, "output_note") {
+			TermOutputPrintFon(termState, windowState, valueText, TermLineStyleCodeAccent)
+		} else if string.EqualityByByteValue(lineName, "output_ended") {
+			termState.termCxCommandState.termCxCommandRunning = string.EqualityByByteValue(valueText, "no")
+		} else if string.EqualityByByteValue(lineName, "output_exit_status_code") {
+			exitStatusCodeText = valueText
+		} else if string.EqualityByByteValue(lineName, "output_compile_error_count") {
+			compileErrorCountText = valueText
+		} else if string.EqualityByByteValue(lineName, "output_elapsed_milliseconds") {
+			elapsedMillisecondsText = valueText
+		}
+	}
+	if string.ByteLength(exitStatusCodeText) > 0 {
+		TermOutputPrintFon(termState, windowState, sprintf("exit status %s, compile errors %s, %s ms", exitStatusCodeText, compileErrorCountText, elapsedMillisecondsText), TermLineStyleCodeAccent)
+	}
+	if !termState.termCxCommandState.termCxCommandRunning {
+		cxostext.PageLogLinePrintFon(sprintf("term cx %d ended", termState.termCxCommandState.termCxCommandNumber))
+	}
+}

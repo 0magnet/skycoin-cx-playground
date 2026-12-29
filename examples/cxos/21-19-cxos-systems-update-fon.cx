@@ -2,6 +2,7 @@ package main
 
 import "cxostext"
 import "cxoswindow"
+import "cxosterm"
 import "cxosvault"
 import "cxoseditor"
 import "cxospulse"
@@ -25,6 +26,7 @@ func CxosSystemsUpdateFon(cxosState *CxosState) {
 		cxostext.PageLogLinePrintFon("boot restart")
 		return
 	}
+	cxosterm.TermSystemUpdateFon(&cxosState.termState, windowState, cxosState.tickTimeSeconds)
 	cxoseditor.EditorSystemUpdateFon(&cxosState.editorState, windowState)
 	cxosvault.VaultSystemUpdateFon(&cxosState.vaultState, windowState)
 	if cxosState.vaultState.vaultFileOpenRequested {
