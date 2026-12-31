@@ -9,7 +9,7 @@ SKYWIRE_CX_DIR = $$(cd web && GOPRIVATE=github.com/skycoin/skywire-cx go mod dow
 
 # The agent of the desktops, cx-agent and its terminal interface cx-tui, with
 # the runner that needs no process.
-AGENTS_COMMIT = 804022bf97ce1bda3402080ddc88aa3a119cc56a
+AGENTS_COMMIT = ea3e4663163aa6bbd1505763d900e0a9aff60d58
 AGENTS_DIR = bin/skycoin-cx-agents-$(AGENTS_COMMIT)
 
 $(AGENTS_DIR)/go.mod:
