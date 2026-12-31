@@ -32,5 +32,13 @@ func main() {
 
 	fmt.Println("Starting web service for CX playground on http://127.0.0.1:5336/")
 
-	http.ListenAndServe(":5336", nil)
+	// SharedArrayBuffer needs an isolated page. Without a cache a new build shows on the next load.
+	isolated := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cross-Origin-Opener-Policy", "same-origin")
+		w.Header().Set("Cross-Origin-Embedder-Policy", "require-corp")
+		w.Header().Set("Cross-Origin-Resource-Policy", "same-origin")
+		w.Header().Set("Cache-Control", "no-store")
+		http.DefaultServeMux.ServeHTTP(w, r)
+	})
+	http.ListenAndServe(":5336", isolated)
 }
