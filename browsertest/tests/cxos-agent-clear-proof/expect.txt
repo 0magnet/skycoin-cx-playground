@@ -1,0 +1,4 @@
+contains beforenonempty.txt true
+contains afterempty.txt true
+png before-clear
+png after-clear

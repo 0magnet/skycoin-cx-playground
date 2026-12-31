@@ -31,6 +31,7 @@
         const backend = elementAdd(top, "span", "agent-backend", "flex:1;color:#8a93a8");
         buttonAdd(top, "agent-example", "Example", () => agentService.exampleStart());
         buttonAdd(top, "agent-model", "Model...", () => agentSettingForm.open(draw));
+        buttonAdd(top, "agent-clear", "Clear", () => agentService.clear());
         const talk = elementAdd(box, "div", "agent-talk", "flex:1;min-height:0;overflow:auto;padding:8px;background:#11131c;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text");
         const failedRequest = buttonAdd(box, "agent-failed-request-repeat", "Send the failed request again", () => agentService.failedRequestRepeat());
         failedRequest.style.alignSelf = "start";

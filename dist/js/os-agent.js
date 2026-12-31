@@ -108,7 +108,7 @@
         });
         if (lines.length === 0) {
             lines.push("note The agent can open, move and close windows, read and write your files here and run CX programs. It asks before it writes a file or runs a program.",
-                "note ", "note Press EXAMPLE to see it work without a model.");
+                "note ", "note Press EXAMPLE to see it work without a model. Press CLEAR to empty the talk.");
         }
         jsfs.mkdirp(linkFolder);
         jsfs.writeFile(viewPath, ["running " + (view.running ? "yes" : "no"),
@@ -140,6 +140,9 @@
             break;
         case "action stop":
             agentService.stop();
+            break;
+        case "action clear":
+            agentService.clear();
             break;
         }
     }
