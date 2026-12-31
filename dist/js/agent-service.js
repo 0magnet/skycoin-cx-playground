@@ -97,7 +97,7 @@
                 continue;
             }
             const {text, outputs} = await agentControl.run(desktop, running, request.input, (title) => talkAdd("tool", title));
-            if (task !== running) {
+            if (task !== running || running.cleared) {
                 return;
             }
             talkAdd("result", text.length > resultSizeMax ? text.slice(0, resultSizeMax) + " ..." : text, outputs);
@@ -217,7 +217,9 @@
             failedBackend = backend;
         }
         task = null;
-        if (running.stopped) {
+        if (running.cleared) {
+            changed();
+        } else if (running.stopped) {
             talkAdd("note", "Stopped.");
         } else if (failure !== "") {
             talkAdd("error", failure);
@@ -247,6 +249,18 @@
         }
     }
 
+    // clear stops any task and empties the talk, so the next task starts with
+    // no carried-over context. A stopped task adds nothing to the empty talk.
+    function clear() {
+        if (task) {
+            task.cleared = true;
+        }
+        stop();
+        talk.length = 0;
+        failedBackend = null;
+        changed();
+    }
+
     // view is what an agent window shows.
     function view() {
         const backend = agentSetting.backendRead();
@@ -254,7 +268,7 @@
     }
 
     globalThis.agentService = {
-        desktopSet, start, failedRequestRepeat, exampleStart, stop, view,
+        desktopSet, start, failedRequestRepeat, exampleStart, stop, clear, view,
         changeListen: (listener) => { listeners.push(listener); },
         changeUnlisten: (listener) => { listeners.splice(listeners.indexOf(listener), 1); },
     };
